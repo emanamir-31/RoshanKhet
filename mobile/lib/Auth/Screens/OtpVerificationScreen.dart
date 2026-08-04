@@ -6,7 +6,7 @@ import 'ProfileCompletionScreen.dart';
 
 class OtpVerificationScreen extends StatefulWidget {
   final String contact;
-  final String role; // 'farmer' or 'buyer'
+  final String role; 
 
   const OtpVerificationScreen({super.key, required this.contact, required this.role});
 
