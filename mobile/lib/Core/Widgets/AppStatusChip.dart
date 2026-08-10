@@ -7,16 +7,20 @@ class AppStatusChip extends StatelessWidget {
   final String label;
   final ChipType type;
 
-  const AppStatusChip({super.key, required this.label, this.type = ChipType.neutral});
+  const AppStatusChip({
+    super.key,
+    required this.label,
+    this.type = ChipType.neutral,
+  });
 
   Color get _bgColor {
     switch (type) {
       case ChipType.success:
-        return AppColors.success.withOpacity(0.12);
+        return AppColors.success.withValues(alpha: 0.12);
       case ChipType.warning:
-        return AppColors.warning.withOpacity(0.12);
+        return AppColors.warning.withValues(alpha: 0.12);
       case ChipType.error:
-        return AppColors.error.withOpacity(0.12);
+        return AppColors.error.withValues(alpha: 0.12);
       case ChipType.neutral:
         return AppColors.chipBackground;
     }
@@ -45,7 +49,11 @@ class AppStatusChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(color: _textColor, fontSize: 12, fontWeight: FontWeight.w600),
+        style: TextStyle(
+          color: _textColor,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

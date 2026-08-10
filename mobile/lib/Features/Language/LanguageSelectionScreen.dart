@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
-import '../../OnBoarding/OnBoardingScreen.dart';
+import '../../Core/Routing/RouteNames.dart';
 
 class LanguageSelectionScreen extends StatefulWidget {
   const LanguageSelectionScreen({super.key});
 
   @override
-  State<LanguageSelectionScreen> createState() => _LanguageSelectionScreenState();
+  State<LanguageSelectionScreen> createState() =>
+      _LanguageSelectionScreenState();
 }
 
 class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
@@ -29,7 +30,11 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
               const Text(
                 'Choose your language',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
               ),
               const SizedBox(height: 32),
               _LanguageOption(
@@ -47,9 +52,9 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
               AppButton(
                 label: 'Continue',
                 onPressed: () {
-                  Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(builder: (_) => const OnboardingScreen()),
-                  );
+                  Navigator.of(
+                    context,
+                  ).pushReplacementNamed(RouteNames.onboarding);
                 },
               ),
             ],
@@ -65,7 +70,11 @@ class _LanguageOption extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  const _LanguageOption({required this.label, required this.selected, required this.onTap});
+  const _LanguageOption({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -76,14 +85,21 @@ class _LanguageOption extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
         decoration: BoxDecoration(
           color: selected ? AppColors.primaryLight : AppColors.surface,
-          border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 2 : 1),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.border,
+            width: selected ? 2 : 1,
+          ),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(label, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-            if (selected) const Icon(Icons.check_circle, color: AppColors.primary),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            ),
+            if (selected)
+              const Icon(Icons.check_circle, color: AppColors.primary),
           ],
         ),
       ),

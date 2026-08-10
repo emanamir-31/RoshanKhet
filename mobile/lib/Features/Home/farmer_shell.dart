@@ -1,0 +1,75 @@
+import 'package:flutter/material.dart';
+
+import '../../Core/Constants/AppColors.dart';
+import 'dashboard_screen.dart';
+import '../Mandi/mandi_screen.dart';
+import '../Scan/scan_screen.dart';
+import '../Marketplace/marketplace_screen.dart';
+import '../Forums/forums_screen.dart';
+
+class FarmerShell extends StatefulWidget {
+  const FarmerShell({super.key, this.initialIndex = 0});
+  final int initialIndex;
+
+  @override
+  State<FarmerShell> createState() => FarmerShellState();
+
+  static FarmerShellState? maybeOf(BuildContext context) =>
+      context.findAncestorStateOfType<FarmerShellState>();
+}
+
+class FarmerShellState extends State<FarmerShell> {
+  late int _index = widget.initialIndex.clamp(0, 4);
+
+  static const _pages = [
+    DashboardScreen(),
+    MandiScreen(),
+    ScanScreen(),
+    MarketplaceScreen(),
+    ForumsScreen(),
+  ];
+
+  void selectTab(int index) => setState(() => _index = index.clamp(0, 4));
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: IndexedStack(index: _index, children: _pages),
+    bottomNavigationBar: NavigationBar(
+      selectedIndex: _index,
+      onDestinationSelected: selectTab,
+      backgroundColor: AppColors.surfaceContainer,
+      indicatorColor: AppColors.primaryContainer,
+      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      destinations: const [
+        NavigationDestination(
+          icon: Icon(Icons.home_outlined),
+          selectedIcon: Icon(Icons.home, color: Color(0xFF86AF99)),
+          label: 'Home',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.trending_up),
+          selectedIcon: Icon(Icons.trending_up, color: Color(0xFF86AF99)),
+          label: 'Mandi',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.center_focus_strong_outlined),
+          selectedIcon: Icon(
+            Icons.center_focus_strong,
+            color: Color(0xFF86AF99),
+          ),
+          label: 'Scan',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.storefront_outlined),
+          selectedIcon: Icon(Icons.storefront, color: Color(0xFF86AF99)),
+          label: 'Market',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.forum_outlined),
+          selectedIcon: Icon(Icons.forum, color: Color(0xFF86AF99)),
+          label: 'Forums',
+        ),
+      ],
+    ),
+  );
+}

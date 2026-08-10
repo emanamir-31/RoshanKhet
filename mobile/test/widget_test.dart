@@ -1,30 +1,54 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:roshan_khet/main.dart';
+import 'package:roshan_khet/app.dart';
+import 'package:roshan_khet/Auth/LoginScreen.dart';
+import 'package:roshan_khet/Auth/SignupScreen.dart';
+import 'package:roshan_khet/Auth/forgot_password_screen.dart';
+import 'package:roshan_khet/Features/Admin/admin_dashboard_screen.dart';
+import 'package:roshan_khet/Features/Checkout/checkout_screen.dart';
+import 'package:roshan_khet/Features/Home/farmer_shell.dart';
+import 'package:roshan_khet/Features/Inventory/inventory_screen.dart';
+import 'package:roshan_khet/Features/Language/LanguageSelectionScreen.dart';
+import 'package:roshan_khet/Features/SplashScreen.dart';
+import 'package:roshan_khet/Core/Theme/AppTheme.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('App starts successfully', (WidgetTester tester) async {
+    await tester.pumpWidget(const RoshanKhetApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.byType(SplashScreen), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.byType(LanguageSelectionScreen), findsOneWidget);
   });
+
+  final stitchScreens = <String, Widget>{
+    'Login': const LoginScreen(),
+    'Signup': const RegisterScreen(),
+    'Forgot password': const ForgotPasswordScreen(),
+    'Farmer dashboard and tabs': const FarmerShell(),
+    'Checkout': const CheckoutScreen(),
+    'Inventory': const InventoryScreen(),
+    'Admin dashboard': const AdminDashboardScreen(),
+  };
+
+  for (final entry in stitchScreens.entries) {
+    testWidgets('${entry.key} renders on a small Android screen', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        MaterialApp(theme: AppTheme.lightTheme, home: entry.value),
+      );
+      await tester.pump();
+
+      expect(find.byType(Scaffold), findsWidgets);
+    });
+  }
 }

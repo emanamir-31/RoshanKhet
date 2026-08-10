@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
- import '../Auth/LoginScreen.dart';
+import '../Core/Routing/RouteNames.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -35,11 +35,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _next() {
     if (_currentPage == _pages.length - 1) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
-      );
+      Navigator.of(context).pushReplacementNamed(RouteNames.login);
     } else {
-      _controller.nextPage(duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+      _controller.nextPage(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
     }
   }
 
@@ -53,9 +54,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             Align(
               alignment: Alignment.topRight,
               child: TextButton(
-                onPressed: () => Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(builder: (_) => const LoginScreen()),
-                ),
+                onPressed: () => Navigator.of(
+                  context,
+                ).pushReplacementNamed(RouteNames.login),
                 child: const Text('Skip'),
               ),
             ),
@@ -74,19 +75,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         CircleAvatar(
                           radius: 70,
                           backgroundColor: AppColors.primaryLight,
-                          child: Icon(page.icon, size: 64, color: AppColors.primary),
+                          child: Icon(
+                            page.icon,
+                            size: 64,
+                            color: AppColors.primary,
+                          ),
                         ),
                         const SizedBox(height: 32),
                         Text(
                           page.title,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                         const SizedBox(height: 12),
                         Text(
                           page.description,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 15, color: AppColors.textSecondary),
+                          style: const TextStyle(
+                            fontSize: 15,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ],
                     ),
@@ -108,7 +120,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: AppButton(
-                label: _currentPage == _pages.length - 1 ? 'Get Started' : 'Next',
+                label: _currentPage == _pages.length - 1
+                    ? 'Get Started'
+                    : 'Next',
                 onPressed: _next,
               ),
             ),
@@ -124,5 +138,9 @@ class _OnboardData {
   final IconData icon;
   final String title;
   final String description;
-  const _OnboardData({required this.icon, required this.title, required this.description});
+  const _OnboardData({
+    required this.icon,
+    required this.title,
+    required this.description,
+  });
 }

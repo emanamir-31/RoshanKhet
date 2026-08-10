@@ -1,0 +1,11 @@
+import uuid
+from django.conf import settings
+from django.db import models
+class Listing(models.Model):
+    class Category(models.TextChoices): CROP="CROP","Crop"; SEED="SEED","Seed"; FERTILIZER="FERTILIZER","Fertilizer"
+    class Status(models.TextChoices): PENDING="PENDING_APPROVAL","Pending approval"; ACTIVE="ACTIVE","Active"; REJECTED="REJECTED","Rejected"; SOLD="SOLD","Sold"; INACTIVE="INACTIVE","Inactive"
+    public_id=models.UUIDField(default=uuid.uuid4,unique=True,editable=False); seller=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.CASCADE,related_name="listings"); title=models.CharField(max_length=180); description=models.TextField(blank=True); category=models.CharField(max_length=20,choices=Category); crop_type=models.CharField(max_length=100,blank=True); price=models.DecimalField(max_digits=12,decimal_places=2); quantity=models.DecimalField(max_digits=12,decimal_places=2); quantity_unit=models.CharField(max_length=30); city=models.CharField(max_length=100); district=models.CharField(max_length=100); province=models.CharField(max_length=100); status=models.CharField(max_length=20,choices=Status,default=Status.PENDING); rejection_reason=models.TextField(blank=True); approved_by=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.SET_NULL,null=True,blank=True,related_name="approved_listings"); approved_at=models.DateTimeField(null=True,blank=True); created_at=models.DateTimeField(auto_now_add=True); updated_at=models.DateTimeField(auto_now=True)
+    class Meta: ordering=("-created_at",); constraints=[models.CheckConstraint(condition=models.Q(price__gte=0),name="listing_price_nonnegative"),models.CheckConstraint(condition=models.Q(quantity__gte=0),name="listing_quantity_nonnegative")]; indexes=[models.Index(fields=("seller","status"),name="listing_seller_status_idx"),models.Index(fields=("status","category","city"),name="listing_browse_idx")]
+class ListingImage(models.Model):
+    public_id=models.UUIDField(default=uuid.uuid4,unique=True,editable=False); listing=models.ForeignKey(Listing,on_delete=models.CASCADE,related_name="images"); image=models.ImageField(upload_to="listings/%Y/%m/"); sort_order=models.PositiveSmallIntegerField(default=0); created_at=models.DateTimeField(auto_now_add=True)
+    class Meta: ordering=("sort_order","created_at")

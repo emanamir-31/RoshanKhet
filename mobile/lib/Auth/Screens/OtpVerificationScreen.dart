@@ -8,14 +8,21 @@ class OtpVerificationScreen extends StatefulWidget {
   final String contact;
   final String role; // 'farmer' or 'buyer'
 
-  const OtpVerificationScreen({super.key, required this.contact, required this.role});
+  const OtpVerificationScreen({
+    super.key,
+    required this.contact,
+    required this.role,
+  });
 
   @override
   State<OtpVerificationScreen> createState() => _OtpVerificationScreenState();
 }
 
 class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
-  final List<TextEditingController> _controllers = List.generate(6, (_) => TextEditingController());
+  final List<TextEditingController> _controllers = List.generate(
+    6,
+    (_) => TextEditingController(),
+  );
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
   int _secondsLeft = 60;
   Timer? _timer;
@@ -65,7 +72,9 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       if (!mounted) return;
       setState(() => _isVerifying = false);
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => ProfileCompletionScreen(role: widget.role)),
+        MaterialPageRoute(
+          builder: (_) => ProfileCompletionScreen(role: widget.role),
+        ),
       );
     });
   }
@@ -82,15 +91,30 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 12),
-              const Icon(Icons.sms_outlined, size: 56, color: AppColors.primary),
+              const Icon(
+                Icons.sms_outlined,
+                size: 56,
+                color: AppColors.primary,
+              ),
               const SizedBox(height: 16),
-              const Text('Verify Your Number',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+              const Text(
+                'Verify Your Number',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
               const SizedBox(height: 8),
-              Text('Code sent to ${widget.contact}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+              Text(
+                'Code sent to ${widget.contact}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                ),
+              ),
               const SizedBox(height: 32),
 
               Row(
@@ -105,7 +129,10 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                       textAlign: TextAlign.center,
                       keyboardType: TextInputType.number,
                       maxLength: 1,
-                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
                       decoration: const InputDecoration(counterText: ''),
                       onChanged: (value) {
                         if (value.isNotEmpty && i < 5) {
@@ -122,15 +149,24 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
               Center(
                 child: _secondsLeft > 0
-                    ? Text('Resend code in $_secondsLeft s',
-                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondary))
+                    ? Text(
+                        'Resend code in $_secondsLeft s',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      )
                     : TextButton(
-                  onPressed: _startTimer,
-                  child: const Text('Resend Code'),
-                ),
+                        onPressed: _startTimer,
+                        child: const Text('Resend Code'),
+                      ),
               ),
               const SizedBox(height: 24),
-              AppButton(label: 'Verify', onPressed: _handleVerify, isLoading: _isVerifying),
+              AppButton(
+                label: 'Verify',
+                onPressed: _handleVerify,
+                isLoading: _isVerifying,
+              ),
             ],
           ),
         ),

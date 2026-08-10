@@ -1,0 +1,16 @@
+import uuid
+from django.db import models
+from django.utils import timezone
+class Commodity(models.Model):
+    public_id=models.UUIDField(default=uuid.uuid4,unique=True,editable=False); name=models.CharField(max_length=100,unique=True); slug=models.SlugField(unique=True,null=True,blank=True); category=models.CharField(max_length=100,blank=True); unit=models.CharField(max_length=50); is_active=models.BooleanField(default=True); created_at=models.DateTimeField(default=timezone.now,editable=False); updated_at=models.DateTimeField(auto_now=True)
+    def __str__(self): return self.name
+class MandiMarket(models.Model):
+    public_id=models.UUIDField(default=uuid.uuid4,unique=True,editable=False); name=models.CharField(max_length=150); city=models.CharField(max_length=100); district=models.CharField(max_length=100); province=models.CharField(max_length=100); external_id=models.CharField(max_length=100,null=True,blank=True,unique=True); is_active=models.BooleanField(default=True); created_at=models.DateTimeField(default=timezone.now,editable=False); updated_at=models.DateTimeField(auto_now=True)
+    class Meta: constraints=[models.UniqueConstraint(fields=("name","city"),name="unique_mandi_market_city")]
+    def __str__(self): return f"{self.name}, {self.city}"
+class MarketPrice(models.Model):
+    public_id=models.UUIDField(default=uuid.uuid4,unique=True,editable=False); commodity=models.ForeignKey(Commodity,on_delete=models.PROTECT,related_name="prices"); market=models.ForeignKey(MandiMarket,on_delete=models.PROTECT,related_name="prices",null=True,blank=True); city=models.CharField(max_length=100,blank=True); province=models.CharField(max_length=100); district=models.CharField(max_length=100); market_name=models.CharField(max_length=150,blank=True); min_price=models.DecimalField(max_digits=12,decimal_places=2,null=True,blank=True); max_price=models.DecimalField(max_digits=12,decimal_places=2,null=True,blank=True); average_price=models.DecimalField(max_digits=12,decimal_places=2,null=True,blank=True); unit=models.CharField(max_length=50,default="PKR"); price_date=models.DateField(); source=models.CharField(max_length=150); source_reference=models.URLField(blank=True); fetched_at=models.DateTimeField(null=True,blank=True); created_at=models.DateTimeField(auto_now_add=True); updated_at=models.DateTimeField(auto_now=True)
+    class Meta: constraints=[models.UniqueConstraint(fields=("commodity","market","price_date","source"),name="unique_market_daily_source")]; ordering=("price_date","market__city"); indexes=[models.Index(fields=("commodity","price_date"),name="price_commodity_date_idx"),models.Index(fields=("market","price_date"),name="price_market_date_idx")]
+class PriceWatch(models.Model):
+    user=models.ForeignKey("accounts.User",on_delete=models.CASCADE,related_name="price_watches"); commodity=models.ForeignKey(Commodity,on_delete=models.CASCADE,related_name="watches"); city=models.CharField(max_length=100,blank=True); district=models.CharField(max_length=100,blank=True); percentage_threshold=models.DecimalField(max_digits=5,decimal_places=2,null=True,blank=True); enabled=models.BooleanField(default=True); created_at=models.DateTimeField(auto_now_add=True)
+    class Meta: constraints=[models.UniqueConstraint(fields=("user","commodity","city","district"),name="unique_price_watch")]

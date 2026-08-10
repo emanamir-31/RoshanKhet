@@ -1,0 +1,21 @@
+from django.db import transaction
+from rest_framework.exceptions import ValidationError
+from apps.recommendations.models import Disease
+from ..models import DiseaseScan
+from .inference import get_prediction_service
+from .quality_validation import get_screening_provider
+
+@transaction.atomic
+def analyze(*,farmer,crop,image,capture_source,latitude=None,longitude=None):
+    provider=get_prediction_service(); screening=get_screening_provider().screen(image); result=provider.predict(image) if screening.accepted else None
+    disease=None
+    if screening.accepted:
+        disease=Disease.objects.filter(code=result.predicted_disease_code,crop_type__iexact=crop.crop_type,is_active=True).first()
+        if not disease: raise ValidationError({"detail":"The prediction class is not configured in disease reference data."})
+    return DiseaseScan.objects.create(
+        farmer=farmer,crop=crop,image=image,capture_source=capture_source,latitude=latitude,longitude=longitude,
+        disease=disease,predicted_disease=disease.name if disease else None,prediction_label=disease.code if disease else None,
+        confidence=result.confidence if disease else None,crop_detected=screening.crop_detected,crop_confidence=screening.crop_confidence,
+        severity=result.severity if disease else "",is_valid_image=screening.accepted,rejection_code=screening.rejection_code,
+        rejection_reason=screening.rejection_reason,model_version=provider.model_version,
+    )

@@ -7,6 +7,7 @@ class AppButton extends StatelessWidget {
   final bool isLoading;
   final bool isOutlined;
   final bool isAccent;
+  final IconData? trailingIcon;
 
   const AppButton({
     super.key,
@@ -15,6 +16,7 @@ class AppButton extends StatelessWidget {
     this.isLoading = false,
     this.isOutlined = false,
     this.isAccent = false,
+    this.trailingIcon,
   });
 
   @override
@@ -26,7 +28,9 @@ class AppButton extends StatelessWidget {
           onPressed: isLoading ? null : onPressed,
           style: OutlinedButton.styleFrom(
             side: const BorderSide(color: AppColors.primary),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
           child: _buildChild(color: AppColors.primary),
         ),
@@ -39,20 +43,50 @@ class AppButton extends StatelessWidget {
         onPressed: isLoading ? null : onPressed,
         style: isAccent
             ? ElevatedButton.styleFrom(
-          backgroundColor: AppColors.accent,
-          foregroundColor: AppColors.textPrimary,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        )
+                backgroundColor: AppColors.accent,
+                foregroundColor: AppColors.textPrimary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              )
             : null,
-        child: _buildChild(color: isAccent ? AppColors.textPrimary : Colors.white),
+        child: _buildChild(
+          color: isAccent ? AppColors.textPrimary : Colors.white,
+        ),
       ),
     );
   }
 
   Widget _buildChild({required Color color}) {
     if (isLoading) {
-      return SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2, color: color));
+      return SizedBox(
+        height: 22,
+        width: 22,
+        child: CircularProgressIndicator(strokeWidth: 2, color: color),
+      );
     }
-    return Text(label, style: TextStyle(color: color, fontSize: 16, fontWeight: FontWeight.w600));
+    return Row(
+      mainAxisSize: MainAxisSize.max,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: color,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        if (trailingIcon != null) ...[
+          const SizedBox(width: 8),
+          Icon(trailingIcon, color: color, size: 20),
+        ],
+      ],
+    );
   }
 }
