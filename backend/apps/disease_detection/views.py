@@ -13,6 +13,7 @@ class OwnedScanMixin:
         return qs if self.request.user.role=="ADMIN" else qs.filter(farmer=self.request.user)
 
 class AnalyzeView(generics.CreateAPIView):
+    throttle_scope="disease_analysis"
     serializer_class=DiseaseScanSerializer; permission_classes=[IsFarmer]; parser_classes=[MultiPartParser,FormParser]
     def create(self,request,*args,**kwargs):
         serializer=self.get_serializer(data=request.data); serializer.is_valid(raise_exception=True)

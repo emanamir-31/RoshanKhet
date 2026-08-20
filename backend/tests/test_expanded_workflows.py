@@ -13,9 +13,8 @@ def make_user(email,role): return User.objects.create_user(email=email,password=
 def client(user): c=APIClient(); c.force_authenticate(user); return c
 def listing(seller,status="PENDING_APPROVAL"): return Listing.objects.create(seller=seller,title="Wheat",category="CROP",crop_type="Wheat",price=100,quantity=10,quantity_unit="kg",city="Lahore",district="Lahore",province="Punjab",status=status)
 
-def test_buyer_registration_and_role_escalation_blocked():
-    c=APIClient(); data={"email":"buyer@example.com","password":"strong-pass-123","full_name":"Buyer","role":"BUYER"}; assert c.post("/api/accounts/register/",data).status_code==201; assert User.objects.get(email=data["email"]).role=="BUYER"
-    data["email"]="hacker@example.com"; data["role"]="ADMIN"; assert c.post("/api/accounts/register/",data).status_code==400
+def test_legacy_registration_route_is_removed():
+    assert APIClient().post("/api/accounts/register/", {}).status_code==404
 
 def test_listing_moderation_visibility_and_ownership():
     farmer=make_user("farmer@example.com","FARMER"); other=make_user("other@example.com","FARMER"); buyer=make_user("buyer@example.com","BUYER"); admin=make_user("admin@example.com","ADMIN")

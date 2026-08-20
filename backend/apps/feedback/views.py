@@ -26,6 +26,7 @@ class RatingSummary(views.APIView):
 
 
 class FeedbackCreate(generics.CreateAPIView):
+    throttle_scope = "feedback"
     serializer_class = FeedbackSerializer
 
     def perform_create(self, serializer):
@@ -48,6 +49,7 @@ class FeedbackDetail(generics.RetrieveAPIView):
 
 
 class ReportListCreate(generics.ListCreateAPIView):
+    throttle_scope = "feedback"
     serializer_class = ReportSerializer
 
     def get_queryset(self):

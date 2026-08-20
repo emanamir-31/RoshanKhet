@@ -14,22 +14,10 @@ def farm(owner,name="Farm"): return Farm.objects.create(owner=owner,name=name,ar
 def crop(farm,status="ACTIVE",crop_type="Wheat"): return Crop.objects.create(farm=farm,crop_type=crop_type,sowing_date=date(2026,1,1),status=status)
 
 class TestAccounts:
-    def test_farmer_and_buyer_registration_password_hashing_and_protected_roles(self):
+    def test_obsolete_django_token_routes_are_removed(self):
         c=APIClient()
-        for role in ("FARMER","BUYER"):
-            payload={"email":f"{role.lower()}@example.com","password":PASSWORD,"full_name":role,"role":role}
-            result=c.post("/api/accounts/register/",payload); assert result.status_code==201; saved=User.objects.get(email=payload["email"]); assert saved.role==role and saved.password!=PASSWORD and saved.check_password(PASSWORD)
-        for role in ("ADMIN","EXPERT"):
-            result=c.post("/api/accounts/register/",{"email":f"{role.lower()}@example.com","password":PASSWORD,"full_name":role,"role":role}); assert result.status_code==400
-
-    def test_login_invalid_login_refresh_and_logout(self):
-        user=create_user("farmer@example.com"); c=APIClient()
-        assert c.post("/api/accounts/login/",{"email":user.email,"password":"wrong"}).status_code==400
-        login=c.post("/api/accounts/login/",{"email":user.email.upper(),"password":PASSWORD}); assert login.status_code==200
-        refreshed=c.post("/api/accounts/token/refresh/",{"refresh":login.data["refresh"]}); assert refreshed.status_code==200 and refreshed.data["access"]
-        active_refresh=refreshed.data.get("refresh",login.data["refresh"])
-        c.credentials(HTTP_AUTHORIZATION=f"Bearer {login.data['access']}"); assert c.post("/api/accounts/logout/",{"refresh":active_refresh}).status_code==204
-        assert APIClient().post("/api/accounts/token/refresh/",{"refresh":active_refresh}).status_code==401
+        for path in ("register/", "login/", "token/refresh/", "logout/", "password-reset/request/", "password-reset/confirm/"):
+            assert c.post(f"/api/accounts/{path}", {}).status_code==404
 
     def test_me_authentication_updates_allowed_fields_and_ignores_protected_fields(self):
         user=create_user("farmer@example.com"); assert APIClient().get("/api/accounts/me/").status_code==401; c=authenticated(user)

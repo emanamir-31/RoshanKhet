@@ -1,6 +1,6 @@
 # Roshan Khet Backend
 
-Django REST Framework foundation for the Roshan Khet mobile and administration clients.
+Django REST Framework foundation for the Roshan Khet mobile and administration clients. Firebase Authentication is the only client authentication provider; send `Authorization: Bearer <Firebase ID Token>` to protected endpoints.
 
 ## Setup
 

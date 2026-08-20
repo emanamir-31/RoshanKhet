@@ -29,7 +29,11 @@ class PostViewSet(viewsets.ModelViewSet):
     @decorators.action(detail=True,methods=["get","post"])
     def comments(self,r,public_id=None):
         post=self.get_object()
-        if r.method=="GET": return response.Response(CommentSerializer(post.comments.filter(is_active=True).select_related("author"),many=True).data)
+        if r.method=="GET":
+            queryset=post.comments.filter(is_active=True).select_related("author")
+            page=self.paginate_queryset(queryset)
+            if page is not None: return self.get_paginated_response(CommentSerializer(page,many=True).data)
+            return response.Response(CommentSerializer(queryset,many=True).data)
         s=CommentSerializer(data=r.data); s.is_valid(raise_exception=True); s.save(post=post,author=r.user); return response.Response(s.data,status=201)
 class CommentViewSet(viewsets.GenericViewSet):
     serializer_class=CommentSerializer; lookup_field="public_id"; queryset=PostComment.objects.none()

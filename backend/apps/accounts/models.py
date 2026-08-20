@@ -14,14 +14,17 @@ class UserManager(BaseUserManager):
 class User(AbstractUser):
     class Role(models.TextChoices): FARMER="FARMER","Farmer"; BUYER="BUYER","Buyer"; ADMIN="ADMIN","Admin"; EXPERT="EXPERT","Expert"
     public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    firebase_uid = models.CharField(max_length=128, unique=True, null=True, blank=True, db_index=True)
     username = None
     email = models.EmailField(unique=True)
     full_name = models.CharField(max_length=150)
     phone = models.CharField(max_length=30, blank=True, null=True, unique=True)
+    email_verified = models.BooleanField(default=False)
     profile_image = models.ImageField(upload_to="profiles/", blank=True)
     role = models.CharField(max_length=10, choices=Role, default=Role.FARMER)
     city = models.CharField(max_length=100, blank=True); district = models.CharField(max_length=100, blank=True); province = models.CharField(max_length=100, blank=True); country = models.CharField(max_length=100, default="Pakistan")
     latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True); longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    last_seen = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True); updated_at = models.DateTimeField(auto_now=True)
     USERNAME_FIELD = "email"; REQUIRED_FIELDS = ["full_name"]
     objects = UserManager()

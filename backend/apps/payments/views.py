@@ -1,6 +1,6 @@
 from rest_framework import generics,permissions,response,views
 from .models import PaymentTransaction
-from .serializers import InitiateSerializer,CallbackSerializer,PaymentSerializer
+from .serializers import InitiateSerializer,CallbackSerializer,PaymentSerializer,ReceiptSerializer
 from .services.payments import initiate,callback
 from drf_spectacular.utils import extend_schema
 class Initiate(views.APIView):
@@ -10,6 +10,9 @@ class Detail(generics.RetrieveAPIView):
     serializer_class=PaymentSerializer; lookup_field="public_id"; queryset=PaymentTransaction.objects.none()
     def get_queryset(self):
         qs=PaymentTransaction.objects.select_related("order","payer"); return qs if self.request.user.role=="ADMIN" else qs.filter(payer=self.request.user)
+class Receipt(Detail):
+    serializer_class=ReceiptSerializer
+    def get_queryset(self): return super().get_queryset().filter(status=PaymentTransaction.Status.SUCCESS)
 class Callback(views.APIView):
     permission_classes=[permissions.AllowAny]
     @extend_schema(request=CallbackSerializer,responses=PaymentSerializer)

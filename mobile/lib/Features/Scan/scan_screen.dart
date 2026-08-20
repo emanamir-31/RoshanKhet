@@ -59,10 +59,11 @@ class _ScanScreenState extends State<ScanScreen> {
   );
 
   Widget _content(BuildContext context) {
-    if (_state == _ScanState.result)
+    if (_state == _ScanState.result) {
       return _ResultView(
         onScanAgain: () => setState(() => _state = _ScanState.ready),
       );
+    }
     return ListView(
       key: ValueKey(_state),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),

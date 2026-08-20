@@ -1,4 +1,6 @@
 from dataclasses import dataclass
+from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
 
 @dataclass(frozen=True)
 class PredictionResult:
@@ -22,4 +24,18 @@ class DeterministicMockDiseasePredictor(DiseasePredictionService):
     def predict(self,image) -> PredictionResult:
         return PredictionResult(True)
 
-def get_prediction_service(): return DeterministicMockDiseasePredictor()
+class MobileNetV3DiseasePredictor(DiseasePredictionService):
+    """Production adapter boundary. Model loading is intentionally unavailable until an artifact is supplied."""
+    model_version="mobilenetv3-unconfigured"
+    def predict(self,image) -> PredictionResult:
+        raise ImproperlyConfigured("MobileNetV3 inference requires a configured model artifact and class mapping.")
+
+
+def get_prediction_service():
+    provider=getattr(settings,"AI_INFERENCE_PROVIDER","unconfigured").lower()
+    if provider=="mock":
+        if not getattr(settings,"ALLOW_MOCK_PROVIDERS",False):
+            raise ImproperlyConfigured("The mock disease predictor is development-only.")
+        return DeterministicMockDiseasePredictor()
+    if provider=="mobilenetv3": return MobileNetV3DiseasePredictor()
+    raise ImproperlyConfigured(f"Unsupported disease inference provider: {provider}")

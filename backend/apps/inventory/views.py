@@ -25,7 +25,8 @@ class InventoryViewSet(viewsets.ModelViewSet):
     def transactions(self,r,public_id=None): return response.Response(TransactionSerializer(self.get_object().transactions.all(),many=True).data)
     @decorators.action(detail=False,methods=["get"])
     def reports(self,r):
-        qs=self.get_queryset(); totals=list(qs.values("item_type").annotate(total_quantity=Sum("quantity"),item_count=Count("id")))
-        recent=InventoryTransaction.objects.filter(inventory_item__in=qs).select_related("inventory_item")[:10]
+        qs=self.get_queryset(); totals=list(qs.values("item_type").annotate(total_quantity=Sum("quantity"),item_count=Count("id"))); totals_by_unit=list(qs.values("item_type","unit").annotate(total_quantity=Sum("quantity"),item_count=Count("id")))
+        transactions=InventoryTransaction.objects.filter(inventory_item__in=qs); recent=transactions.select_related("inventory_item")[:10]
         low=qs.filter(low_stock_threshold__isnull=False,quantity__lte=F("low_stock_threshold"))
-        return response.Response({"total_inventory_items":qs.count(),"by_type":totals,"low_stock_items":InventorySerializer(low,many=True).data,"recent_transactions":TransactionSerializer(recent,many=True).data})
+        flows=list(transactions.values("transaction_type").annotate(total_quantity=Sum("quantity"),transaction_count=Count("id")))
+        return response.Response({"total_inventory_items":qs.count(),"by_type":totals,"by_type_and_unit":totals_by_unit,"transaction_totals":flows,"low_stock_items":InventorySerializer(low,many=True).data,"recent_transactions":TransactionSerializer(recent,many=True).data})

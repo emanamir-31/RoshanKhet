@@ -4,6 +4,7 @@ from apps.recommendations.serializers import DiseaseSerializer,RecommendationSer
 from .models import DiseaseScan
 from .services.image_validation import ImageValidationService
 from drf_spectacular.utils import extend_schema_field
+from common.validators import validate_coordinates
 
 class DiseaseScanSerializer(serializers.ModelSerializer):
     crop=serializers.SlugRelatedField(slug_field="public_id",queryset=Crop.objects.select_related("farm")); disease=DiseaseSerializer(read_only=True); recommendation=serializers.SerializerMethodField(); image_valid=serializers.BooleanField(source="is_valid_image",read_only=True)
@@ -15,6 +16,8 @@ class DiseaseScanSerializer(serializers.ModelSerializer):
     def validate_crop(self,crop):
         if crop.farm.owner_id!=self.context["request"].user.id: raise serializers.ValidationError("You do not own this crop.")
         return crop
+    def validate(self,data):
+        validate_coordinates(data.get("latitude"),data.get("longitude")); return data
     @extend_schema_field(RecommendationSerializer(allow_null=True))
     def get_recommendation(self,obj):
         return RecommendationSerializer(obj.disease.recommendation).data if obj.disease and hasattr(obj.disease,"recommendation") else None

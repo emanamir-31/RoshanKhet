@@ -12,6 +12,11 @@ from apps.feedback.models import Feedback, Report
 from apps.feedback.serializers import FeedbackSerializer, ReportSerializer
 from apps.marketplace.models import Listing
 from apps.marketplace.serializers import ListingSerializer
+from .models import AdminAuditLog
+
+
+def audit(request, action, target, metadata=None):
+    AdminAuditLog.objects.create(actor=request.user,action=action,target_type=target._meta.label_lower,target_public_id=str(getattr(target,"public_id",target.pk)),metadata=metadata or {})
 
 
 class AdminBase:
@@ -41,6 +46,7 @@ class UserState(AdminBase, views.APIView):
             return response.Response({"detail": "Administrators cannot suspend their own account."}, status=status.HTTP_400_BAD_REQUEST)
         user.is_active = self.active
         user.save(update_fields=("is_active",))
+        audit(request,"user.activated" if self.active else "user.suspended",user)
         return response.Response(UserSerializer(user).data)
 
 
@@ -68,6 +74,7 @@ class ListingModerate(AdminBase, views.APIView):
         if self.listing_status == "REJECTED" and not item.rejection_reason:
             return response.Response({"rejection_reason": ["This field is required."]}, status=400)
         item.save(update_fields=("status", "rejection_reason", "approved_by", "approved_at", "updated_at"))
+        audit(request,"listing.approved" if self.listing_status=="ACTIVE" else "listing.rejected",item,{"reason":item.rejection_reason})
         return response.Response(ListingSerializer(item, context={"request": request}).data)
 
 
@@ -102,6 +109,7 @@ class ReportState(AdminBase, views.APIView):
         item.reviewed_by = request.user
         item.resolved_at = None if self.report_status == Report.Status.UNDER_REVIEW else timezone.now()
         item.save(update_fields=("status", "resolution_notes", "reviewed_by", "resolved_at", "updated_at"))
+        audit(request,f"report.{self.report_status.lower()}",item,{"resolution_notes":item.resolution_notes})
         return response.Response(ReportSerializer(item).data)
 
 

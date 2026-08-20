@@ -32,6 +32,7 @@ def initiate(order,payer,test_scenario="SUCCESS"):
     provider=DeterministicMockPaymentProvider(); tx=PaymentTransaction(order=order,payer=payer,amount=order.total_amount,currency="PKR",provider=provider.name,status="PROCESSING"); tx.provider_reference=f"mock-{tx.public_id}"; tx.save()
     try: result=provider.initiate_payment(tx,test_scenario)
     except ValueError as exc: raise ValidationError({"test_scenario":str(exc)})
+    tx.provider_metadata={key:value for key,value in result.items() if key in ("mock","status")}; tx.save(update_fields=("provider_metadata","updated_at"))
     return _settle(tx.pk,result["status"],result.get("failure_reason","")),result
 
 @transaction.atomic

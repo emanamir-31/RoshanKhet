@@ -18,11 +18,9 @@ def crop(f): return Crop.objects.create(farm=f,crop_type="Wheat",sowing_date=dat
 def image_file(name="leaf.png"):
     output=BytesIO(); Image.new("RGB",(20,20),"green").save(output,"PNG"); return SimpleUploadedFile(name,output.getvalue(),content_type="image/png")
 
-def test_registration_login_me_and_patch():
-    c=APIClient(); payload={"email":"new@example.com","password":"strong-pass-123","full_name":"New Farmer"}
-    assert c.post("/api/accounts/register/",payload).status_code==201
-    login=c.post("/api/accounts/login/",{"email":payload["email"],"password":payload["password"]}); assert login.status_code==200 and login.data["access"]
-    c.credentials(HTTP_AUTHORIZATION=f"Bearer {login.data['access']}"); assert c.get("/api/accounts/me/").status_code==200
+def test_me_and_patch():
+    c=auth(user())
+    assert c.get("/api/accounts/me/").status_code==200
     updated=c.patch("/api/accounts/me/",{"full_name":"Updated"}); assert updated.status_code==200 and updated.data["full_name"]=="Updated"
     assert APIClient().get("/api/accounts/me/").status_code==401
 
