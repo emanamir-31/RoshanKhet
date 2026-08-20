@@ -2,6 +2,12 @@ from pathlib import Path
 import os
 import environ
 
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Roshan Khet API",
+    "DESCRIPTION": "Roshan Khet Backend API Documentation",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+}
 BASE_DIR = Path(__file__).resolve().parents[2]
 env = environ.Env(DEBUG=(bool, False))
 environ.Env.read_env(BASE_DIR / ".env")
