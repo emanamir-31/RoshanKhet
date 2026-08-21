@@ -7,6 +7,7 @@ import 'Core/Routing/RouteNames.dart';
 import 'Core/Theme/AppTheme.dart';
 import 'Features/Admin/admin_dashboard_screen.dart';
 import 'Features/Checkout/checkout_screen.dart';
+import 'Features/Farmer/FarmerMainScreen.dart';
 import 'Features/Home/farmer_shell.dart';
 import 'Features/Inventory/inventory_screen.dart';
 import 'Features/Language/LanguageSelectionScreen.dart';
@@ -73,6 +74,9 @@ class RoshanKhetApp extends StatelessWidget {
       case RouteNames.admin:
         screen = const AdminDashboardScreen();
         break;
+      case RouteNames.dashboard:
+      screen = const FarmerMainScreen();
+      break;
       default:
         screen = const _UnknownRouteScreen();
     }

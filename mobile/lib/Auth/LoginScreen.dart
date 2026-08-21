@@ -5,6 +5,7 @@ import '../Core/Widgets/AppButton.dart';
 import '../Core/Routing/RouteNames.dart';
 import 'SignupScreen.dart';
 
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -32,6 +33,7 @@ class _LoginScreenState extends State<LoginScreen> {
       Future.delayed(const Duration(seconds: 1), () {
         if (!mounted) return;
         setState(() => _isLoading = false);
+
         Navigator.of(
           context,
         ).pushNamedAndRemoveUntil(RouteNames.dashboard, (_) => false);

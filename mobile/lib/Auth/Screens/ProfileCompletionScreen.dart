@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
+import '../../Core/Routing/RouteNames.dart';
 
 class ProfileCompletionScreen extends StatefulWidget {
   final String role; // 'farmer' or 'buyer'
@@ -33,8 +34,12 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
       setState(() => _isSaving = true);
       // TODO: Django REST profile-completion endpoint
       Future.delayed(const Duration(seconds: 1), () {
-        if (mounted) setState(() => _isSaving = false);
-        // TODO: navigate to Farmer/Buyer home based on widget.role
+        if (!mounted) return;
+        setState(() => _isSaving = false);
+        Navigator.of(context).pushNamedAndRemoveUntil(
+          RouteNames.dashboard,
+              (_) => false,
+        );
       });
     }
   }
