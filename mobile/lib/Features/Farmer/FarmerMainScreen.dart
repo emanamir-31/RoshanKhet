@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
+import '../DiseaseDetection/ScanIntroScreen.dart';
 import 'FarmerHomeScreen.dart';
 
 class FarmerMainScreen extends StatefulWidget {
@@ -15,7 +16,7 @@ class _FarmerMainScreenState extends State<FarmerMainScreen> {
   final _screens = const [
     FarmerHomeScreen(),
     Center(child: Text('Mandi Rates')),      // Day 5 mein banega
-    Center(child: Text('Scan')),             // Day 4 mein banega
+    ScanIntroScreen(),
     Center(child: Text('Marketplace')),      // Day 6 mein banega
     Center(child: Text('Profile')),          // Day 9 mein banega
   ];

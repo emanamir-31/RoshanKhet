@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../Core/Constants/AppColors.dart';
+import '../DiseaseDetection/ScanIntroScreen.dart';
 import 'dashboard_screen.dart';
 import '../Mandi/mandi_screen.dart';
-import '../Scan/scan_screen.dart';
 import '../Marketplace/marketplace_screen.dart';
 import '../Forums/forums_screen.dart';
 
@@ -24,7 +24,7 @@ class FarmerShellState extends State<FarmerShell> {
   static const _pages = [
     DashboardScreen(),
     MandiScreen(),
-    ScanScreen(),
+    ScanIntroScreen(),
     MarketplaceScreen(),
     ForumsScreen(),
   ];
