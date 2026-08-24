@@ -4,7 +4,7 @@ import '../../Core/Constants/AppColors.dart';
 import '../DiseaseDetection/ScanIntroScreen.dart';
 import '../Mandi/MandiHomeScreen.dart';
 import 'dashboard_screen.dart';
-import '../Marketplace/marketplace_screen.dart';
+import '../Marketplace/MarketplaceHomeScreen.dart';
 import '../Forums/forums_screen.dart';
 
 class FarmerShell extends StatefulWidget {
@@ -25,7 +25,7 @@ class FarmerShellState extends State<FarmerShell> {
     DashboardScreen(),
     MandiHomeScreen(),
     ScanIntroScreen(),
-    MarketplaceScreen(),
+    MarketplaceHomeScreen(),
     ForumsScreen(),
   ];
 
