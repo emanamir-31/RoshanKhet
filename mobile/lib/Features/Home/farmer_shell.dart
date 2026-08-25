@@ -35,6 +35,7 @@ class FarmerShellState extends State<FarmerShell> {
   Widget build(BuildContext context) => Scaffold(
     body: IndexedStack(index: _index, children: _pages),
     bottomNavigationBar: NavigationBar(
+      height: 68,
       selectedIndex: _index,
       onDestinationSelected: selectTab,
       backgroundColor: AppColors.surfaceContainer,

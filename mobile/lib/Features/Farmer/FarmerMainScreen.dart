@@ -58,7 +58,7 @@ class _FarmerMainScreenState extends State<FarmerMainScreen> {
     return InkWell(
       onTap: () => _onTap(index),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

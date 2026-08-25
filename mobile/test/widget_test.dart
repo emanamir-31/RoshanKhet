@@ -7,7 +7,7 @@ import 'package:roshan_khet/Auth/forgot_password_screen.dart';
 import 'package:roshan_khet/Features/Admin/admin_dashboard_screen.dart';
 import 'package:roshan_khet/Features/Checkout/checkout_screen.dart';
 import 'package:roshan_khet/Features/Home/farmer_shell.dart';
-import 'package:roshan_khet/Features/Inventory/inventory_screen.dart';
+import 'package:roshan_khet/Features/Inventory/InventoryScreen.dart';
 import 'package:roshan_khet/Features/Language/LanguageSelectionScreen.dart';
 import 'package:roshan_khet/Features/SplashScreen.dart';
 import 'package:roshan_khet/Core/Theme/AppTheme.dart';

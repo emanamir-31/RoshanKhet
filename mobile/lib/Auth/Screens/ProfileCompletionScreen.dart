@@ -3,6 +3,7 @@ import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
 import '../../Core/Routing/RouteNames.dart';
 
+
 class ProfileCompletionScreen extends StatefulWidget {
   final String role; // 'farmer' or 'buyer'
   const ProfileCompletionScreen({super.key, required this.role});
@@ -37,7 +38,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
         if (!mounted) return;
         setState(() => _isSaving = false);
         Navigator.of(context).pushNamedAndRemoveUntil(
-          RouteNames.dashboard,
+          widget.role == 'buyer' ? RouteNames.buyerHome : RouteNames.dashboard,
               (_) => false,
         );
       });

@@ -19,4 +19,5 @@ class RouteNames {
   static const inventory = '/inventory';
   static const admin = '/admin';
 
+
 }
