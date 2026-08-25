@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:roshan_khet/Features/Profile/ProfileScreen.dart';
 
 import '../../Core/Constants/AppColors.dart';
 import '../DiseaseDetection/ScanIntroScreen.dart';
 import '../Mandi/MandiHomeScreen.dart';
 import 'dashboard_screen.dart';
 import '../Marketplace/MarketplaceHomeScreen.dart';
-import '../Forums/forums_screen.dart';
+import '../Forums/ForumsScreen.dart';
 
 class FarmerShell extends StatefulWidget {
   const FarmerShell({super.key, this.initialIndex = 0});
@@ -27,9 +28,10 @@ class FarmerShellState extends State<FarmerShell> {
     ScanIntroScreen(),
     MarketplaceHomeScreen(),
     ForumsScreen(),
+    ProfileScreen(),
   ];
 
-  void selectTab(int index) => setState(() => _index = index.clamp(0, 4));
+  void selectTab(int index) => setState(() => _index = index.clamp(0, 5));
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -69,6 +71,12 @@ class FarmerShellState extends State<FarmerShell> {
           icon: Icon(Icons.forum_outlined),
           selectedIcon: Icon(Icons.forum, color: Color(0xFF86AF99)),
           label: 'Forums',
+        ),
+
+        NavigationDestination(                                    // ← naya add karo
+          icon: Icon(Icons.person_outline),
+          selectedIcon: Icon(Icons.person, color: Color(0xFF86AF99)),
+          label: 'Profile',
         ),
       ],
     ),

@@ -7,7 +7,6 @@ import 'Core/Routing/RouteNames.dart';
 import 'Core/Theme/AppTheme.dart';
 import 'Features/Admin/admin_dashboard_screen.dart';
 import 'Features/Checkout/checkout_screen.dart';
-import 'Features/Farmer/FarmerMainScreen.dart';
 import 'Features/Buyer/BuyerMainScreen.dart';
 import 'Features/Home/farmer_shell.dart';
 import 'Features/Inventory/InventoryScreen.dart';
@@ -51,10 +50,6 @@ class RoshanKhetApp extends StatelessWidget {
         screen = const ForgotPasswordScreen();
         break;
 
-      case RouteNames.farmerHome:
-        screen = const FarmerShell(initialIndex: 0);
-        break;
-
       case RouteNames.buyerHome:
         screen = const BuyerMainScreen();
         break;
@@ -81,8 +76,10 @@ class RoshanKhetApp extends StatelessWidget {
         screen = const AdminDashboardScreen();
         break;
       case RouteNames.dashboard:
-      screen = const FarmerMainScreen();
-      break;
+      case RouteNames.farmerHome:
+        screen = const FarmerShell(initialIndex: 0);
+        break;
+
 
       default:
         screen = const _UnknownRouteScreen();
