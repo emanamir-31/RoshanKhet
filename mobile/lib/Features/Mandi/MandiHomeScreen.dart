@@ -3,6 +3,9 @@ import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppCard.dart';
 import 'CityComparisonScreen.dart';
 import 'PriceAlertSheet.dart';
+import '../../Core/Widgets/AppEmptyState.dart';
+import '../../Core/Widgets/AppErrorState.dart';
+import '../../Core/Widgets/AppLoader.dart';
 
 class MandiHomeScreen extends StatefulWidget {
   const MandiHomeScreen({super.key});
@@ -13,6 +16,8 @@ class MandiHomeScreen extends StatefulWidget {
 
 class _MandiHomeScreenState extends State<MandiHomeScreen> {
   String _selectedCrop = 'Wheat';
+  bool _isLoading = false;
+  bool _hasError = false;
   final _crops = const ['Wheat', 'Cotton', 'Rice', 'Sugarcane', 'Maize'];
 
   final _mockRates = const [
@@ -88,11 +93,32 @@ class _MandiHomeScreenState extends State<MandiHomeScreen> {
             ),
             const SizedBox(height: 8),
             Expanded(
-              child: ListView.separated(
+              child: _isLoading
+                  ? const AppLoader()
+                  : _hasError
+                  ? AppErrorState(
+                message: 'Unable to load mandi rates.',
+                onRetry: () {
+                  setState(() {
+                    _hasError = false;
+                    _isLoading = false;
+                  });
+                },
+              )
+                  : _mockRates.isEmpty
+                  ? const AppEmptyState(
+                icon: Icons.bar_chart_outlined,
+                title: 'No mandi rates available',
+                message: 'There are no rates available for this crop right now.',
+              )
+                  : ListView.separated(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 itemCount: _mockRates.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 10),
-                itemBuilder: (context, i) => _PriceCard(data: _mockRates[i], crop: _selectedCrop),
+                itemBuilder: (context, i) => _PriceCard(
+                  data: _mockRates[i],
+                  crop: _selectedCrop,
+                ),
               ),
             ),
           ],

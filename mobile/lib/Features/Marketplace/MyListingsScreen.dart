@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppCard.dart';
+import '../../Core/Widgets/AppEmptyState.dart';
 import '../../Core/Widgets/AppStatusChip.dart';
 
 class MyListingsScreen extends StatefulWidget {
@@ -10,14 +11,21 @@ class MyListingsScreen extends StatefulWidget {
   State<MyListingsScreen> createState() => _MyListingsScreenState();
 }
 
-class _MyListingsScreenState extends State<MyListingsScreen> with SingleTickerProviderStateMixin {
+class _MyListingsScreenState extends State<MyListingsScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final _tabs = const ['Active', 'Pending', 'Sold', 'Rejected'];
 
   final _mockData = const {
-    'Active': [{'name': 'Fresh Wheat', 'price': 'PKR 3,950 / 40kg'}],
-    'Pending': [{'name': 'DAP Fertilizer', 'price': 'PKR 12,300 / bag'}],
-    'Sold': [{'name': 'Hybrid Corn Seeds', 'price': 'PKR 2,900 / kg'}],
+    'Active': [
+      {'name': 'Fresh Wheat', 'price': 'PKR 3,950 / 40kg'},
+    ],
+    'Pending': [
+      {'name': 'DAP Fertilizer', 'price': 'PKR 12,300 / bag'},
+    ],
+    'Sold': [
+      {'name': 'Hybrid Corn Seeds', 'price': 'PKR 2,900 / kg'},
+    ],
     'Rejected': <Map<String, String>>[],
   };
 
@@ -35,10 +43,14 @@ class _MyListingsScreenState extends State<MyListingsScreen> with SingleTickerPr
 
   ChipType _chipTypeFor(String tab) {
     switch (tab) {
-      case 'Active': return ChipType.success;
-      case 'Pending': return ChipType.warning;
-      case 'Rejected': return ChipType.error;
-      default: return ChipType.neutral;
+      case 'Active':
+        return ChipType.success;
+      case 'Pending':
+        return ChipType.warning;
+      case 'Rejected':
+        return ChipType.error;
+      default:
+        return ChipType.neutral;
     }
   }
 
@@ -63,8 +75,10 @@ class _MyListingsScreenState extends State<MyListingsScreen> with SingleTickerPr
         children: _tabs.map((tab) {
           final items = _mockData[tab]!;
           if (items.isEmpty) {
-            return const Center(
-              child: Text('No listings here yet.', style: TextStyle(color: AppColors.textSecondary)),
+            return AppEmptyState(
+              icon: Icons.inventory_2_outlined,
+              title: 'No $tab listings',
+              message: 'Items you create will appear here.',
             );
           }
           return ListView.separated(
@@ -77,8 +91,12 @@ class _MyListingsScreenState extends State<MyListingsScreen> with SingleTickerPr
                 child: Row(
                   children: [
                     Container(
-                      width: 50, height: 50,
-                      decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(10)),
+                      width: 50,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryLight,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                       child: const Icon(Icons.grass, color: AppColors.primary),
                     ),
                     const SizedBox(width: 12),
@@ -86,9 +104,18 @@ class _MyListingsScreenState extends State<MyListingsScreen> with SingleTickerPr
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(item['name']!, style: const TextStyle(fontWeight: FontWeight.w600)),
+                          Text(
+                            item['name']!,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
                           const SizedBox(height: 2),
-                          Text(item['price']!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                          Text(
+                            item['price']!,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
                         ],
                       ),
                     ),

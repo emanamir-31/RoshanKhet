@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
+import '../../Core/Widgets/AppEmptyState.dart';
 import 'CartStore.dart';
 import '../../Core/Routing/RouteNames.dart';
 
@@ -34,7 +35,11 @@ class _CartScreenState extends State<CartScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Cart')),
       body: items.isEmpty
-          ? const Center(child: Text('Your cart is empty', style: TextStyle(color: AppColors.textSecondary)))
+          ? const AppEmptyState(
+        icon: Icons.shopping_cart_outlined,
+        title: 'Your cart is empty',
+        message: 'Browse the marketplace to add items.',
+      )
           : SafeArea(
         child: Column(
           children: [

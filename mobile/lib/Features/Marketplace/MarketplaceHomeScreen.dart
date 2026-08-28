@@ -3,6 +3,9 @@ import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppCard.dart';
 import 'MyListingsScreen.dart';
 import 'CreateListingScreen.dart';
+import '../../Core/Widgets/AppEmptyState.dart';
+import '../../Core/Widgets/AppErrorState.dart';
+import '../../Core/Widgets/AppLoader.dart';
 
 class MarketplaceHomeScreen extends StatefulWidget {
   const MarketplaceHomeScreen({super.key});
@@ -14,6 +17,8 @@ class MarketplaceHomeScreen extends StatefulWidget {
 class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final _tabs = const ['All', 'Crops', 'Seeds', 'Fertilizers'];
+  bool _isLoading = false;
+  bool _hasError = false;
 
   final _mockListings = const [
     {'name': 'Fresh Wheat', 'price': 'PKR 3,950 / 40kg', 'qty': '200 kg available', 'location': 'Islamabad', 'seller': 'Ahmed Khan'},
@@ -58,36 +63,93 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> with Sing
           tabs: _tabs.map((t) => Tab(text: t)).toList(),
         ),
       ),
-      body: ListView.separated(
+      body: _isLoading
+          ? const AppLoader()
+          : _hasError
+          ? AppErrorState(
+        message: 'Unable to load marketplace listings.',
+        onRetry: () {
+          setState(() {
+            _hasError = false;
+            _isLoading = false;
+          });
+        },
+      )
+          : _mockListings.isEmpty
+          ? const AppEmptyState(
+        icon: Icons.storefront_outlined,
+        title: 'No listings available',
+        message: 'There are no marketplace listings available right now.',
+      )
+          : ListView.separated(
         padding: const EdgeInsets.all(16),
         itemCount: _mockListings.length,
         separatorBuilder: (_, __) => const SizedBox(height: 10),
         itemBuilder: (context, i) {
           final item = _mockListings[i];
+
           return AppCard(
             child: Row(
               children: [
                 Container(
-                  width: 60, height: 60,
-                  decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(12)),
-                  child: const Icon(Icons.grass, color: AppColors.primary),
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryLight,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.grass,
+                    color: AppColors.primary,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(item['name']!, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                      Text(
+                        item['name']!,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
                       const SizedBox(height: 2),
-                      Text(item['price']!, style: const TextStyle(fontSize: 13, color: AppColors.accentDark, fontWeight: FontWeight.w600)),
+                      Text(
+                        item['price']!,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.accentDark,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                       const SizedBox(height: 2),
-                      Text(item['qty']!, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                      Text(
+                        item['qty']!,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
                       const SizedBox(height: 2),
                       Row(
                         children: [
-                          const Icon(Icons.location_on_outlined, size: 12, color: AppColors.textSecondary),
-                          Text(' ${item['location']} · ${item['seller']}',
-                              style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                          const Icon(
+                            Icons.location_on_outlined,
+                            size: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                          Expanded(
+                            child: Text(
+                              ' ${item['location']} · ${item['seller']}',
+                              style: const TextStyle(
+                                fontSize: 10,
+                                color: AppColors.textSecondary,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ],
                       ),
                     ],

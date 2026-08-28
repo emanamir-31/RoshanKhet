@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
-import '../../Core/Widgets/AppButton.dart';
 import 'DiagnosisResultScreen.dart';
 
 class AnalyzingScreen extends StatefulWidget {
