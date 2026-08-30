@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 
 import '../Core/Constants/AppColors.dart';
 import '../Core/Widgets/AppButton.dart';
-import 'Screens/OtpVerificationScreen.dart';
+import '../Core/Network/AuthServices.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+import 'Screens/ProfileCompletionScreen.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -17,6 +20,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _emailController = TextEditingController();
   String _role = 'farmer';
   bool _agreed = false;
   bool _obscurePassword = true;
@@ -27,10 +31,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _nameController.dispose();
     _phoneController.dispose();
     _passwordController.dispose();
+    _emailController.dispose();
     super.dispose();
   }
 
-  void _handleRegister() {
+  void _handleRegister() async {
     if (!_agreed) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -41,18 +46,34 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
     if (_formKey.currentState!.validate()) {
       setState(() => _isLoading = true);
-      Future.delayed(const Duration(seconds: 1), () {
+      try {
+        await AuthService().register(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        );
         if (!mounted) return;
         setState(() => _isLoading = false);
-        Navigator.of(context).push(
+        Navigator.of(context).pushReplacement(
           MaterialPageRoute(
-            builder: (_) => OtpVerificationScreen(
-              contact: _phoneController.text,
+            builder: (_) => ProfileCompletionScreen(
               role: _role,
+              fullName: _nameController.text,
+              phone: _phoneController.text,
             ),
           ),
         );
-      });
+      } on FirebaseAuthException catch (e) {
+        if (!mounted) return;
+        setState(() => _isLoading = false);
+        String message = 'Registration failed';
+        if (e.code == 'email-already-in-use')
+          message = 'Ye email pehle se registered hai';
+        if (e.code == 'weak-password') message = 'Password bohot weak hai';
+        if (e.code == 'invalid-email') message = 'Email format sahi nahi hai';
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
+      }
     }
   }
 
@@ -129,6 +150,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         validator: (value) =>
                             value == null || value.isEmpty ? 'Required' : null,
+                      ),
+                      const SizedBox(height: 16),
+                      // Code mein Phone Number ke neche ya jagah par Email Field add karein:
+                      const _FieldLabel('Email Address'),
+                      const SizedBox(height: 4),
+                      TextFormField(
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: const InputDecoration(
+                          hintText: 'example@gmail.com',
+                          prefixIcon: Icon(Icons.email_outlined),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty)
+                            return 'Required';
+                          if (!value.contains('@'))
+                            return 'Invalid email format';
+                          return null;
+                        },
                       ),
                       const SizedBox(height: 16),
                       const _FieldLabel('Password'),

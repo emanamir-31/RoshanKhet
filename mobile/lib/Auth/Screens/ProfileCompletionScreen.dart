@@ -2,11 +2,20 @@ import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
 import '../../Core/Routing/RouteNames.dart';
-
+import '../../Core/Network/ProfileService.dart';
+import 'package:dio/dio.dart';
 
 class ProfileCompletionScreen extends StatefulWidget {
   final String role; // 'farmer' or 'buyer'
-  const ProfileCompletionScreen({super.key, required this.role});
+  final String fullName;
+  final String phone;
+
+  const ProfileCompletionScreen({
+    super.key,
+    required this.role,
+    required this.fullName,
+    required this.phone,
+  });
 
   @override
   State<ProfileCompletionScreen> createState() =>
@@ -29,19 +38,36 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
   String? _province;
 
   final _provinces = const ['Punjab', 'Sindh', 'KPK', 'Balochistan'];
+  final _districtController = TextEditingController();
+  final _cityController = TextEditingController();
 
-  void _handleSave() {
+  void _handleSave() async {
     if (_formKey.currentState!.validate()) {
       setState(() => _isSaving = true);
-      // TODO: Django REST profile-completion endpoint
-      Future.delayed(const Duration(seconds: 1), () {
+      try {
+        await ProfileService().onboard(
+          fullName: widget.fullName,
+          role: widget.role,
+          phone: widget.phone,
+          city: _cityController.text,
+          district: _districtController.text,
+          province: _province ?? '',
+        );
         if (!mounted) return;
         setState(() => _isSaving = false);
         Navigator.of(context).pushNamedAndRemoveUntil(
           widget.role == 'buyer' ? RouteNames.buyerHome : RouteNames.dashboard,
-              (_) => false,
+          (_) => false,
         );
-      });
+      } on DioException catch (e) {
+        if (!mounted) return;
+        setState(() => _isSaving = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Save failed: ${e.response?.data ?? e.message}'),
+          ),
+        );
+      }
     }
   }
 
@@ -136,6 +162,16 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
 
                 _label('City'),
                 TextFormField(
+                  controller: _cityController,
+                  decoration: const InputDecoration(hintText: 'e.g. Islamabad'),
+                  validator: (v) =>
+                      (v == null || v.isEmpty) ? 'Required' : null,
+                ),
+                const SizedBox(height: 16),
+
+                _label('District'),
+                TextFormField(
+                  controller: _districtController,
                   decoration: const InputDecoration(hintText: 'e.g. Islamabad'),
                   validator: (v) =>
                       (v == null || v.isEmpty) ? 'Required' : null,

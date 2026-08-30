@@ -3,7 +3,12 @@ import 'package:flutter/material.dart';
 import '../Core/Constants/AppColors.dart';
 import '../Core/Widgets/AppButton.dart';
 import '../Core/Routing/RouteNames.dart';
+import '../Core/Network/AuthServices.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'SignupScreen.dart';
+import '../Core/Network/ProfileService.dart';
+import 'package:dio/dio.dart';
+
 
 
 class LoginScreen extends StatefulWidget {
@@ -27,17 +32,42 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _handleLogin() {
+  void _handleLogin() async {
     if (_formKey.currentState!.validate()) {
       setState(() => _isLoading = true);
-      Future.delayed(const Duration(seconds: 1), () {
+      try {
+
+        await AuthService().login(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        );
+
+
+        final profile = await ProfileService().getMe();
+        final role = (profile['role'] as String).toLowerCase();
+
         if (!mounted) return;
         setState(() => _isLoading = false);
 
-        Navigator.of(
-          context,
-        ).pushNamedAndRemoveUntil(RouteNames.dashboard, (_) => false);
-      });
+        Navigator.of(context).pushNamedAndRemoveUntil(
+          role == 'buyer' ? RouteNames.buyerHome : RouteNames.dashboard,
+              (_) => false,
+        );
+      } on FirebaseAuthException catch (e) {
+        if (!mounted) return;
+        setState(() => _isLoading = false);
+        String message = 'Login failed';
+        if (e.code == 'user-not-found') message = 'Account nahi mila';
+        if (e.code == 'wrong-password') message = 'Password galat hai';
+        if (e.code == 'invalid-credential') message = 'Email ya password galat hai';
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      } on DioException catch (e) {
+        if (!mounted) return;
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Profile fetch failed: ${e.response?.data ?? e.message}')),
+        );
+      }
     }
   }
 

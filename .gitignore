@@ -104,3 +104,4 @@ mobile/macos/.symlinks/
 *.bak
 *.orig
 *.rej
+backend/firebase-credentials.json
