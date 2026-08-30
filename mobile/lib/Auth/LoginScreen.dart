@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
-
 import '../Core/Constants/AppColors.dart';
 import '../Core/Widgets/AppButton.dart';
 import '../Core/Routing/RouteNames.dart';
 import '../Core/Network/AuthServices.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'Screens/ProfileCompletionScreen.dart';
 import 'SignupScreen.dart';
 import '../Core/Network/ProfileService.dart';
 import 'package:dio/dio.dart';
-
-
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -36,12 +34,10 @@ class _LoginScreenState extends State<LoginScreen> {
     if (_formKey.currentState!.validate()) {
       setState(() => _isLoading = true);
       try {
-
         await AuthService().login(
           email: _emailController.text.trim(),
           password: _passwordController.text,
         );
-
 
         final profile = await ProfileService().getMe();
         final role = (profile['role'] as String).toLowerCase();
@@ -64,8 +60,45 @@ class _LoginScreenState extends State<LoginScreen> {
       } on DioException catch (e) {
         if (!mounted) return;
         setState(() => _isLoading = false);
+
+        final errorCode = e.response?.data?['error']?['code'];
+        if (errorCode == 'firebase_user_not_onboarded') {
+          final role = await showDialog<String>(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => AlertDialog(
+              title: const Text('Complete Your Profile'),
+              content: const Text(
+                'Aapka account bana hua hai lekin profile complete nahi hai. Pehle ye batayein:',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, 'farmer'),
+                  child: const Text('I am a Farmer'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context, 'buyer'),
+                  child: const Text('I am a Buyer'),
+                ),
+              ],
+            ),
+          );
+          if (role != null && mounted) {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ProfileCompletionScreen(role: role),
+              ),
+            );
+          }
+          return;
+        }
+
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Profile fetch failed: ${e.response?.data ?? e.message}')),
+          SnackBar(
+            content: Text(
+              'Profile fetch failed: ${e.response?.data ?? e.message}',
+            ),
+          ),
         );
       }
     }
@@ -97,7 +130,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           obscurePassword: _obscurePassword,
                           isLoading: _isLoading,
                           onTogglePassword: () => setState(
-                            () => _obscurePassword = !_obscurePassword,
+                                () => _obscurePassword = !_obscurePassword,
                           ),
                           onLogin: _handleLogin,
                         ),
@@ -258,7 +291,7 @@ class _LoginCard extends StatelessWidget {
                     prefixIcon: Icon(Icons.person_outline),
                   ),
                   validator: (value) =>
-                      value == null || value.isEmpty ? 'Required' : null,
+                  value == null || value.isEmpty ? 'Required' : null,
                 ),
                 const SizedBox(height: 16),
                 const _FieldLabel('Password'),
@@ -282,7 +315,7 @@ class _LoginCard extends StatelessWidget {
                     ),
                   ),
                   validator: (value) =>
-                      value == null || value.isEmpty ? 'Required' : null,
+                  value == null || value.isEmpty ? 'Required' : null,
                 ),
                 Align(
                   alignment: Alignment.centerRight,

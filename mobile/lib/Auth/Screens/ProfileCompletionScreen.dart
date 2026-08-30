@@ -7,14 +7,14 @@ import 'package:dio/dio.dart';
 
 class ProfileCompletionScreen extends StatefulWidget {
   final String role; // 'farmer' or 'buyer'
-  final String fullName;
-  final String phone;
+  final String? fullName;
+  final String? phone;
 
   const ProfileCompletionScreen({
     super.key,
     required this.role,
-    required this.fullName,
-    required this.phone,
+    this.fullName,
+    this.phone,
   });
 
   @override
@@ -25,6 +25,10 @@ class ProfileCompletionScreen extends StatefulWidget {
 class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
   final _formKey = GlobalKey<FormState>();
   bool _isSaving = false;
+
+  // Naye controllers — jab fullName/phone Login se null aayen, ye khud user se lenge
+  late final _fullNameController = TextEditingController(text: widget.fullName ?? '');
+  late final _phoneNumberController = TextEditingController(text: widget.phone ?? '');
 
   // Farmer fields
   final _farmNameController = TextEditingController();
@@ -46,9 +50,9 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
       setState(() => _isSaving = true);
       try {
         await ProfileService().onboard(
-          fullName: widget.fullName,
+          fullName: _fullNameController.text,
           role: widget.role,
-          phone: widget.phone,
+          phone: _phoneNumberController.text,
           city: _cityController.text,
           district: _districtController.text,
           province: _province ?? '',
@@ -57,7 +61,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
         setState(() => _isSaving = false);
         Navigator.of(context).pushNamedAndRemoveUntil(
           widget.role == 'buyer' ? RouteNames.buyerHome : RouteNames.dashboard,
-          (_) => false,
+              (_) => false,
         );
       } on DioException catch (e) {
         if (!mounted) return;
@@ -74,6 +78,8 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
   @override
   Widget build(BuildContext context) {
     final isFarmer = widget.role == 'farmer';
+    final needsFullName = widget.fullName == null || widget.fullName!.isEmpty;
+    final needsPhone = widget.phone == null || widget.phone!.isEmpty;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -122,6 +128,35 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                 ),
                 const SizedBox(height: 28),
 
+                // Sirf tab dikhega jab Login flow se aaya ho (fullName missing)
+                if (needsFullName) ...[
+                  _label('Full Name'),
+                  TextFormField(
+                    controller: _fullNameController,
+                    decoration: const InputDecoration(
+                      hintText: 'Enter your full name',
+                    ),
+                    validator: (v) =>
+                    (v == null || v.isEmpty) ? 'Required' : null,
+                  ),
+                  const SizedBox(height: 16),
+                ],
+
+                // Sirf tab dikhega jab Login flow se aaya ho (phone missing)
+                if (needsPhone) ...[
+                  _label('Phone Number'),
+                  TextFormField(
+                    controller: _phoneNumberController,
+                    keyboardType: TextInputType.phone,
+                    decoration: const InputDecoration(
+                      hintText: '+92 3XX XXXXXXX',
+                    ),
+                    validator: (v) =>
+                    (v == null || v.isEmpty) ? 'Required' : null,
+                  ),
+                  const SizedBox(height: 16),
+                ],
+
                 if (isFarmer) ...[
                   _label('Farm Name'),
                   TextFormField(
@@ -130,7 +165,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                       hintText: 'e.g. Green Valley Farm',
                     ),
                     validator: (v) =>
-                        (v == null || v.isEmpty) ? 'Required' : null,
+                    (v == null || v.isEmpty) ? 'Required' : null,
                   ),
                   const SizedBox(height: 16),
                 ] else ...[
@@ -141,7 +176,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                       hintText: 'e.g. Ahmed Traders',
                     ),
                     validator: (v) =>
-                        (v == null || v.isEmpty) ? 'Required' : null,
+                    (v == null || v.isEmpty) ? 'Required' : null,
                   ),
                   const SizedBox(height: 16),
                 ],
@@ -165,7 +200,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                   controller: _cityController,
                   decoration: const InputDecoration(hintText: 'e.g. Islamabad'),
                   validator: (v) =>
-                      (v == null || v.isEmpty) ? 'Required' : null,
+                  (v == null || v.isEmpty) ? 'Required' : null,
                 ),
                 const SizedBox(height: 16),
 
@@ -174,7 +209,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                   controller: _districtController,
                   decoration: const InputDecoration(hintText: 'e.g. Islamabad'),
                   validator: (v) =>
-                      (v == null || v.isEmpty) ? 'Required' : null,
+                  (v == null || v.isEmpty) ? 'Required' : null,
                 ),
                 const SizedBox(height: 16),
 
@@ -202,7 +237,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                       hintText: '+92 3XX XXXXXXX',
                     ),
                     validator: (v) =>
-                        (v == null || v.isEmpty) ? 'Required' : null,
+                    (v == null || v.isEmpty) ? 'Required' : null,
                   ),
                 ],
 

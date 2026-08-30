@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppCard.dart';
-import '../../Core/Widgets/AppEmptyState.dart';
 import '../../Core/Widgets/AppStatusChip.dart';
+import '../../Core/Widgets/AppLoader.dart';
+import '../../Core/Widgets/AppErrorState.dart';
+import '../../Core/Widgets/AppEmptyState.dart';
+import '../../Core/Network/MarketplaceService.dart';
 
 class MyListingsScreen extends StatefulWidget {
   const MyListingsScreen({super.key});
@@ -11,46 +14,46 @@ class MyListingsScreen extends StatefulWidget {
   State<MyListingsScreen> createState() => _MyListingsScreenState();
 }
 
-class _MyListingsScreenState extends State<MyListingsScreen>
-    with SingleTickerProviderStateMixin {
-  late TabController _tabController;
-  final _tabs = const ['Active', 'Pending', 'Sold', 'Rejected'];
-
-  final _mockData = const {
-    'Active': [
-      {'name': 'Fresh Wheat', 'price': 'PKR 3,950 / 40kg'},
-    ],
-    'Pending': [
-      {'name': 'DAP Fertilizer', 'price': 'PKR 12,300 / bag'},
-    ],
-    'Sold': [
-      {'name': 'Hybrid Corn Seeds', 'price': 'PKR 2,900 / kg'},
-    ],
-    'Rejected': <Map<String, String>>[],
-  };
+class _MyListingsScreenState extends State<MyListingsScreen> {
+  List<dynamic> _listings = [];
+  bool _isLoading = true;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: _tabs.length, vsync: this);
+    _load();
   }
 
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
+  Future<void> _load() async {
+    setState(() { _isLoading = true; _error = null; });
+    try {
+      final data = await MarketplaceService().getMyListings();
+      setState(() { _listings = data; _isLoading = false; });
+    } catch (e) {
+      setState(() { _error = e.toString(); _isLoading = false; });
+    }
   }
 
-  ChipType _chipTypeFor(String tab) {
-    switch (tab) {
-      case 'Active':
-        return ChipType.success;
-      case 'Pending':
-        return ChipType.warning;
-      case 'Rejected':
-        return ChipType.error;
-      default:
-        return ChipType.neutral;
+  ChipType _typeFor(String status) {
+    switch (status) {
+      case 'ACTIVE': return ChipType.success;
+      case 'PENDING_APPROVAL': return ChipType.warning;
+      case 'REJECTED': return ChipType.error;
+      case 'SOLD': return ChipType.neutral;
+      case 'INACTIVE': return ChipType.neutral;
+      default: return ChipType.neutral;
+    }
+  }
+
+  String _labelFor(String status) {
+    switch (status) {
+      case 'PENDING_APPROVAL': return 'Pending';
+      case 'ACTIVE': return 'Active';
+      case 'REJECTED': return 'Rejected';
+      case 'SOLD': return 'Sold';
+      case 'INACTIVE': return 'Inactive';
+      default: return status;
     }
   }
 
@@ -58,74 +61,53 @@ class _MyListingsScreenState extends State<MyListingsScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        title: const Text('My Listings'),
-        bottom: TabBar(
-          controller: _tabController,
-          isScrollable: true,
-          labelColor: AppColors.primary,
-          unselectedLabelColor: AppColors.textSecondary,
-          indicatorColor: AppColors.primary,
-          tabs: _tabs.map((t) => Tab(text: t)).toList(),
-        ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: _tabs.map((tab) {
-          final items = _mockData[tab]!;
-          if (items.isEmpty) {
-            return AppEmptyState(
-              icon: Icons.inventory_2_outlined,
-              title: 'No $tab listings',
-              message: 'Items you create will appear here.',
-            );
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.all(16),
-            itemCount: items.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
-            itemBuilder: (context, i) {
-              final item = items[i];
-              return AppCard(
-                child: Row(
-                  children: [
-                    Container(
-                      width: 50,
-                      height: 50,
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryLight,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Icon(Icons.grass, color: AppColors.primary),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item['name']!,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
+      appBar: AppBar(backgroundColor: AppColors.background, title: const Text('My Listings')),
+      body: _isLoading
+          ? const AppLoader()
+          : _error != null
+          ? AppErrorState(message: _error!, onRetry: _load)
+          : _listings.isEmpty
+          ? const AppEmptyState(icon: Icons.list_alt, title: 'No listings yet', message: 'Create your first listing from the Marketplace tab.')
+          : RefreshIndicator(
+        onRefresh: _load,
+        child: ListView.separated(
+          padding: const EdgeInsets.all(16),
+          itemCount: _listings.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 10),
+          itemBuilder: (context, i) {
+            final item = _listings[i];
+            final status = item['status'] ?? '';
+            return AppCard(
+              child: Row(
+                children: [
+                  Container(
+                    width: 50, height: 50,
+                    decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(10)),
+                    child: const Icon(Icons.grass, color: AppColors.primary),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(item['title'] ?? '', style: const TextStyle(fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 2),
+                        Text('PKR ${item['price']} / ${item['quantity_unit'] ?? ''}',
+                            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        if (status == 'REJECTED' && item['rejection_reason'] != null) ...[
                           const SizedBox(height: 2),
-                          Text(
-                            item['price']!,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
+                          Text('Reason: ${item['rejection_reason']}',
+                              style: const TextStyle(fontSize: 11, color: AppColors.error)),
                         ],
-                      ),
+                      ],
                     ),
-                    AppStatusChip(label: tab, type: _chipTypeFor(tab)),
-                  ],
-                ),
-              );
-            },
-          );
-        }).toList(),
+                  ),
+                  AppStatusChip(label: _labelFor(status), type: _typeFor(status)),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
