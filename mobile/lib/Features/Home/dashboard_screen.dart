@@ -4,6 +4,7 @@ import '../../Core/Constants/AppColors.dart';
 import '../../Core/Routing/RouteNames.dart';
 import '../../Core/Widgets/prototype_widgets.dart';
 import '../../Data/mock_data.dart';
+import '../Orders/OrdersListScreen.dart';
 import 'farmer_shell.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -162,6 +163,17 @@ class DashboardScreen extends StatelessWidget {
                 title: 'Sell Wheat',
                 subtitle: 'Open market',
                 onTap: () => _switchTab(context, 3),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _ActionCard(
+                icon: Icons.storefront_outlined,
+                title: 'My Orders',
+                subtitle: 'Order Summary',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const OrderListScreen()),
+                ),
               ),
             ),
           ],

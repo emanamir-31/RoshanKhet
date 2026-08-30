@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppCard.dart';
 import '../../core/widgets/AppStatusChip.dart';
+import '../Orders/OrdersListScreen.dart';
+import '../Mandi/MandiHomeScreen.dart';
+import '../Marketplace/MyListingsScreen.dart';
+import '../Inventory/InventoryScreen.dart';
 
 class FarmerHomeScreen extends StatelessWidget {
   const FarmerHomeScreen({super.key});
@@ -16,14 +20,14 @@ class FarmerHomeScreen extends StatelessWidget {
           children: [
             _buildHeader(),
             const SizedBox(height: 8),
-            _buildOfflineBanner(), // hata sakti ho jab online ho
+            _buildOfflineBanner(),
             const SizedBox(height: 16),
             _buildScanCard(),
             const SizedBox(height: 20),
             const Text('Quick Actions',
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
             const SizedBox(height: 10),
-            _buildQuickActions(),
+            _buildQuickActions(context),
             const SizedBox(height: 24),
             _sectionHeader("Today's Mandi Rates", 'View All'),
             const SizedBox(height: 10),
@@ -159,30 +163,54 @@ class FarmerHomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildQuickActions() {
+  Widget _buildQuickActions(BuildContext context) {
     final actions = [
-      ('Mandi Rates', Icons.trending_up),
-      ('My Listings', Icons.list_alt),
-      ('Inventory', Icons.inventory_2_outlined),
-      ('My Orders', Icons.receipt_long_outlined),
+      ('Mandi Rates', Icons.trending_up, () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const MandiHomeScreen()),
+      )),
+      ('My Listings', Icons.list_alt, () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const MyListingsScreen()),
+      )),
+      ('Inventory', Icons.inventory_2_outlined, () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const InventoryScreen()),
+      )),
+      ('My Orders', Icons.receipt_long_outlined, () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const OrderListScreen()),
+      )),
     ];
+
     return GridView.count(
       crossAxisCount: 4,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
+      childAspectRatio: 0.75,
       mainAxisSpacing: 8,
       crossAxisSpacing: 8,
-      children: actions.map((a) {
-        return Column(
-          children: [
-            Container(
-              width: 48, height: 48,
-              decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(14)),
-              child: Icon(a.$2, color: AppColors.primary, size: 22),
-            ),
-            const SizedBox(height: 6),
-            Text(a.$1, textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, color: AppColors.textPrimary)),
-          ],
+      children: actions.map<Widget>((a) {
+        return GestureDetector(
+          onTap: a.$3,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(a.$2, color: AppColors.primary, size: 22),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                a.$1,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 10, color: AppColors.textPrimary),
+              ),
+            ],
+          ),
         );
       }).toList(),
     );
