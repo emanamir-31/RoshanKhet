@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
+import '../../Core/Network/OrderService.dart';
 import 'CartStore.dart';
 import 'PaymentResultScreen.dart';
 
@@ -14,140 +16,119 @@ class CheckoutScreen extends StatefulWidget {
 class _CheckoutScreenState extends State<CheckoutScreen> {
   String _paymentMethod = 'cod';
   bool _isProcessing = false;
+  final _addressController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+
+  num _toNum(dynamic v) => num.tryParse(v?.toString() ?? '') ?? 0;
 
   @override
   Widget build(BuildContext context) {
     final items = CartStore.instance.items;
     const deliveryFee = 200;
-
-    int subtotal = 0;
-
+    num subtotal = 0;
     for (final i in items) {
-      final digits =
-          RegExp(r'[\d,]+').firstMatch(i.product['price']!)?.group(0) ?? '0';
-
-      subtotal += (int.tryParse(digits.replaceAll(',', '')) ?? 0) * i.quantity;
+      subtotal += _toNum(i.product['price']) * i.quantity;
     }
-
     final total = subtotal + deliveryFee;
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        title: const Text('Checkout'),
-      ),
+      appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Checkout')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text(
-                'Delivery Address',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-              ),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.border),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('Delivery Address', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _addressController,
+                  maxLines: 2,
+                  decoration: const InputDecoration(hintText: 'House, street, city'),
+                  validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
                 ),
-                child: const Text(
-                  'House 12, Street 4, Islamabad',
-                  style: TextStyle(fontSize: 13),
+                const SizedBox(height: 16),
+
+                const Text('Contact Phone', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _phoneController,
+                  keyboardType: TextInputType.phone,
+                  decoration: const InputDecoration(hintText: '+92 3XX XXXXXXX'),
+                  validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
                 ),
-              ),
-              const SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-              const Text(
-                'Order Items',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-              ),
-              const SizedBox(height: 8),
-
-              ...items.map(
-                (i) => Padding(
+                const Text('Order Items', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                const SizedBox(height: 8),
+                ...items.map((i) => Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Expanded(
-                        child: Text(
-                          '${i.product['name']} x${i.quantity}',
-                          style: const TextStyle(fontSize: 13),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        i.product['price']!,
-                        style: const TextStyle(fontSize: 13),
-                      ),
+                      Text('${i.product['title']} x${i.quantity}', style: const TextStyle(fontSize: 13)),
+                      Text('PKR ${_toNum(i.product['price']) * i.quantity}', style: const TextStyle(fontSize: 13)),
                     ],
                   ),
+                )),
+                const Divider(height: 24),
+                _summaryRow('Subtotal', 'PKR $subtotal'),
+                _summaryRow('Delivery Fee', 'PKR $deliveryFee'),
+                const Divider(height: 24),
+                _summaryRow('Total', 'PKR $total', bold: true),
+                const SizedBox(height: 20),
+
+                const Text('Payment Method', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                const SizedBox(height: 8),
+                _paymentOption('cod', 'Cash on Delivery', Icons.money),
+                _paymentOption('wallet', 'Mobile Wallet', Icons.account_balance_wallet_outlined),
+                _paymentOption('bank', 'Bank Transfer', Icons.account_balance_outlined),
+                const SizedBox(height: 28),
+
+                AppButton(
+                  label: 'Place Order',
+                  isLoading: _isProcessing,
+                  onPressed: _handlePlaceOrder,
                 ),
-              ),
-
-              const Divider(height: 24),
-
-              _summaryRow('Subtotal', 'PKR $subtotal'),
-              _summaryRow('Delivery Fee', 'PKR $deliveryFee'),
-
-              const Divider(height: 24),
-
-              _summaryRow('Total', 'PKR $total', bold: true),
-
-              const SizedBox(height: 20),
-
-              const Text(
-                'Payment Method',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-              ),
-              const SizedBox(height: 8),
-
-              _paymentOption('cod', 'Cash on Delivery', Icons.money),
-              _paymentOption(
-                'wallet',
-                'Mobile Wallet',
-                Icons.account_balance_wallet_outlined,
-              ),
-              _paymentOption(
-                'bank',
-                'Bank Transfer',
-                Icons.account_balance_outlined,
-              ),
-
-              const SizedBox(height: 28),
-
-              AppButton(
-                label: 'Place Order',
-                isLoading: _isProcessing,
-                onPressed: () async {
-                  setState(() => _isProcessing = true);
-
-                  await Future.delayed(const Duration(seconds: 1));
-
-                  if (!mounted) return;
-
-                  setState(() => _isProcessing = false);
-
-                  CartStore.instance.clear();
-
-                  Navigator.of(this.context).pushReplacement(
-                    MaterialPageRoute(
-                      builder: (_) => const PaymentResultScreen(success: true),
-                    ),
-                  );
-                },
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
+  }
+
+  Future<void> _handlePlaceOrder() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _isProcessing = true);
+    final items = CartStore.instance.items;
+
+    try {
+      for (final item in items) {
+        await OrderService().createOrder(
+          listingId: item.product['public_id'],
+          quantity: item.quantity.toString(),
+          deliveryAddress: _addressController.text,
+          contactPhone: _phoneController.text,
+        );
+      }
+      if (!mounted) return;
+      setState(() => _isProcessing = false);
+      CartStore.instance.clear();
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const PaymentResultScreen(success: true)),
+      );
+    } on DioException catch (e) {
+      if (!mounted) return;
+      setState(() => _isProcessing = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Order failed: ${e.response?.data ?? e.message}')),
+      );
+    }
   }
 
   Widget _summaryRow(String label, String value, {bool bold = false}) {
@@ -156,20 +137,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: bold ? 15 : 13,
-              fontWeight: bold ? FontWeight.bold : FontWeight.normal,
-            ),
-          ),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: bold ? 15 : 13,
-              fontWeight: bold ? FontWeight.bold : FontWeight.normal,
-            ),
-          ),
+          Text(label, style: TextStyle(fontSize: bold ? 15 : 13, fontWeight: bold ? FontWeight.bold : FontWeight.normal)),
+          Text(value, style: TextStyle(fontSize: bold ? 15 : 13, fontWeight: bold ? FontWeight.bold : FontWeight.normal)),
         ],
       ),
     );
@@ -177,7 +146,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   Widget _paymentOption(String value, String label, IconData icon) {
     final selected = _paymentMethod == value;
-
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: InkWell(
@@ -187,36 +155,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
             color: selected ? AppColors.primaryLight : AppColors.surface,
-            border: Border.all(
-              color: selected ? AppColors.primary : AppColors.border,
-              width: selected ? 2 : 1,
-            ),
+            border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 2 : 1),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
             children: [
-              Icon(
-                icon,
-                color: selected ? AppColors.primary : AppColors.textSecondary,
-                size: 20,
-              ),
+              Icon(icon, color: selected ? AppColors.primary : AppColors.textSecondary, size: 20),
               const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              if (selected)
-                const Icon(
-                  Icons.check_circle,
-                  color: AppColors.primary,
-                  size: 18,
-                ),
+              Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              const Spacer(),
+              if (selected) const Icon(Icons.check_circle, color: AppColors.primary, size: 18),
             ],
           ),
         ),

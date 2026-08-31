@@ -3,7 +3,6 @@ import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
 import '../../Core/Widgets/AppEmptyState.dart';
 import 'CartStore.dart';
-import '../../Core/Routing/RouteNames.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -69,8 +68,9 @@ class _CartScreenState extends State<CartScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(item.product['name']!, style: const TextStyle(fontWeight: FontWeight.w600)),
-                              Text(item.product['price']!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                              Text(item.product['title'] ?? '', style: const TextStyle(fontWeight: FontWeight.w600)),
+                              Text('PKR ${item.product['price']} / ${item.product['quantity_unit'] ?? ''}',
+                                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                             ],
                           ),
                         ),
@@ -93,7 +93,7 @@ class _CartScreenState extends State<CartScreen> {
               padding: const EdgeInsets.all(16),
               child: AppButton(
                 label: 'Proceed to Checkout',
-                onPressed: () => Navigator.of(context).pushNamed(RouteNames.checkout),
+                onPressed: () => Navigator.of(context).pushNamed('/checkout'),
               ),
             ),
           ],

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
-import '../../core/widgets/AppCard.dart';
-import 'AddInventoryScreen.dart';
-import '../../Core/Widgets/AppEmptyState.dart';
-import '../../Core/Widgets/AppErrorState.dart';
+import '../../Core/Widgets/AppCard.dart';
 import '../../Core/Widgets/AppLoader.dart';
+import '../../Core/Widgets/AppErrorState.dart';
+import '../../Core/Widgets/AppEmptyState.dart';
+import '../../Core/Network/InventoryService.dart';
+import 'AddInventoryScreen.dart';
 
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
@@ -14,163 +15,105 @@ class InventoryScreen extends StatefulWidget {
 }
 
 class _InventoryScreenState extends State<InventoryScreen> {
-  bool _isLoading = false;
-  bool _hasError = false;
+  List<dynamic> _items = [];
+  bool _isLoading = true;
+  String? _error;
 
-  final _mockItems = const [
-    {'name': 'Wheat Seeds', 'category': 'Seeds', 'qty': '340 kg', 'low': false},
-    {
-      'name': 'DAP Fertilizer',
-      'category': 'Fertilizers',
-      'qty': '12 bags',
-      'low': true,
-    },
-    {
-      'name': 'Harvested Wheat',
-      'category': 'Harvested Wheat',
-      'qty': '1,200 kg',
-      'low': false,
-    },
-    {
-      'name': 'Pesticide Spray',
-      'category': 'Other Supplies',
-      'qty': '3 bottles',
-      'low': true,
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() { _isLoading = true; _error = null; });
+    try {
+      final data = await InventoryService().getInventory();
+      setState(() { _items = data; _isLoading = false; });
+    } catch (e) {
+      setState(() { _error = e.toString(); _isLoading = false; });
+    }
+  }
+
+  bool _isLow(dynamic item) {
+    final qty = num.tryParse(item['quantity']?.toString() ?? '') ?? 0;
+    final threshold = num.tryParse(item['low_stock_threshold']?.toString() ?? '');
+    return threshold != null && qty <= threshold;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final lowStockCount = _mockItems.where((i) => i['low'] == true).length;
+    final lowStockCount = _items.where(_isLow).length;
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        title: const Text('Inventory'),
-      ),
-      body: SafeArea(
-        child: _isLoading
-            ? const AppLoader()
-            : _hasError
-            ? AppErrorState(
-                message: 'Unable to load inventory.',
-                onRetry: () {
-                  setState(() {
-                    _hasError = false;
-                    _isLoading = false;
-                  });
-                },
-              )
-            : _mockItems.isEmpty
-            ? const AppEmptyState(
-                icon: Icons.inventory_2_outlined,
-                title: 'No inventory items',
-                message: 'Your inventory is currently empty.',
-              )
-            : ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  Row(
+      appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Inventory')),
+      body: _isLoading
+          ? const AppLoader()
+          : _error != null
+          ? AppErrorState(message: _error!, onRetry: _load)
+          : RefreshIndicator(
+        onRefresh: _load,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Row(
+              children: [
+                Expanded(child: _statCard('${_items.length}', 'Total Items', AppColors.primary)),
+                const SizedBox(width: 10),
+                Expanded(child: _statCard('$lowStockCount', 'Low Stock', AppColors.error)),
+              ],
+            ),
+            const SizedBox(height: 20),
+            const Text('All Items', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 10),
+            if (_items.isEmpty)
+              const AppEmptyState(icon: Icons.inventory_2_outlined, title: 'No inventory items yet')
+            else
+              ..._items.map((item) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: AppCard(
+                  child: Row(
                     children: [
-                      Expanded(
-                        child: _statCard(
-                          '${_mockItems.length}',
-                          'Total Items',
-                          AppColors.primary,
-                        ),
+                      Container(
+                        width: 44, height: 44,
+                        decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(10)),
+                        child: const Icon(Icons.inventory_2_outlined, color: AppColors.primary),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 12),
                       Expanded(
-                        child: _statCard(
-                          '$lowStockCount',
-                          'Low Stock',
-                          AppColors.error,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  const Text(
-                    'All Items',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 10),
-                  ..._mockItems.map(
-                    (item) => Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: AppCard(
-                        child: Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: AppColors.primaryLight,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: const Icon(
-                                Icons.inventory_2_outlined,
-                                color: AppColors.primary,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    item['name'] as String,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  Text(
-                                    item['category'] as String,
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      color: AppColors.textSecondary,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  item['qty'] as String,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                                if (item['low'] == true)
-                                  const Text(
-                                    'Low Stock',
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      color: AppColors.error,
-                                    ),
-                                  ),
-                              ],
-                            ),
+                            Text(item['name'] ?? '', style: const TextStyle(fontWeight: FontWeight.w600)),
+                            Text(item['item_type'] ?? '', style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                           ],
                         ),
                       ),
-                    ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text('${item['quantity']} ${item['unit'] ?? ''}',
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                          if (_isLow(item))
+                            const Text('Low Stock', style: TextStyle(fontSize: 10, color: AppColors.error)),
+                        ],
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              )),
+          ],
+        ),
       ),
       floatingActionButton: FloatingActionButton(
         backgroundColor: AppColors.primary,
-        onPressed: () => Navigator.of(
-          context,
-        ).push(MaterialPageRoute(builder: (_) => const AddInventoryScreen())),
+        onPressed: () async {
+          final added = await Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const AddInventoryScreen()),
+          );
+          if (added == true) _load();
+        },
         child: const Icon(Icons.add, color: Colors.white),
       ),
     );
@@ -186,22 +129,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
       ),
       child: Column(
         children: [
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              color: color,
-            ),
-          ),
+          Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: color)),
           const SizedBox(height: 2),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 11,
-              color: AppColors.textSecondary,
-            ),
-          ),
+          Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
         ],
       ),
     );

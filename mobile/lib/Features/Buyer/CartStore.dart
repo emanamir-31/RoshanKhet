@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 class CartItem {
-  final Map<String, String> product;
+  final Map<String, dynamic> product;
   int quantity;
   CartItem({required this.product, this.quantity = 1});
 }
@@ -12,8 +12,10 @@ class CartStore extends ChangeNotifier {
 
   final List<CartItem> items = [];
 
-  void add(Map<String, String> product) {
-    final existing = items.where((i) => i.product['name'] == product['name']);
+  void add(Map<String, dynamic> product) {
+    final existing = items.where(
+      (i) => i.product['public_id'] == product['public_id'],
+    );
     if (existing.isNotEmpty) {
       existing.first.quantity++;
     } else {

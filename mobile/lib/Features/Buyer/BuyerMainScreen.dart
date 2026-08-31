@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
 import 'BuyerHomeScreen.dart';
 import 'CartScreen.dart';
+import '../Orders/OrdersListScreen.dart';
+import '../Profile/ProfileScreen.dart';
 
 class BuyerMainScreen extends StatefulWidget {
   const BuyerMainScreen({super.key});
@@ -15,11 +17,13 @@ class _BuyerMainScreenState extends State<BuyerMainScreen> {
 
   final _screens = const [
     BuyerHomeScreen(),
-    Center(child: Text('Marketplace')),
+    BuyerHomeScreen(),
     CartScreen(),
-    Center(child: Text('Orders')),
-    Center(child: Text('Profile')),
+    OrderListScreen(),
+    ProfileScreen(),
   ];
+
+  void _onTap(int index) => setState(() => _selectedIndex = index);
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +31,7 @@ class _BuyerMainScreenState extends State<BuyerMainScreen> {
       body: IndexedStack(index: _selectedIndex, children: _screens),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
-        onTap: (i) => setState(() => _selectedIndex = i),
+        onTap: _onTap,
         type: BottomNavigationBarType.fixed,
         backgroundColor: AppColors.primary,
         selectedItemColor: AppColors.accent,

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
+import '../../Core/Widgets/AppLoader.dart';
+import '../../Core/Widgets/AppErrorState.dart';
+import '../../Core/Widgets/AppEmptyState.dart';
+import '../../Core/Network/CommunityService.dart';
 import 'CreatePostScreen.dart';
 import 'PostDetailsScreen.dart';
-import '../../Core/Widgets/AppEmptyState.dart';
-import '../../Core/Widgets/AppErrorState.dart';
-import '../../Core/Widgets/AppLoader.dart';
 
 class ForumsScreen extends StatefulWidget {
   const ForumsScreen({super.key});
@@ -14,171 +15,109 @@ class ForumsScreen extends StatefulWidget {
 }
 
 class _ForumsScreenState extends State<ForumsScreen> {
-  final _mockPosts = const [
-    {'author': 'Ahmed Khan', 'expert': false, 'time': '2h ago', 'text': 'Anyone else seeing rust on their wheat this season? Started on lower leaves.', 'likes': 12, 'comments': 4},
-    {'author': 'Dr. Sana Malik', 'expert': true, 'time': '5h ago', 'text': 'Reminder: apply fungicide before flowering stage for best rust protection this month.', 'likes': 34, 'comments': 9},
-    {'author': 'Bilal Traders', 'expert': false, 'time': '1d ago', 'text': 'Selling quality DAP fertilizer at competitive rates in Faisalabad region.', 'likes': 6, 'comments': 2},
-  ];
+  List<dynamic> _posts = [];
+  bool _isLoading = true;
+  String? _error;
 
-  bool _isLoading = false;
-  bool _hasError = false;
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() { _isLoading = true; _error = null; });
+    try {
+      final data = await CommunityService().getPosts();
+      setState(() { _posts = data; _isLoading = false; });
+    } catch (e) {
+      setState(() { _error = e.toString(); _isLoading = false; });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        title: const Text('Community'),
-        actions: [
-          IconButton(icon: const Icon(Icons.search), onPressed: () {}),
-        ],
-      ),
+      appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Community')),
       body: _isLoading
           ? const AppLoader()
-          : _hasError
-          ? AppErrorState(
-        message: 'Unable to load community posts.',
-        onRetry: () {
-          setState(() {
-            _hasError = false;
-            _isLoading = false;
-          });
-        },
-      )
-          : _mockPosts.isEmpty
-          ? const AppEmptyState(
-        icon: Icons.forum_outlined,
-        title: 'No community posts',
-        message: 'Be the first to share something with the community.',
-      )
-          : ListView.separated(
-        padding: const EdgeInsets.all(16),
-        itemCount: _mockPosts.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
-        itemBuilder: (context, i) {
-          final post = _mockPosts[i];
-
-          return GestureDetector(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => PostDetailScreen(post: post),
-              ),
-            ),
-            child: Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const CircleAvatar(
-                        radius: 16,
-                        backgroundColor: AppColors.primaryLight,
-                        child: Icon(
-                          Icons.person,
-                          size: 18,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          post['author'] as String,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13,
+          : _error != null
+          ? AppErrorState(message: _error!, onRetry: _load)
+          : _posts.isEmpty
+          ? const AppEmptyState(icon: Icons.forum_outlined, title: 'No posts yet', message: 'Be the first to share something!')
+          : RefreshIndicator(
+        onRefresh: _load,
+        child: ListView.separated(
+          padding: const EdgeInsets.all(16),
+          itemCount: _posts.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 12),
+          itemBuilder: (context, i) {
+            final post = _posts[i];
+            return GestureDetector(
+              onTap: () async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => PostDetailScreen(post: post)),
+                );
+                _load();
+              },
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const CircleAvatar(radius: 16, backgroundColor: AppColors.primaryLight,
+                            child: Icon(Icons.person, size: 18, color: AppColors.primary)),
+                        const SizedBox(width: 8),
+                        const Text('Community Member', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                        const Spacer(),
+                        if (post['topic'] != null && post['topic'].toString().isNotEmpty)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(10)),
+                            child: Text(post['topic'], style: const TextStyle(fontSize: 10, color: AppColors.primary)),
                           ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      if (post['expert'] == true) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.accent,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: const Text(
-                            'Expert',
-                            style: TextStyle(
-                              fontSize: 9,
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
                       ],
-                      const SizedBox(width: 6),
-                      Text(
-                        post['time'] as String,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    post['text'] as String,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      height: 1.4,
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.favorite_border,
-                        size: 16,
-                        color: AppColors.textSecondary,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${post['likes']}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      const Icon(
-                        Icons.chat_bubble_outline,
-                        size: 16,
-                        color: AppColors.textSecondary,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${post['comments']}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                    const SizedBox(height: 10),
+                    Text(post['title'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                    const SizedBox(height: 4),
+                    Text(post['content'] ?? '', style: const TextStyle(fontSize: 13, height: 1.4),
+                        maxLines: 3, overflow: TextOverflow.ellipsis),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        const Icon(Icons.favorite_border, size: 16, color: AppColors.textSecondary),
+                        const SizedBox(width: 4),
+                        Text('${post['like_count'] ?? 0}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        const SizedBox(width: 16),
+                        const Icon(Icons.chat_bubble_outline, size: 16, color: AppColors.textSecondary),
+                        const SizedBox(width: 4),
+                        Text('${post['comment_count'] ?? 0}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
       floatingActionButton: FloatingActionButton(
         backgroundColor: AppColors.primary,
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const CreatePostScreen()),
-        ),
+        onPressed: () async {
+          final posted = await Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const CreatePostScreen()),
+          );
+          if (posted == true) _load();
+        },
         child: const Icon(Icons.edit, color: Colors.white),
       ),
     );
