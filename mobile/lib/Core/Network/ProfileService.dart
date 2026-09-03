@@ -27,4 +27,8 @@ class ProfileService {
     final response = await _dio.get('accounts/me/');
     return response.data;
   }
+
+  Future<void> updateProfile(Map<String, dynamic> fields) async {
+    await _dio.patch('accounts/me/', data: fields);
+  }
 }
