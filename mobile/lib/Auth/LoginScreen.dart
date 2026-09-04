@@ -30,6 +30,47 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+
+  Future<void> _routeByRole(Map<String, dynamic> profile) async {
+    final role = (profile['role'] as String).toLowerCase();
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      role == 'buyer' ? RouteNames.buyerHome : RouteNames.dashboard,
+          (_) => false,
+    );
+  }
+
+  Future<void> _handleNotOnboarded() async {
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+    final role = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => AlertDialog(
+        title: const Text('Complete Your Profile'),
+        content: const Text(
+          'Aapka account bana hua hai lekin profile complete nahi hai. Pehle ye batayein:',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, 'farmer'),
+            child: const Text('I am a Farmer'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, 'buyer'),
+            child: const Text('I am a Buyer'),
+          ),
+        ],
+      ),
+    );
+    if (role != null && mounted) {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => ProfileCompletionScreen(role: role)),
+      );
+    }
+  }
+
   void _handleLogin() async {
     if (_formKey.currentState!.validate()) {
       setState(() => _isLoading = true);
@@ -40,15 +81,7 @@ class _LoginScreenState extends State<LoginScreen> {
         );
 
         final profile = await ProfileService().getMe();
-        final role = (profile['role'] as String).toLowerCase();
-
-        if (!mounted) return;
-        setState(() => _isLoading = false);
-
-        Navigator.of(context).pushNamedAndRemoveUntil(
-          role == 'buyer' ? RouteNames.buyerHome : RouteNames.dashboard,
-              (_) => false,
-        );
+        await _routeByRole(profile);
       } on FirebaseAuthException catch (e) {
         if (!mounted) return;
         setState(() => _isLoading = false);
@@ -58,41 +91,14 @@ class _LoginScreenState extends State<LoginScreen> {
         if (e.code == 'invalid-credential') message = 'Email ya password galat hai';
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
       } on DioException catch (e) {
-        if (!mounted) return;
-        setState(() => _isLoading = false);
-
         final errorCode = e.response?.data?['error']?['code'];
         if (errorCode == 'firebase_user_not_onboarded') {
-          final role = await showDialog<String>(
-            context: context,
-            barrierDismissible: false,
-            builder: (_) => AlertDialog(
-              title: const Text('Complete Your Profile'),
-              content: const Text(
-                'Aapka account bana hua hai lekin profile complete nahi hai. Pehle ye batayein:',
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context, 'farmer'),
-                  child: const Text('I am a Farmer'),
-                ),
-                TextButton(
-                  onPressed: () => Navigator.pop(context, 'buyer'),
-                  child: const Text('I am a Buyer'),
-                ),
-              ],
-            ),
-          );
-          if (role != null && mounted) {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => ProfileCompletionScreen(role: role),
-              ),
-            );
-          }
+          await _handleNotOnboarded();
           return;
         }
 
+        if (!mounted) return;
+        setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -101,6 +107,45 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         );
       }
+    }
+  }
+
+  Future<void> _handleGoogleSignIn() async {
+    setState(() => _isLoading = true);
+    try {
+      final user = await AuthService().signInWithGoogle();
+      if (user == null) {
+        if (!mounted) return;
+        setState(() => _isLoading = false);
+        return;
+      }
+
+      try {
+        final profile = await ProfileService().getMe();
+        await _routeByRole(profile);
+      } on DioException catch (e) {
+        final errorCode = e.response?.data?['error']?['code'];
+        if (errorCode == 'firebase_user_not_onboarded') {
+          await _handleNotOnboarded();
+          return;
+        }
+
+        if (!mounted) return;
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Profile fetch failed: ${e.response?.data ?? e.message}',
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Google Sign-In failed: $e')),
+      );
     }
   }
 
@@ -133,6 +178,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 () => _obscurePassword = !_obscurePassword,
                           ),
                           onLogin: _handleLogin,
+                          onGoogleSignIn: _handleGoogleSignIn,
                         ),
                       ),
                     ),
@@ -249,6 +295,7 @@ class _LoginCard extends StatelessWidget {
     required this.isLoading,
     required this.onTogglePassword,
     required this.onLogin,
+    required this.onGoogleSignIn,
   });
 
   final GlobalKey<FormState> formKey;
@@ -258,6 +305,7 @@ class _LoginCard extends StatelessWidget {
   final bool isLoading;
   final VoidCallback onTogglePassword;
   final VoidCallback onLogin;
+  final VoidCallback onGoogleSignIn;
 
   @override
   Widget build(BuildContext context) {
@@ -367,17 +415,10 @@ class _LoginCard extends StatelessWidget {
                 child: _SocialButton(
                   asset: 'assets/images/google-logo.png',
                   label: 'Google',
-                  onPressed: () {},
+                  onPressed: isLoading ? null : onGoogleSignIn,
                 ),
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _SocialButton(
-                  icon: Icons.fingerprint,
-                  label: 'Biometric',
-                  onPressed: () {},
-                ),
-              ),
+
             ],
           ),
           const SizedBox(height: 32),
@@ -439,7 +480,7 @@ class _SocialButton extends StatelessWidget {
   final IconData? icon;
   final String? asset;
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) => SizedBox(

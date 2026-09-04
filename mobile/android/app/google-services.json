@@ -12,7 +12,20 @@
           "package_name": "com.roshankhet.roshan_khet"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "312187950549-apij88kaj2j1dcod3l220dkk1sb11fe5.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.roshankhet.roshan_khet",
+            "certificate_hash": "b67c113b974eab7f83a54c1689ea2e9d36880604"
+          }
+        },
+        {
+          "client_id": "312187950549-689c60gobl37fd9puumgchv15kr665c4.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDnDSmkfowBORovROb_6EFACQPbOmbW7ig"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "312187950549-689c60gobl37fd9puumgchv15kr665c4.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "312187950549-2t4kgdu3viqndliav0m4tbmooe18ordp.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.roshankhet.roshanKhet"
+              }
+            }
+          ]
         }
       }
     }
