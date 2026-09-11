@@ -71,3 +71,115 @@ class MeView(generics.RetrieveUpdateAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+class AdminLoginView(views.APIView):
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        from django.contrib.auth import authenticate, login
+        email = (request.data.get("email") or "").strip().lower()
+        password = request.data.get("password") or ""
+        if not email or not password:
+            return response.Response({"detail": "Email and password are required."}, status=status.HTTP_400_BAD_REQUEST)
+        user = authenticate(request, username=email, password=password)
+        if user is None:
+            return response.Response({"detail": "Invalid credentials."}, status=status.HTTP_401_UNAUTHORIZED)
+        if not (user.is_staff or user.is_superuser or user.role in (User.Role.ADMIN, User.Role.SUPER_ADMIN)):
+            return response.Response({"detail": "Access denied. Admin privileges required."}, status=status.HTTP_403_FORBIDDEN)
+        login(request, user)
+        return response.Response({
+            "detail": "Login successful",
+            "user": UserSerializer(user).data
+        })
+
+
+class AdminLogoutView(views.APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        from django.contrib.auth import logout
+        logout(request)
+        return response.Response({"detail": "Logged out successfully"})
+
+
+class FirebaseAuthView(views.APIView):
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        token = request.data.get("id_token")
+        if not token:
+            try:
+                token = extract_bearer_token(request)
+            except Exception:
+                return response.Response({"detail": "Firebase ID token is required."}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            claims = verify_firebase_token(token)
+        except Exception as exc:
+            return response.Response({"detail": f"Firebase authentication failed: {str(exc)}"}, status=status.HTTP_401_UNAUTHORIZED)
+
+        firebase_uid = claims["uid"]
+        email = (claims.get("email") or "").strip().lower()
+
+        if not email:
+            return response.Response({"detail": "The Firebase account does not contain an email address."}, status=status.HTTP_400_BAD_REQUEST)
+
+        user = User.objects.filter(firebase_uid=firebase_uid).first()
+        if user is None:
+            user = User.objects.filter(email__iexact=email).first()
+            if user:
+                user.firebase_uid = firebase_uid
+                user.email_verified = bool(claims.get("email_verified"))
+                user.save(update_fields=("firebase_uid", "email_verified", "updated_at"))
+            else:
+                return response.Response(
+                    {"detail": "No account found in database for this email. Admin privileges required."},
+                    status=status.HTTP_403_FORBIDDEN
+                )
+
+        if not user.is_active:
+            return response.Response({"detail": "This account is suspended."}, status=status.HTTP_403_FORBIDDEN)
+
+        if not (user.is_staff or user.is_superuser or user.role in (User.Role.ADMIN, User.Role.SUPER_ADMIN)):
+            return response.Response(
+                {"detail": "Access denied. Admin privileges required in database."},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        from django.contrib.auth import login
+        login(request, user)
+        user.last_seen = timezone.now()
+        user.save(update_fields=("last_seen",))
+
+        return response.Response({
+            "detail": "Firebase authentication successful",
+            "user": UserSerializer(user).data
+        })
+
+
+class ChangePasswordView(views.APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        new_password = request.data.get("new_password") or ""
+        if not new_password or len(new_password) < 6:
+            return response.Response({"detail": "New password must be at least 6 characters long."}, status=status.HTTP_400_BAD_REQUEST)
+
+        user = request.user
+        if not user.firebase_uid:
+            return response.Response({"detail": "Firebase UID not found for this user account."}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            from common.authentication import _firebase_app
+            from firebase_admin import auth as fb_auth
+            app = _firebase_app()
+            fb_auth.update_user(user.firebase_uid, password=new_password, app=app)
+            return response.Response({"detail": "Password updated successfully in Firebase Authentication."})
+        except Exception as exc:
+            return response.Response({"detail": f"Failed to update password in Firebase: {str(exc)}"}, status=status.HTTP_400_BAD_REQUEST)
+
+
+

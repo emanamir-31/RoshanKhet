@@ -4,7 +4,7 @@ from common.image_validation import validate_image
 from common.validators import validate_coordinates
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
-        model=User; fields=("public_id","email","email_verified","full_name","phone","role","profile_image","city","district","province","country","latitude","longitude","last_seen","date_joined","created_at","updated_at"); read_only_fields=("public_id","email","email_verified","role","last_seen","date_joined","created_at","updated_at")
+        model=User; fields=("public_id","email","email_verified","is_active","full_name","phone","role","profile_image","city","district","province","country","latitude","longitude","last_seen","date_joined","created_at","updated_at"); read_only_fields=("public_id","email","email_verified","role","last_seen","date_joined","created_at","updated_at")
     def validate_phone(self,value): return value or None
     def validate_profile_image(self,value): return validate_image(value)
     def validate(self,data):

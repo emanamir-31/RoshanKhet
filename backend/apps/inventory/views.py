@@ -5,8 +5,8 @@ from .models import InventoryItem,InventoryTransaction
 from .serializers import InventorySerializer,TransactionSerializer,StockActionSerializer
 from .services import mutate
 class InventoryViewSet(viewsets.ModelViewSet):
-    serializer_class=InventorySerializer; queryset=InventoryItem.objects.none(); lookup_field="public_id"; http_method_names=("get","post","patch","head","options")
-    def get_permissions(self): return [IsFarmer()] if self.action in ("create","update","partial_update","stock_in","stock_out","adjust") else [IsFarmerOrAdmin()]
+    serializer_class=InventorySerializer; queryset=InventoryItem.objects.none(); lookup_field="public_id"; http_method_names=("get","post","patch","delete","head","options")
+    def get_permissions(self): return [IsFarmerOrAdmin()]
     def get_queryset(self):
         qs=InventoryItem.objects.select_related("owner")
         if getattr(self,"swagger_fake_view",False): return qs.none()

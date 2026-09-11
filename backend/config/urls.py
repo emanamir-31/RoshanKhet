@@ -12,7 +12,11 @@ from drf_spectacular.views import (
 from common.views import HealthView, ReadinessView
 
 
+from django.views.generic import RedirectView
+
+
 urlpatterns = [
+    path("", RedirectView.as_view(url="/api/docs/", permanent=False)),
     path("admin/", admin.site.urls),
 
     # Health
