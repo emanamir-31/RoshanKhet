@@ -23,7 +23,6 @@ class ScreenHeader extends StatelessWidget implements PreferredSizeWidget {
     toolbarHeight: 64,
     leading: leading,
     title: Row(
-      mainAxisSize: MainAxisSize.min,
       children: [
         if (avatarAsset != null)
           ClipOval(
@@ -32,14 +31,24 @@ class ScreenHeader extends StatelessWidget implements PreferredSizeWidget {
               width: 36,
               height: 36,
               fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) => Container(
+                width: 36,
+                height: 36,
+                decoration: const BoxDecoration(
+                  color: AppColors.primaryLight,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.person, color: AppColors.primary, size: 20),
+              ),
             ),
           )
         else
           const Icon(Icons.agriculture, color: AppColors.primary, size: 28),
         const SizedBox(width: 8),
-        Flexible(
+        Expanded(
           child: Text(
             title,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: AppColors.primary,
               fontSize: 22,

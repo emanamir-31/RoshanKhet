@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Network/ProfileService.dart';
 import '../../Core/Network/AuthServices.dart';
-import '../../Core/Routing/RouteNames.dart';
 import 'SettingsScreen.dart';
 import 'EditProfileScreen.dart';
 import 'FarmInformationScreen.dart';
 import 'ActivityHistoryScreen.dart';
 import 'HelpSupportScreen.dart';
 import '../Feedback/SubmitFeedbackScreen.dart';
+import '../Forums/ForumsScreen.dart';
+import '../../Core/Routing/RouteNames.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -39,6 +40,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final name = _profile?['full_name'] ?? 'User';
+    final role = (_profile?['role'] as String?)?.toLowerCase() ?? '';
+    final isFarmer = role == 'farmer';
     final subtitle = [
       if (_profile?['city'] != null) _profile!['city'],
       if (_profile?['province'] != null) _profile!['province'],
@@ -72,8 +75,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
               );
               if (updated == true) _load();
             }),
-            _tile(context, Icons.agriculture_outlined, 'Farm Information',
-                    () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FarmInformationScreen()))),
+
+            // Sirf Farmer ke liye:
+            if (isFarmer)
+              _tile(context, Icons.agriculture_outlined, 'Farm Information',
+                      () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FarmInformationScreen()))),
+
+            _tile(context, Icons.forum_outlined, 'Community',
+                    () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ForumsScreen()))),
+
             _tile(context, Icons.history, 'Activity History',
                     () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ActivityHistoryScreen()))),
             _tile(context, Icons.feedback_outlined, 'Submit Feedback',
@@ -100,13 +110,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
           TextButton(
             onPressed: () async {
-              Navigator.pop(context); // dialog band karo pehle
+              Navigator.pop(context);
               await AuthService().logout();
               if (!context.mounted) return;
-              Navigator.of(context).pushNamedAndRemoveUntil(
-                RouteNames.login,
-                    (route) => false,
-              );
+              Navigator.of(context).pushNamedAndRemoveUntil(RouteNames.login, (route) => false);
             },
             child: const Text('Logout', style: TextStyle(color: AppColors.error)),
           ),
@@ -114,6 +121,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
   }
+
   Widget _tile(BuildContext context, IconData icon, String label, VoidCallback onTap, {Color? color}) {
     return ListTile(
       leading: Icon(icon, color: color ?? AppColors.textPrimary),
