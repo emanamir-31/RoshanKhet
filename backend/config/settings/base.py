@@ -41,7 +41,7 @@ STORAGE_BACKEND=env("STORAGE_BACKEND",default="django.core.files.storage.FileSys
 STORAGES={"default":{"BACKEND":STORAGE_BACKEND},"staticfiles":{"BACKEND":"django.contrib.staticfiles.storage.StaticFilesStorage"}}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 AUTH_USER_MODEL = "accounts.User"
-REST_FRAMEWORK = {"DEFAULT_AUTHENTICATION_CLASSES": ["common.authentication.FirebaseAuthentication"], "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"], "DEFAULT_PAGINATION_CLASS": "common.pagination.StandardPagination", "PAGE_SIZE": 20, "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"], "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema", "EXCEPTION_HANDLER": "common.exceptions.exception_handler", "DEFAULT_THROTTLE_CLASSES":["rest_framework.throttling.AnonRateThrottle","rest_framework.throttling.UserRateThrottle","rest_framework.throttling.ScopedRateThrottle"], "DEFAULT_THROTTLE_RATES":{"anon":env("THROTTLE_ANON_RATE",default="120/hour"),"user":env("THROTTLE_USER_RATE",default="1200/hour"),"disease_analysis":env("THROTTLE_DISEASE_RATE",default="30/hour"),"feedback":env("THROTTLE_FEEDBACK_RATE",default="20/hour")}}
+REST_FRAMEWORK = {"DEFAULT_AUTHENTICATION_CLASSES": ["common.authentication.CsrfExemptSessionAuthentication", "rest_framework.authentication.BasicAuthentication", "common.authentication.FirebaseAuthentication"], "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"], "DEFAULT_PAGINATION_CLASS": "common.pagination.StandardPagination", "PAGE_SIZE": 20, "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"], "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema", "EXCEPTION_HANDLER": "common.exceptions.exception_handler", "DEFAULT_THROTTLE_CLASSES":["rest_framework.throttling.AnonRateThrottle","rest_framework.throttling.UserRateThrottle","rest_framework.throttling.ScopedRateThrottle"], "DEFAULT_THROTTLE_RATES":{"anon":env("THROTTLE_ANON_RATE",default="120/hour"),"user":env("THROTTLE_USER_RATE",default="1200/hour"),"disease_analysis":env("THROTTLE_DISEASE_RATE",default="30/hour"),"feedback":env("THROTTLE_FEEDBACK_RATE",default="20/hour")}}
 SPECTACULAR_SETTINGS = {"TITLE": "Roshan Khet API", "VERSION": "1.0.0", "DESCRIPTION": "Backend API for Roshan Khet. Authenticate with a Firebase ID token: Authorization: Bearer <Firebase ID Token>.", "ENUM_NAME_OVERRIDES": {"SeverityEnum": "apps.disease_detection.models.DiseaseScan.Severity","UserRoleEnum":"apps.accounts.models.User.Role","OnboardingRoleEnum":["FARMER","BUYER"]}}
 MAX_IMAGE_SIZE_MB = env.int("MAX_IMAGE_SIZE_MB", default=5)
 DISEASE_IMAGE_MAX_SIZE_MB = env.int("DISEASE_IMAGE_MAX_SIZE_MB",default=MAX_IMAGE_SIZE_MB)
@@ -52,7 +52,10 @@ AI_INFERENCE_PROVIDER = env("AI_INFERENCE_PROVIDER", default="mock")
 ALLOW_MOCK_PROVIDERS = env.bool("ALLOW_MOCK_PROVIDERS", default=DEBUG)
 CORS_ALLOWED_ORIGINS=env.list("CORS_ALLOWED_ORIGINS",default=[])
 CSRF_TRUSTED_ORIGINS=env.list("CSRF_TRUSTED_ORIGINS",default=[])
-FIREBASE_PROJECT_ID=env("FIREBASE_PROJECT_ID",default="")
+CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOW_ALL_ORIGINS = DEBUG
+
+FIREBASE_PROJECT_ID=env("FIREBASE_PROJECT_ID",default="roshan-khet")
 FIREBASE_CREDENTIALS_PATH=env("FIREBASE_CREDENTIALS_PATH",default="")
 FIREBASE_CREDENTIALS_JSON=env("FIREBASE_CREDENTIALS_JSON",default="")
 FIREBASE_CHECK_REVOKED=env.bool("FIREBASE_CHECK_REVOKED",default=True)
