@@ -41,26 +41,34 @@ STORAGE_BACKEND=env("STORAGE_BACKEND",default="django.core.files.storage.FileSys
 STORAGES={"default":{"BACKEND":STORAGE_BACKEND},"staticfiles":{"BACKEND":"django.contrib.staticfiles.storage.StaticFilesStorage"}}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 AUTH_USER_MODEL = "accounts.User"
-REST_FRAMEWORK = {"DEFAULT_AUTHENTICATION_CLASSES": ["common.authentication.CsrfExemptSessionAuthentication", "rest_framework.authentication.BasicAuthentication", "common.authentication.FirebaseAuthentication"], "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"], "DEFAULT_PAGINATION_CLASS": "common.pagination.StandardPagination", "PAGE_SIZE": 20, "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"], "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema", "EXCEPTION_HANDLER": "common.exceptions.exception_handler", "DEFAULT_THROTTLE_CLASSES":["rest_framework.throttling.AnonRateThrottle","rest_framework.throttling.UserRateThrottle","rest_framework.throttling.ScopedRateThrottle"], "DEFAULT_THROTTLE_RATES":{"anon":env("THROTTLE_ANON_RATE",default="120/hour"),"user":env("THROTTLE_USER_RATE",default="1200/hour"),"disease_analysis":env("THROTTLE_DISEASE_RATE",default="30/hour"),"feedback":env("THROTTLE_FEEDBACK_RATE",default="20/hour")}}
+REST_FRAMEWORK = {"DEFAULT_AUTHENTICATION_CLASSES": ["common.authentication.FirebaseAuthentication"], "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"], "DEFAULT_PAGINATION_CLASS": "common.pagination.StandardPagination", "PAGE_SIZE": 20, "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"], "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema", "EXCEPTION_HANDLER": "common.exceptions.exception_handler", "DEFAULT_THROTTLE_CLASSES":["rest_framework.throttling.AnonRateThrottle","rest_framework.throttling.UserRateThrottle","rest_framework.throttling.ScopedRateThrottle"], "DEFAULT_THROTTLE_RATES":{"anon":env("THROTTLE_ANON_RATE",default="120/hour"),"user":env("THROTTLE_USER_RATE",default="1200/hour"),"disease_analysis":env("THROTTLE_DISEASE_RATE",default="30/hour"),"feedback":env("THROTTLE_FEEDBACK_RATE",default="20/hour")}}
 SPECTACULAR_SETTINGS = {"TITLE": "Roshan Khet API", "VERSION": "1.0.0", "DESCRIPTION": "Backend API for Roshan Khet. Authenticate with a Firebase ID token: Authorization: Bearer <Firebase ID Token>.", "ENUM_NAME_OVERRIDES": {"SeverityEnum": "apps.disease_detection.models.DiseaseScan.Severity","UserRoleEnum":"apps.accounts.models.User.Role","OnboardingRoleEnum":["FARMER","BUYER"]}}
 MAX_IMAGE_SIZE_MB = env.int("MAX_IMAGE_SIZE_MB", default=5)
 DISEASE_IMAGE_MAX_SIZE_MB = env.int("DISEASE_IMAGE_MAX_SIZE_MB",default=MAX_IMAGE_SIZE_MB)
 MARKETPLACE_IMAGE_MAX_SIZE_MB = env.int("MARKETPLACE_IMAGE_MAX_SIZE_MB",default=5)
-WEATHER_API_KEY = env("WEATHER_API_KEY", default="")
 WEATHER_PROVIDER = env("WEATHER_PROVIDER", default="mock")
+OPEN_METEO_BASE_URL = env("OPEN_METEO_BASE_URL", default="https://api.open-meteo.com/v1")
+WEATHER_HTTP_TIMEOUT_SECONDS = env.float("WEATHER_HTTP_TIMEOUT_SECONDS", default=5.0)
+WEATHER_HTTP_RETRIES = env.int("WEATHER_HTTP_RETRIES", default=1)
+WEATHER_FORECAST_DAYS = env.int("WEATHER_FORECAST_DAYS", default=7)
+WEATHER_CURRENT_CACHE_SECONDS = env.int("WEATHER_CURRENT_CACHE_SECONDS", default=600)
+WEATHER_FORECAST_CACHE_SECONDS = env.int("WEATHER_FORECAST_CACHE_SECONDS", default=1800)
+WEATHER_HEAVY_RAIN_MM = env.float("WEATHER_HEAVY_RAIN_MM", default=25.0)
+WEATHER_HIGH_TEMP_C = env.float("WEATHER_HIGH_TEMP_C", default=40.0)
+WEATHER_LOW_TEMP_C = env.float("WEATHER_LOW_TEMP_C", default=2.0)
+WEATHER_STRONG_WIND_KMH = env.float("WEATHER_STRONG_WIND_KMH", default=40.0)
 AI_INFERENCE_PROVIDER = env("AI_INFERENCE_PROVIDER", default="mock")
 ALLOW_MOCK_PROVIDERS = env.bool("ALLOW_MOCK_PROVIDERS", default=DEBUG)
 CORS_ALLOWED_ORIGINS=env.list("CORS_ALLOWED_ORIGINS",default=[])
+CORS_ALLOW_ALL_ORIGINS = env.bool("CORS_ALLOW_ALL_ORIGINS", default=DEBUG)
 CSRF_TRUSTED_ORIGINS=env.list("CSRF_TRUSTED_ORIGINS",default=[])
-CORS_ALLOW_CREDENTIALS = True
-CORS_ALLOW_ALL_ORIGINS = DEBUG
-
 FIREBASE_PROJECT_ID=env("FIREBASE_PROJECT_ID",default="roshan-khet")
 FIREBASE_CREDENTIALS_PATH=env("FIREBASE_CREDENTIALS_PATH",default="")
 FIREBASE_CREDENTIALS_JSON=env("FIREBASE_CREDENTIALS_JSON",default="")
 FIREBASE_CHECK_REVOKED=env.bool("FIREBASE_CHECK_REVOKED",default=True)
+FIREBASE_PUBLIC_CERT_VERIFICATION = False
 AI_SERVICE_URL=env("AI_SERVICE_URL",default=""); AI_MODEL_VERSION=env("AI_MODEL_VERSION",default="mock-v1")
-MANDI_PROVIDER=env("MANDI_PROVIDER",default="unconfigured"); OTP_PROVIDER=env("OTP_PROVIDER",default="development"); PAYMENT_PROVIDER=env("PAYMENT_PROVIDER",default="mock")
+MANDI_PROVIDER=env("MANDI_PROVIDER",default="amis"); OTP_PROVIDER=env("OTP_PROVIDER",default="development"); PAYMENT_PROVIDER=env("PAYMENT_PROVIDER",default="mock")
 PRICE_ALERT_DEFAULT_PERCENT_THRESHOLD=env.float("PRICE_ALERT_DEFAULT_PERCENT_THRESHOLD",default=5.0)
 PUSH_PROVIDER=env("PUSH_PROVIDER",default="mock")
 EMAIL_BACKEND=env("EMAIL_BACKEND",default="django.core.mail.backends.console.EmailBackend")
@@ -70,4 +78,4 @@ EMAIL_HOST_USER=env("EMAIL_HOST_USER",default="")
 EMAIL_HOST_PASSWORD=env("EMAIL_HOST_PASSWORD",default="")
 EMAIL_USE_TLS=env.bool("EMAIL_USE_TLS",default=True)
 LOG_LEVEL=env("LOG_LEVEL",default="INFO")
-LOGGING={"version":1,"disable_existing_loggers":False,"formatters":{"structured":{"format":"{asctime} {levelname} {name} {message}","style":"{"}},"handlers":{"console":{"class":"logging.StreamHandler","formatter":"structured"}},"loggers":{"api.request":{"handlers":["console"],"level":LOG_LEVEL,"propagate":False},"django":{"handlers":["console"],"level":LOG_LEVEL,"propagate":False}}}
+LOGGING={"version":1,"disable_existing_loggers":False,"formatters":{"structured":{"format":"{asctime} {levelname} {name} {message}","style":"{"}},"handlers":{"console":{"class":"logging.StreamHandler","formatter":"structured"}},"loggers":{"api.request":{"handlers":["console"],"level":LOG_LEVEL,"propagate":False},"apps.market_prices":{"handlers":["console"],"level":LOG_LEVEL,"propagate":False},"django":{"handlers":["console"],"level":LOG_LEVEL,"propagate":False}}}

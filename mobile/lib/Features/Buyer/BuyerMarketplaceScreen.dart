@@ -10,13 +10,15 @@ class BuyerMarketplaceScreen extends StatefulWidget {
   const BuyerMarketplaceScreen({super.key});
 
   @override
-  State<BuyerMarketplaceScreen> createState() => _BuyerMarketplaceScreenState();
+  State<BuyerMarketplaceScreen> createState() => BuyerMarketplaceScreenState();
 }
 
-class _BuyerMarketplaceScreenState extends State<BuyerMarketplaceScreen> {
+class BuyerMarketplaceScreenState extends State<BuyerMarketplaceScreen> {
   List<dynamic> _listings = [];
   bool _isLoading = true;
   String? _error;
+
+  void refresh() => _load();
 
   @override
   void initState() {
@@ -44,7 +46,21 @@ class _BuyerMarketplaceScreenState extends State<BuyerMarketplaceScreen> {
           : _error != null
           ? AppErrorState(message: _error!, onRetry: _load)
           : _listings.isEmpty
-          ? const AppEmptyState(icon: Icons.storefront_outlined, title: 'No products available yet')
+          ? RefreshIndicator(
+        onRefresh: _load,
+        child: const CustomScrollView(
+          physics: AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverFillRemaining(
+              child: AppEmptyState(
+                icon: Icons.storefront_outlined,
+                title: 'No products available yet',
+                message: 'Pull down to refresh the marketplace.',
+              ),
+            ),
+          ],
+        ),
+      )
           : RefreshIndicator(
         onRefresh: _load,
         child: GridView.builder(

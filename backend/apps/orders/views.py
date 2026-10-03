@@ -9,7 +9,7 @@ class OrderViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         qs=Order.objects.select_related("buyer","seller","listing")
         if getattr(self,"swagger_fake_view",False): return qs.none()
-        return qs if self.request.user.role=="ADMIN" else qs.filter(Q(buyer=self.request.user)|Q(seller=self.request.user))
+        return qs if self.request.user.role in ("ADMIN","SUPER_ADMIN") or self.request.user.is_staff else qs.filter(Q(buyer=self.request.user)|Q(seller=self.request.user))
     def get_permissions(self): return [IsBuyer()] if self.action=="create" else [IsMarketplaceParticipant()]
     @decorators.action(detail=True,methods=["post"])
     def confirm(self,r,public_id=None): return response.Response(self.get_serializer(transition(self.get_object(),r.user,"confirm")).data)

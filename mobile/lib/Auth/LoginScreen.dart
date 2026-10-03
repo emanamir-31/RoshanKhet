@@ -7,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'Screens/ProfileCompletionScreen.dart';
 import 'SignupScreen.dart';
 import '../Core/Network/ProfileService.dart';
+import '../Core/Network/ApiClient.dart';
 import 'package:dio/dio.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -74,6 +75,16 @@ class _LoginScreenState extends State<LoginScreen> {
   void _handleLogin() async {
     if (_formKey.currentState!.validate()) {
       setState(() => _isLoading = true);
+      if (!await ApiClient().isServerAvailable()) {
+        if (!mounted) return;
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Server is unavailable. Login is disabled until the backend is running.'),
+          ),
+        );
+        return;
+      }
       try {
         await AuthService().login(
           email: _emailController.text.trim(),
@@ -112,6 +123,16 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _handleGoogleSignIn() async {
     setState(() => _isLoading = true);
+    if (!await ApiClient().isServerAvailable()) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Server is unavailable. Login is disabled until the backend is running.'),
+        ),
+      );
+      return;
+    }
     try {
       final user = await AuthService().signInWithGoogle();
       if (user == null) {

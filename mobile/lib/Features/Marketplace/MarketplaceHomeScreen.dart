@@ -12,13 +12,15 @@ class MarketplaceHomeScreen extends StatefulWidget {
   const MarketplaceHomeScreen({super.key});
 
   @override
-  State<MarketplaceHomeScreen> createState() => _MarketplaceHomeScreenState();
+  State<MarketplaceHomeScreen> createState() => MarketplaceHomeScreenState();
 }
 
-class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
+class MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
   List<dynamic> _listings = [];
   bool _isLoading = true;
   String? _error;
+
+  void refresh() => _loadListings();
 
   @override
   void initState() {
@@ -67,9 +69,20 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
           : _error != null
           ? AppErrorState(message: _error!, onRetry: _loadListings)
           : _listings.isEmpty
-          ? const AppEmptyState(
-        icon: Icons.storefront_outlined,
-        title: 'No listings yet',
+          ? RefreshIndicator(
+        onRefresh: _loadListings,
+        child: const CustomScrollView(
+          physics: AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverFillRemaining(
+              child: AppEmptyState(
+                icon: Icons.storefront_outlined,
+                title: 'No approved listings yet',
+                message: 'Pull down to refresh. New listings appear after admin approval.',
+              ),
+            ),
+          ],
+        ),
       )
           : RefreshIndicator(
         onRefresh: _loadListings,

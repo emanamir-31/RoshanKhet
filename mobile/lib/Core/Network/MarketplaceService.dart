@@ -58,16 +58,14 @@ class MarketplaceService {
   Future<void> uploadListingImages(String publicId, List<XFile> images) async {
     if (images.isEmpty) return;
 
-    final formData = FormData();
     for (final image in images) {
-      formData.files.add(
-        MapEntry(
-          'uploaded_images',
-          await MultipartFile.fromFile(image.path, filename: image.name),
-        ),
+      final formData = FormData.fromMap({
+        'image': await MultipartFile.fromFile(image.path, filename: image.name),
+      });
+      await _dio.post(
+        'marketplace/listings/$publicId/images/',
+        data: formData,
       );
     }
-
-    await _dio.post('marketplace/listings/$publicId/images/', data: formData);
   }
 }

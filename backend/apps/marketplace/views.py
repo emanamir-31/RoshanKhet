@@ -11,7 +11,7 @@ class ListingViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         qs=Listing.objects.select_related("seller","approved_by").prefetch_related("images")
         if getattr(self,"swagger_fake_view",False): return qs.none()
-        if self.request.user.role=="ADMIN": return qs
+        if self.request.user.role in ("ADMIN","SUPER_ADMIN") or self.request.user.is_staff: return qs
         if self.action in ("update","partial_update","destroy","deactivate","add_image"): return qs.filter(seller=self.request.user)
         if self.action=="retrieve": return qs.filter(Q(status=Listing.Status.ACTIVE)|Q(seller=self.request.user))
         return qs.filter(status=Listing.Status.ACTIVE)

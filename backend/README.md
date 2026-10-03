@@ -11,13 +11,34 @@ Django REST Framework foundation for the Roshan Khet mobile and administration c
 
 For an explicitly opted-in local/test fallback, set `USE_SQLITE=True`; production settings always use PostgreSQL. Swagger is available at `/api/docs/`.
 
-The disease predictor, weather provider, market source, and FCM sender are adapter placeholders. They do not provide live or production behavior until their respective implementations and credentials are supplied.
+The disease predictor, market source, and FCM sender are adapter placeholders. Weather supports the live Open-Meteo provider described below.
+
+## Weather provider
+
+Set `WEATHER_PROVIDER=open_meteo` to use Open-Meteo's forecast API from the Django backend. Its free non-commercial endpoint needs no API key. `OPEN_METEO_BASE_URL` supports a future alternate customer endpoint; request timeout, limited retries, forecast length, current/forecast cache TTLs, and agricultural advisory thresholds are configured with the `WEATHER_*` variables in `.env.example`. The explicit `mock` provider is development/test-only and is rejected by production settings.
+
+Clients must display the returned attribution (`Weather data: Open-Meteo`). `/api/weather/current/`, `/api/weather/forecast/`, and `/api/weather/alerts/` accept a user-owned `farm` UUID, a validated `latitude`/`longitude` pair, or otherwise use the authenticated user's coordinates. Forecast and alert requests accept `days=1..14`. Alert results are forecast-derived agricultural advisories only; they are not Pakistan Meteorological Department or other official government warnings.
+
+## AMIS mandi prices
+
+Mandi rates use the Punjab Agriculture Market Information Service (AMIS) Wheat feed at `http://www.amis.pk/ViewPrices.aspx?commodityId=1&searchType=0`.
+
+The production data path is `AMIS -> scheduled Django ingestion -> PostgreSQL -> REST API -> Flutter`. The product retains a rolling 60-day history only. Use `python manage.py backfill_mandi_prices` once to populate that window. Normal operation uses `python manage.py sync_mandi_prices`, which refreshes the 60-day window for late AMIS publications and removes older AMIS observations. Failed or empty scrapes never replace valid prices with fake values.
+
+For active markets without any rate in that window, run `python manage.py scrape_missing_mandi_prices --lookback-days 1000`. It scrapes backward by normalized market name and stores only one genuine last-known AMIS fallback per unresolved market; it never manufactures or copies another city's rate.
+
+Schedule the command daily at 08:00 Asia/Karachi. On a server configured for Pakistan time:
+
+```cron
+0 8 * * * cd /path/to/backend && /path/to/venv/bin/python manage.py sync_mandi_prices
+```
+
+On a UTC scheduler, use `0 3 * * *` (08:00 Pakistan Standard Time is 03:00 UTC). The API endpoint used by Flutter is `GET /api/market-prices/current/`; API requests read PostgreSQL and never scrape AMIS live.
 
 ## P1 development providers
 
 - Disease uploads pass real Pillow file/decode validation, then a deterministic mock quality/crop screening provider and deterministic `mock-dev-v1` disease classifier. Filename markers `blurry`, `nonplant`, `notwheat`, and `lowconfidence` exercise rejected-analysis paths in development. No MobileNetV3 model is loaded.
-- `python manage.py fetch_market_prices` uses three deterministic demo mandi records and persists them through the same normalizer, market resolution, and PostgreSQL upsert pipeline intended for a future government provider. Repeated runs update rather than duplicate the records.
-- Production deployment should invoke `python manage.py fetch_market_prices` from a trusted scheduler at least once every 24 hours after replacing/configuring the provider. API requests never trigger ingestion.
+- `python manage.py fetch_market_prices` remains as a backward-compatible alias for the AMIS ingestion command. No demo mandi provider is selected at runtime.
 
 ## P2 marketplace and payments
 

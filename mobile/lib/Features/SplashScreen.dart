@@ -1,6 +1,6 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import '../Core/Constants/AppColors.dart';
+import '../Core/Network/ApiClient.dart';
 import '../Core/Routing/RouteNames.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -11,22 +11,30 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
-  Timer? _timer;
+  bool _checking = true;
+  bool _serverUnavailable = false;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer(const Duration(seconds: 2), () {
-      if (mounted) {
-        Navigator.of(context).pushReplacementNamed(RouteNames.language);
-      }
-    });
+    _checkServer();
   }
 
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
+  Future<void> _checkServer() async {
+    setState(() {
+      _checking = true;
+      _serverUnavailable = false;
+    });
+    final available = await ApiClient().isServerAvailable();
+    if (!mounted) return;
+    if (available) {
+      Navigator.of(context).pushReplacementNamed(RouteNames.language);
+      return;
+    }
+    setState(() {
+      _checking = false;
+      _serverUnavailable = true;
+    });
   }
 
   @override
@@ -44,8 +52,8 @@ class _SplashScreenState extends State<SplashScreen> {
               height: 150,
               fit: BoxFit.cover,
             ),
-            SizedBox(height: 50),
-            Text(
+            const SizedBox(height: 50),
+            const Text(
               'Roshan Khet',
               style: TextStyle(
                 color: Color(0xFF0F2E22),
@@ -53,6 +61,25 @@ class _SplashScreenState extends State<SplashScreen> {
                 fontWeight: FontWeight.bold,
               ),
             ),
+            const SizedBox(height: 28),
+            if (_checking)
+              const CircularProgressIndicator(color: AppColors.primary)
+            else if (_serverUnavailable) ...[
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 32),
+                child: Text(
+                  'The RoshanKhet server is unavailable. Start the backend and try again.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: _checkServer,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Retry connection'),
+              ),
+            ],
           ],
         ),
       ),

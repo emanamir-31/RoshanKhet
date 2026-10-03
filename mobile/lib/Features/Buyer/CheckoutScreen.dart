@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
 import '../../Core/Network/OrderService.dart';
+import '../../Core/Network/PaymentService.dart';
 import 'CartStore.dart';
 import 'PaymentResultScreen.dart';
 
@@ -108,19 +109,30 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final items = CartStore.instance.items;
 
     try {
+      String? lastOrderId;
       for (final item in items) {
-        await OrderService().createOrder(
+        final order = await OrderService().createOrder(
           listingId: item.product['public_id'],
           quantity: item.quantity.toString(),
           deliveryAddress: _addressController.text,
           contactPhone: _phoneController.text,
         );
+        lastOrderId = order['public_id']?.toString();
+        if (_paymentMethod != 'cod' && lastOrderId != null) {
+          await PaymentService().initiatePayment(lastOrderId);
+        }
       }
       if (!mounted) return;
       setState(() => _isProcessing = false);
       CartStore.instance.clear();
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const PaymentResultScreen(success: true)),
+        MaterialPageRoute(
+          builder: (_) => PaymentResultScreen(
+            success: true,
+            orderId: lastOrderId,
+            paidOnline: _paymentMethod != 'cod',
+          ),
+        ),
       );
     } on DioException catch (e) {
       if (!mounted) return;

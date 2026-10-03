@@ -13,18 +13,19 @@ class OrderService {
     return response.data;
   }
 
-  Future<void> createOrder({
+  Future<Map<String, dynamic>> createOrder({
     required String listingId,
     required String quantity,
     required String deliveryAddress,
     required String contactPhone,
   }) async {
-    await _dio.post('orders/', data: {
+    final response = await _dio.post('orders/', data: {
       'listing': listingId,
       'quantity': quantity,
       'delivery_address': deliveryAddress,
       'contact_phone': contactPhone,
     });
+    return Map<String, dynamic>.from(response.data as Map);
   }
 
   Future<void> cancelOrder(String publicId) async {

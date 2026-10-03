@@ -75,3 +75,11 @@ def test_failed_payment_persists_and_retry_succeeds_without_cancelling_order():
     failed=c.post("/api/payments/initiate/",{"order":str(order.public_id),"test_scenario":"FAILED"}); assert failed.status_code==201 and failed.data["transaction"]["status"]=="FAILED"
     order.refresh_from_db(); assert order.status=="PLACED" and order.payment_status=="UNPAID"
     success=c.post("/api/payments/initiate/",{"order":str(order.public_id),"test_scenario":"SUCCESS"}); assert success.status_code==201 and success.data["transaction"]["status"]=="SUCCESS" and order.payments.count()==2
+
+def test_admin_payment_list_is_available_and_scoped_to_admins():
+    farmer=user("farmer@example.com","FARMER"); buyer=user("buyer@example.com","BUYER"); admin=user("admin@example.com","ADMIN"); super_admin=user("super@example.com","SUPER_ADMIN")
+    order=Order.objects.get(public_id=place(buyer,listing(farmer,"ACTIVE"),"1").data["public_id"])
+    assert auth(buyer).post("/api/payments/initiate/",{"order":str(order.public_id)}).status_code==201
+    assert auth(buyer).get("/api/payments/").status_code==403
+    assert auth(admin).get("/api/payments/").data["count"]==1
+    assert auth(super_admin).get("/api/payments/").data["count"]==1

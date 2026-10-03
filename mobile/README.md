@@ -1,6 +1,17 @@
-# roshan_khet
+# RoshanKhet mobile
 
-A new Flutter project.
+## Backend connection
+
+Start the Django backend on port 8000 before running the app. Flutter web and
+desktop use `http://localhost:8000/api/` by default; the Android emulator uses
+`http://10.0.2.2:8000/api/`.
+
+For a physical phone or a remote backend, provide a reachable URL (including
+the trailing `/api/`) when launching Flutter:
+
+```sh
+flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8000/api/
+```
 
 ## Getting Started
 

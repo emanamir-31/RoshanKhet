@@ -4,7 +4,14 @@ import '../../Core/Widgets/AppButton.dart';
 
 class PaymentResultScreen extends StatelessWidget {
   final bool success;
-  const PaymentResultScreen({super.key, required this.success});
+  final String? orderId;
+  final bool paidOnline;
+  const PaymentResultScreen({
+    super.key,
+    required this.success,
+    this.orderId,
+    this.paidOnline = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +38,10 @@ class PaymentResultScreen extends StatelessWidget {
                   style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
               const SizedBox(height: 10),
               Text(
-                success ? 'Order ID: #RK-20394' : 'Please retry payment or change your payment method.',
+                success
+                    ? '${paidOnline ? 'Payment completed. ' : 'Cash on delivery selected. '}'
+                        'Order ID: ${orderId ?? 'Unavailable'}'
+                    : 'Please retry payment or change your payment method.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
               ),

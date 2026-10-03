@@ -7,7 +7,10 @@ const API_BASE = (typeof window !== 'undefined' && window.location.hostname === 
 
 const api = axios.create({
   baseURL: API_BASE,
-  withCredentials: true,
+  // Authentication uses Firebase bearer tokens. Sending cookies would make
+  // cross-origin localhost requests credentialed, which browsers reject when
+  // the development API uses Access-Control-Allow-Origin: *.
+  withCredentials: false,
   headers: {
     'Content-Type': 'application/json',
   },

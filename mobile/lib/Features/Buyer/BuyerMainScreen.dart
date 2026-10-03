@@ -18,16 +18,20 @@ class BuyerMainScreen extends StatefulWidget {
 
 class BuyerMainScreenState extends State<BuyerMainScreen> {
   int _selectedIndex = 0;
+  final _marketplaceKey = GlobalKey<BuyerMarketplaceScreenState>();
 
-  final _screens = const [
-    BuyerHomeScreen(),
-    BuyerMarketplaceScreen(),
-    CartScreen(),
-    OrderListScreen(),
-    ProfileScreen(),
+  late final _screens = [
+    const BuyerHomeScreen(),
+    BuyerMarketplaceScreen(key: _marketplaceKey),
+    const CartScreen(),
+    const OrderListScreen(),
+    const ProfileScreen(),
   ];
 
-  void selectTab(int index) => setState(() => _selectedIndex = index);
+  void selectTab(int index) {
+    setState(() => _selectedIndex = index);
+    if (index == 1) _marketplaceKey.currentState?.refresh();
+  }
 
   @override
   Widget build(BuildContext context) {

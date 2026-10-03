@@ -21,17 +21,22 @@ class FarmerShell extends StatefulWidget {
 
 class FarmerShellState extends State<FarmerShell> {
   late int _index = widget.initialIndex.clamp(0, 4);
+  final _marketplaceKey = GlobalKey<MarketplaceHomeScreenState>();
 
-  static const _pages = [
-    DashboardScreen(),
-    MandiHomeScreen(),
-    ScanIntroScreen(),
-    MarketplaceHomeScreen(),
-    ForumsScreen(),
-    ProfileScreen(),
+  late final _pages = [
+    const DashboardScreen(),
+    const MandiHomeScreen(),
+    const ScanIntroScreen(),
+    MarketplaceHomeScreen(key: _marketplaceKey),
+    const ForumsScreen(),
+    const ProfileScreen(),
   ];
 
-  void selectTab(int index) => setState(() => _index = index.clamp(0, 5));
+  void selectTab(int index) {
+    final nextIndex = index.clamp(0, 5);
+    setState(() => _index = nextIndex);
+    if (nextIndex == 3) _marketplaceKey.currentState?.refresh();
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(

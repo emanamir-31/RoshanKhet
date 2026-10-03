@@ -3,6 +3,8 @@ DEBUG = False
 ALLOW_MOCK_PROVIDERS = False
 if AI_INFERENCE_PROVIDER == "mock":
     raise ValueError("AI_INFERENCE_PROVIDER=mock is not allowed in production.")
+if WEATHER_PROVIDER == "mock":
+    raise ValueError("WEATHER_PROVIDER=mock is not allowed in production.")
 SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=True)
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True

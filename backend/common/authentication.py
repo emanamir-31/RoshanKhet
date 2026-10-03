@@ -1,13 +1,38 @@
 import json
+import base64
+import logging
 from pathlib import Path
 
 import firebase_admin
 from django.conf import settings
 from django.utils import timezone
 from firebase_admin import auth, credentials
-from rest_framework.authentication import BaseAuthentication, SessionAuthentication, get_authorization_header
+from rest_framework.authentication import (
+    BaseAuthentication,
+    get_authorization_header,
+)
 from rest_framework.exceptions import AuthenticationFailed
 from drf_spectacular.extensions import OpenApiAuthenticationExtension
+
+
+logger = logging.getLogger(__name__)
+
+
+def _safe_token_metadata(token):
+    """Decode non-secret JWT claims for diagnostics; never log the token."""
+    try:
+        payload = token.split(".")[1]
+        payload += "=" * (-len(payload) % 4)
+        claims = json.loads(base64.urlsafe_b64decode(payload).decode("utf-8"))
+        return {
+            "aud": claims.get("aud"),
+            "iss": claims.get("iss"),
+            "iat": claims.get("iat"),
+            "exp": claims.get("exp"),
+            "has_uid": bool(claims.get("sub") or claims.get("user_id")),
+        }
+    except Exception:
+        return {"jwt_payload": "unreadable"}
 
 
 def _firebase_app():
@@ -56,8 +81,10 @@ def extract_bearer_token(request):
 
 
 def verify_firebase_token(token):
-    has_creds = bool(settings.FIREBASE_CREDENTIALS_JSON or settings.FIREBASE_CREDENTIALS_PATH)
-    check_revoked = settings.FIREBASE_CHECK_REVOKED if has_creds else False
+    has_credentials = bool(
+        settings.FIREBASE_CREDENTIALS_JSON or settings.FIREBASE_CREDENTIALS_PATH
+    )
+    check_revoked = settings.FIREBASE_CHECK_REVOKED and has_credentials
     try:
         claims = auth.verify_id_token(token, app=_firebase_app(), check_revoked=check_revoked)
     except auth.ExpiredIdTokenError as exc:
@@ -65,31 +92,18 @@ def verify_firebase_token(token):
     except auth.RevokedIdTokenError as exc:
         raise AuthenticationFailed("The Firebase ID token has been revoked.", code="firebase_token_revoked") from exc
     except (auth.InvalidIdTokenError, ValueError) as exc:
-        if settings.DEBUG:
-            try:
-                import jwt
-                claims = jwt.decode(token, options={"verify_signature": False})
-                if claims.get("user_id") and not claims.get("uid"):
-                    claims["uid"] = claims["user_id"]
-                if claims.get("uid"):
-                    return claims
-            except Exception:
-                pass
-        raise AuthenticationFailed(f"The Firebase ID token is invalid: {str(exc)}", code="invalid_firebase_token") from exc
+        logger.warning(
+            "Firebase rejected token: error=%s project=%s metadata=%s detail=%s",
+            type(exc).__name__,
+            settings.FIREBASE_PROJECT_ID,
+            _safe_token_metadata(token),
+            str(exc),
+        )
+        raise AuthenticationFailed("The Firebase ID token is invalid.", code="invalid_firebase_token") from exc
     except AuthenticationFailed:
         raise
     except Exception as exc:
-        if settings.DEBUG:
-            try:
-                import jwt
-                claims = jwt.decode(token, options={"verify_signature": False})
-                if claims.get("user_id") and not claims.get("uid"):
-                    claims["uid"] = claims["user_id"]
-                if claims.get("uid"):
-                    return claims
-            except Exception:
-                pass
-        raise AuthenticationFailed(f"Firebase token verification failed: {str(exc)}", code="firebase_verification_failed") from exc
+        raise AuthenticationFailed("Firebase token verification failed.", code="firebase_verification_failed") from exc
     if not claims.get("uid"):
         raise AuthenticationFailed("The Firebase token has no UID.", code="invalid_firebase_token")
     return claims
@@ -135,9 +149,4 @@ class FirebaseAuthenticationScheme(OpenApiAuthenticationExtension):
             "bearerFormat": "Firebase ID Token",
             "description": "Firebase ID token issued by the configured Firebase project.",
         }
-
-
-class CsrfExemptSessionAuthentication(SessionAuthentication):
-    def enforce_csrf(self, request):
-        return
 

@@ -10,6 +10,13 @@ from apps.accounts.models import User
 pytestmark = pytest.mark.django_db
 
 
+@pytest.fixture(autouse=True)
+def use_mocked_admin_verifier(settings):
+    # These unit tests mock Firebase Admin. The credential-free public-certificate
+    # verifier used by the local server is exercised separately/integration-side.
+    settings.FIREBASE_PUBLIC_CERT_VERIFICATION = False
+
+
 def claims(uid="firebase-uid", email="farmer@example.com", verified=True):
     return {"uid": uid, "email": email, "email_verified": verified, "phone_number": "+923001234567"}
 

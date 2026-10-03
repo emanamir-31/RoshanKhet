@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../Core/Constants/AppColors.dart';
 import '../Core/Widgets/AppButton.dart';
 import '../Core/Network/AuthServices.dart';
+import '../Core/Network/ApiClient.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'Screens/ProfileCompletionScreen.dart';
@@ -46,6 +47,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
     if (_formKey.currentState!.validate()) {
       setState(() => _isLoading = true);
+      if (!await ApiClient().isServerAvailable()) {
+        if (!mounted) return;
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Server is unavailable. Registration is disabled until the backend is running.'),
+          ),
+        );
+        return;
+      }
       try {
         await AuthService().register(
           email: _emailController.text.trim(),

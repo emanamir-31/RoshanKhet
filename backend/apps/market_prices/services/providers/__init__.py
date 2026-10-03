@@ -1,3 +1,4 @@
 from .base import MandiPriceProvider
 from .mock import DeterministicMockMandiProvider
-__all__=("MandiPriceProvider","DeterministicMockMandiProvider")
+from .amis import AMISPriceProvider
+__all__=("MandiPriceProvider","DeterministicMockMandiProvider","AMISPriceProvider")

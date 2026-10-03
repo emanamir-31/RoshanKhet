@@ -66,13 +66,34 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
       } on DioException catch (e) {
         if (!mounted) return;
         setState(() => _isSaving = false);
+        final message = switch (e.type) {
+          DioExceptionType.connectionTimeout ||
+          DioExceptionType.connectionError =>
+            'Cannot connect to the RoshanKhet server. Make sure the backend is running and try again.',
+          DioExceptionType.receiveTimeout || DioExceptionType.sendTimeout =>
+            'The server took too long to respond. Please try again.',
+          _ => _apiErrorMessage(e),
+        };
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Save failed: ${e.response?.data ?? e.message}'),
-          ),
+          SnackBar(content: Text(message)),
         );
       }
     }
+  }
+
+  String _apiErrorMessage(DioException error) {
+    final data = error.response?.data;
+    if (data is Map) {
+      final apiError = data['error'];
+      if (apiError is Map && apiError['message'] != null) {
+        return apiError['message'].toString();
+      }
+      final details = data.values
+          .expand((value) => value is List ? value : [value])
+          .join('\n');
+      if (details.isNotEmpty) return details;
+    }
+    return 'Could not save your profile. Please try again.';
   }
 
   @override

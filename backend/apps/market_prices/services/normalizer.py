@@ -16,4 +16,4 @@ def normalize(record):
     if missing: raise NormalizationError(f"missing fields: {', '.join(missing)}")
     try: day=date.fromisoformat(record["price_date"]) if isinstance(record["price_date"],str) else record["price_date"]
     except (TypeError,ValueError): raise NormalizationError("invalid price_date")
-    return {**record,"price_date":day,"min_price":_money(record.get("min_price")),"max_price":_money(record.get("max_price")),"average_price":_money(record.get("average_price"),required=True)}
+    return {**record,"price_date":day,"min_price":_money(record.get("min_price")),"max_price":_money(record.get("max_price")),"average_price":_money(record.get("average_price"),required=True),"fqp":_money(record.get("fqp")),"quantity":_money(record.get("quantity"))}

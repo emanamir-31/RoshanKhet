@@ -5,7 +5,6 @@ import StatusBadge from '../components/StatusBadge';
 import DetailDrawer from '../components/DetailDrawer';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { adminApi } from '../api';
-import { database, ref, set, update, auth, createUserWithEmailAndPassword } from '../firebase';
 
 const Users = () => {
   const currentUser = (() => {
@@ -39,29 +38,6 @@ const Users = () => {
     city: 'Faisalabad',
   });
 
-  const syncToFirebase = (userList) => {
-    if (!userList || !userList.length) return;
-    userList.forEach((u) => {
-      if (!u.email) return;
-      const userKey = u.public_id || String(u.email).replace(/[.#$\[\]]/g, '_');
-      set(ref(database, `users/${userKey}`), {
-        public_id: u.public_id || '',
-        email: u.email,
-        firebase_uid: u.firebase_uid || '',
-        full_name: u.full_name || 'No record in DB',
-        role: u.role || 'No record in DB',
-        is_active: u.is_active !== false,
-        email_verified: u.email_verified || false,
-        city: u.city || '',
-        district: u.district || '',
-        province: u.province || '',
-        matched: u.matched !== false,
-        match_status: u.match_status || 'MATCHED',
-        date_joined: u.date_joined || new Date().toISOString(),
-      });
-    });
-  };
-
   const fetchUsers = async () => {
     setLoading(true);
     setError(null);
@@ -72,7 +48,6 @@ const Users = () => {
         setMatchedUsers(data.matched_users || []);
         setUnmatchedUsers(data.unmatched_firebase_users || []);
         setSummary(data.summary || null);
-        syncToFirebase(data.matched_users || data.results);
       } else if (Array.isArray(data)) {
         setAllUsers(data);
         setMatchedUsers(data.filter((u) => u.matched));
@@ -103,11 +78,6 @@ const Users = () => {
         await adminApi.activateUser(confirmModal.user.public_id);
       }
       
-      const userKey = confirmModal.user.public_id || String(confirmModal.user.email).replace(/[.#$\[\]]/g, '_');
-      await update(ref(database, `users/${userKey}`), {
-        is_active: confirmModal.action === 'activate',
-      });
-
       if (selectedUser && selectedUser.public_id === confirmModal.user.public_id) {
         setSelectedUser((prev) => ({ ...prev, is_active: confirmModal.action === 'activate' }));
       }
@@ -131,22 +101,6 @@ const Users = () => {
         full_name: adminForm.full_name,
         phone: adminForm.phone,
         city: adminForm.city,
-      });
-
-      const userKey = pgUser.public_id || String(adminForm.email).replace(/[.#$\[\]]/g, '_');
-      await set(ref(database, `users/${userKey}`), {
-        public_id: pgUser.public_id,
-        email: pgUser.email,
-        firebase_uid: pgUser.firebase_uid || '',
-        full_name: pgUser.full_name || adminForm.full_name,
-        role: 'ADMIN',
-        is_active: true,
-        email_verified: true,
-        phone: pgUser.phone || '',
-        city: pgUser.city || '',
-        matched: true,
-        match_status: 'MATCHED',
-        date_joined: pgUser.date_joined || new Date().toISOString(),
       });
 
       alert(`Admin privileges granted successfully to '${pgUser.full_name}' (${pgUser.email})!`);

@@ -11,3 +11,5 @@ drf-spectacular>=0.28
 pytest>=8.3
 pytest-django>=4.9
 gunicorn>=23.0
+requests>=2.32,<3
+beautifulsoup4>=4.12,<5
