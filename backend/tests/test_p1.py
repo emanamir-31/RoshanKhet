@@ -29,8 +29,8 @@ def seeded(): call_command("seed_initial_data",verbosity=0)
 
 def test_seed_creates_supported_diseases_recommendations_and_is_idempotent():
     call_command("seed_initial_data",verbosity=0); call_command("seed_initial_data",verbosity=0)
-    assert set(Disease.objects.values_list("code",flat=True))=={"HEALTHY","STEM_RUST","LEAF_RUST","STRIPE_RUST"}
-    assert Disease.objects.count()==4 and DiseaseRecommendation.objects.count()==4
+    assert set(Disease.objects.values_list("code",flat=True))=={"HEALTHY","APHID","STEM_RUST","BLAST","LEAF_RUST","COMMON_ROOT_ROT","FUSARIUM_HEAD_BLIGHT","LEAF_BLIGHT","MILDEW","MITE","SEPTORIA","SMUT","STEM_FLY","TAN_SPOT","STRIPE_RUST"}
+    assert Disease.objects.count()==15 and DiseaseRecommendation.objects.count()==15
     assert Disease.objects.get(code="LEAF_RUST").recommendation.notes
 
 def test_deterministic_mock_predictor_contract():
@@ -70,7 +70,7 @@ def test_history_scope_detail_filters_and_newest_first(seeded,tmp_path,settings)
 
 def test_recommendation_list_and_detail(seeded):
     c=auth(user("farmer@example.com")); listed=c.get("/api/recommendations/diseases/"); detail=c.get("/api/recommendations/diseases/leaf-rust/")
-    assert listed.status_code==200 and len(listed.data["results"])==4; assert detail.status_code==200 and detail.data["code"]=="LEAF_RUST" and detail.data["recommendation"]["treatment"]
+    assert listed.status_code==200 and len(listed.data["results"])==15; assert detail.status_code==200 and detail.data["code"]=="LEAF_RUST" and detail.data["recommendation"]["treatment"]
 
 class MutableProvider:
     def __init__(self,average="4000",malformed=False): self.average=average; self.malformed=malformed

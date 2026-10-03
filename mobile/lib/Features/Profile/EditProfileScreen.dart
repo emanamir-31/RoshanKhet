@@ -1,3 +1,4 @@
+import '../../Core/Validation/input_validators.dart';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import '../../Core/Constants/AppColors.dart';
@@ -21,14 +22,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   bool _isSaving = false;
 
   Future<void> _save() async {
+    if (_isSaving) return;
+    final errors = <String?>[InputValidators.requiredText(_nameController.text.trim(), max: 150), _phoneController.text.trim().isEmpty ? null : InputValidators.phone(_phoneController.text), _cityController.text.trim().length > 100 ? 'Use at most 100 characters' : null, _districtController.text.trim().length > 100 ? 'Use at most 100 characters' : null, _provinceController.text.trim().length > 100 ? 'Use at most 100 characters' : null];
+    if (errors.any((e) => e != null)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errors.whereType<String>().first)));
+      return;
+    }
     setState(() => _isSaving = true);
     try {
       await ProfileService().updateProfile({
-        'full_name': _nameController.text,
-        'phone': _phoneController.text,
-        'city': _cityController.text,
-        'district': _districtController.text,
-        'province': _provinceController.text,
+        'full_name': _nameController.text.trim(),
+        'phone': _phoneController.text.trim(),
+        'city': _cityController.text.trim(),
+        'district': _districtController.text.trim(),
+        'province': _provinceController.text.trim(),
       });
       if (!mounted) return;
       Navigator.of(context).pop(true);
@@ -39,6 +46,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         SnackBar(content: Text('Failed: ${e.response?.data ?? e.message}')),
       );
     }
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _phoneController.dispose();
+    _cityController.dispose();
+    _districtController.dispose();
+    _provinceController.dispose();
+    super.dispose();
   }
 
   @override
@@ -71,7 +88,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         children: [
           Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
-          TextField(controller: controller),
+          TextField(controller: controller, maxLength: controller == _nameController ? 150 : 100, keyboardType: controller == _phoneController ? TextInputType.phone : TextInputType.text),
         ],
       ),
     );

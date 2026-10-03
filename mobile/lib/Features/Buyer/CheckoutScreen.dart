@@ -1,3 +1,4 @@
+import '../../Core/Validation/input_validators.dart';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import '../../Core/Constants/AppColors.dart';
@@ -24,6 +25,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   num _toNum(dynamic v) => num.tryParse(v?.toString() ?? '') ?? 0;
 
   @override
+  void dispose() {
+    _addressController.dispose();
+    _phoneController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final items = CartStore.instance.items;
     const deliveryFee = 200;
@@ -48,9 +56,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _addressController,
+                  maxLength: 1000,
                   maxLines: 2,
                   decoration: const InputDecoration(hintText: 'House, street, city'),
-                  validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
+                  validator: (v) => InputValidators.requiredText(v, max: 1000),
                 ),
                 const SizedBox(height: 16),
 
@@ -58,9 +67,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _phoneController,
+                  maxLength: 20,
                   keyboardType: TextInputType.phone,
                   decoration: const InputDecoration(hintText: '+92 3XX XXXXXXX'),
-                  validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
+                  validator: InputValidators.phone,
                 ),
                 const SizedBox(height: 20),
 
@@ -93,7 +103,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 AppButton(
                   label: 'Place Order',
                   isLoading: _isProcessing,
-                  onPressed: _handlePlaceOrder,
+                  onPressed: items.isEmpty ? null : _handlePlaceOrder,
                 ),
               ],
             ),
@@ -104,9 +114,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   Future<void> _handlePlaceOrder() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_isProcessing || !_formKey.currentState!.validate()) return;
     setState(() => _isProcessing = true);
-    final items = CartStore.instance.items;
+    final items = List<CartItem>.of(CartStore.instance.items);
+    if (items.isEmpty) { setState(() => _isProcessing = false); return; }
+    final paymentMethod = _paymentMethod;
 
     try {
       String? lastOrderId;
@@ -114,12 +126,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         final order = await OrderService().createOrder(
           listingId: item.product['public_id'],
           quantity: item.quantity.toString(),
-          deliveryAddress: _addressController.text,
-          contactPhone: _phoneController.text,
+          deliveryAddress: _addressController.text.trim(),
+          contactPhone: _phoneController.text.trim(),
         );
         lastOrderId = order['public_id']?.toString();
-        if (_paymentMethod != 'cod' && lastOrderId != null) {
-          await PaymentService().initiatePayment(lastOrderId);
+        if (lastOrderId == null) throw StateError('Missing order identifier');
+        CartStore.instance.remove(item);
+        if (paymentMethod != 'cod') {
+          final payment = await PaymentService().initiatePayment(lastOrderId);
+          if (payment['status'] != 'SUCCESS') {
+            throw StateError('Order created, but payment is not complete. Check My Orders before retrying.');
+          }
         }
       }
       if (!mounted) return;
@@ -130,15 +147,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           builder: (_) => PaymentResultScreen(
             success: true,
             orderId: lastOrderId,
-            paidOnline: _paymentMethod != 'cod',
+            paidOnline: paymentMethod != 'cod',
           ),
         ),
       );
-    } on DioException catch (e) {
+    } catch (e) {
       if (!mounted) return;
       setState(() => _isProcessing = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Order failed: ${e.response?.data ?? e.message}')),
+        SnackBar(content: Text('Order failed: ${e is DioException ? e.response?.data ?? e.message : e}')),
       );
     }
   }
@@ -161,7 +178,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: InkWell(
-        onTap: () => setState(() => _paymentMethod = value),
+        onTap: _isProcessing ? null : () => setState(() => _paymentMethod = value),
         borderRadius: BorderRadius.circular(12),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

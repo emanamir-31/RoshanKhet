@@ -52,7 +52,7 @@ Status meanings: **IMPLEMENTED** is covered by repository code and tests; **PART
 ## Optional/external services
 
 - Weather endpoints are retained. Their current provider is an explicitly non-live mock.
-- Disease inference has a development-only deterministic mock and a production adapter boundary; a trained artifact and class mapping are not in the repository.
+- Disease inference includes the trained 15-class MobileNetV3Large TFLite artifact, checksum-validated manifest, class thresholds, thread-safe LiteRT provider, persisted decisions, and connected Flutter analyze/history flow. Development retains an explicit mock for isolated tests.
 - Mandi ingestion is normalized/idempotent, but the bundled provider returns deterministic development data.
 - Payments use a deterministic mock provider until a signed production adapter is supplied.
 - Database notifications are durable; real FCM delivery remains an external integration.

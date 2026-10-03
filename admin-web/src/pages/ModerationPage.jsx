@@ -8,12 +8,14 @@ import { adminApi } from '../api';
 const ModerationPage = () => {
   const [activeTab, setActiveTab] = useState('reports'); // 'reports' | 'feedback'
   const [dataList, setDataList] = useState([]);
+  const [loadError, setLoadError] = useState('');
   const [loading, setLoading] = useState(true);
   const [confirmModal, setConfirmModal] = useState({ open: false, item: null, action: null });
   const [actionLoading, setActionLoading] = useState(false);
 
   const fetchData = async () => {
     setLoading(true);
+    setLoadError('');
     try {
       let res;
       if (activeTab === 'reports') {
@@ -24,6 +26,7 @@ const ModerationPage = () => {
       setDataList(Array.isArray(res) ? res : res?.results || []);
     } catch (err) {
       console.error(`Error fetching ${activeTab}:`, err);
+      setLoadError('Unable to load records. Use Refresh to retry.');
     } finally {
       setLoading(false);
     }
@@ -256,7 +259,7 @@ const ModerationPage = () => {
         </div>
       </div>
 
-      <DataTable
+      <DataTable error={loadError}
         columns={activeTab === 'reports' ? reportColumns : feedbackColumns}
         data={dataList}
         loading={loading}

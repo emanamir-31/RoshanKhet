@@ -1,3 +1,5 @@
+import '../../Core/Network/WeatherController.dart';
+import 'WeatherCard.dart';
 import 'package:flutter/material.dart';
 
 import '../../Core/Constants/AppColors.dart';
@@ -14,10 +16,11 @@ class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
   @override
-  State<DashboardScreen> createState() => _DashboardScreenState();
+  State<DashboardScreen> createState() => DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen> {
+class DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObserver {
+  final _weather = WeatherController();
   List<dynamic> _rates = [];
   Map<String, dynamic>? _activity;
   bool _isLoading = true;
@@ -26,7 +29,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _weather.refresh();
     _loadData();
+  }
+
+  void refreshWeather() => _weather.refresh(force: false, requestPermission: false);
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _weather.refresh(force: false, requestPermission: false);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _weather.dispose();
+    super.dispose();
+  }
+
+  Future<void> _refresh() async {
+    await Future.wait([_loadData(), _weather.refresh()]);
   }
 
   Future<void> _loadData() async {
@@ -37,6 +60,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ActivityService().getActivity(),
         ProfileService().getMe(),
       ]);
+      if (!mounted) return;
       setState(() {
         _rates = (results[0] as List).take(2).toList();
         _activity = results[1] as Map<String, dynamic>;
@@ -44,6 +68,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() => _isLoading = false);
     }
   }
@@ -110,10 +135,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
               value: RouteNames.inventory,
               child: Text('Inventory'),
             ),
-            PopupMenuItem(
-              value: RouteNames.admin,
-              child: Text('Admin dashboard'),
-            ),
           ],
         ),
       ],
@@ -126,8 +147,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: const Icon(Icons.add),
     ),
     body: RefreshIndicator(
-      onRefresh: _loadData,
+      onRefresh: _refresh,
       child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
           Container(
@@ -179,48 +201,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          TonalCard(
-            color: const Color(0xFFFFD87C),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.wb_sunny_outlined,
-                  size: 44,
-                  color: AppColors.accentDark,
-                ),
-                const SizedBox(width: 16),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Weather Update • Punjab, PK',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF795D08),
-                        ),
-                      ),
-                      Text(
-                        'Perfect conditions for wheat irrigation.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF5A4400),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Text(
-                  '32°C',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF795D08),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          WeatherCard(controller: _weather),
           const SizedBox(height: 24),
           const SectionTitle('Quick Actions'),
           const SizedBox(height: 12),

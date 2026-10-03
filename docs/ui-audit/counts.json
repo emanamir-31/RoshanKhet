@@ -1,0 +1,14 @@
+{
+  "Flutter": {
+    "clickable": 176,
+    "input": 64,
+    "NOT TESTED": 188,
+    "PASS": 52
+  },
+  "React": {
+    "clickable": 103,
+    "input": 29,
+    "PASS": 42,
+    "NOT TESTED": 90
+  }
+}

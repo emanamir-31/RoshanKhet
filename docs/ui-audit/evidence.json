@@ -1,0 +1,109 @@
+[
+  {
+    "file": "mobile/lib/Auth/forgot_password_screen.dart",
+    "status": "PASS",
+    "evidence": "Mocked widget effect test: invalid email blocks submission; valid trimmed email calls the injected reset effect once; loading disables submit; failure is visible."
+  },
+  {
+    "file": "mobile/lib/Features/Marketplace/CreateListingScreen.dart",
+    "type": "TextFormField",
+    "status": "PASS",
+    "evidence": "Mocked widget effect test covers whitespace rejection, negative price rejection, valid decimal/text payload trimming, API error visibility and successful navigation."
+  },
+  {
+    "file": "mobile/lib/Features/Marketplace/CreateListingScreen.dart",
+    "name": "Create Listing",
+    "status": "PASS",
+    "evidence": "Mocked widget effect test verifies one POST, disabled loading state, failure retry and success navigation."
+  },
+  {
+    "file": "mobile/lib/Features/Inventory/AddInventoryScreen.dart",
+    "status": "PASS",
+    "evidence": "Mocked widget effect test verifies whitespace/negative rejection, decimal acceptance, request payload and success navigation."
+  },
+  {
+    "file": "mobile/lib/Features/Forums/CreatePostScreen.dart",
+    "status": "PASS",
+    "evidence": "Mocked widget effect test verifies blank rejection, trimmed post payload and success navigation."
+  },
+  {
+    "file": "mobile/lib/Features/Feedback/SubmitFeedbackScreen.dart",
+    "status": "PASS",
+    "evidence": "Mocked widget effect test verifies blank rejection, one request, confirmation state and exit action."
+  },
+  {
+    "file": "mobile/lib/Features/Buyer/ListingDetailScreen.dart",
+    "name": "Add to Cart",
+    "status": "PASS",
+    "evidence": "Widget effect test verifies CartStore receives the selected listing."
+  },
+  {
+    "file": "mobile/lib/Features/Buyer/CartScreen.dart",
+    "status": "PASS",
+    "evidence": "Widget effect test verifies increase, decrease and removal update CartStore and visible empty state."
+  },
+  {
+    "file": "mobile/lib/Features/Buyer/CheckoutScreen.dart",
+    "status": "PASS",
+    "evidence": "Mocked widget effect test verifies required fields, phone format, one order request, trimmed payload, cart removal and result navigation."
+  },
+  {
+    "file": "mobile/lib/Features/Profile/SettingsScreen.dart",
+    "name": "Help and Support",
+    "status": "PASS",
+    "evidence": "Widget test verifies navigation to HelpSupportScreen."
+  },
+  {
+    "file": "mobile/lib/Features/Home/WeatherCard.dart",
+    "status": "PASS",
+    "evidence": "Mocked weather widget tests verify loading, success, API error, retry, fallback farm selection and manual refresh."
+  },
+  {
+    "file": "mobile/lib/Features/Mandi/PriceAlertSheet.dart",
+    "status": "PASS",
+    "evidence": "Mocked widget effect test verifies required positive percentage validation, one ApiClient POST to market-prices/watches/ with the backend commodity/city/district contract, loading lock, and success close."
+  },
+  {
+    "file": "admin-web/src/components/ConfirmDialog.jsx",
+    "status": "PASS",
+    "evidence": "Mocked component test verifies whitespace reason rejection, trimmed reason, duplicate-click lock, pending cancel lock, visible error and retained retry input."
+  },
+  {
+    "file": "admin-web/src/components/DataTable.jsx",
+    "status": "PASS",
+    "evidence": "Component test verifies trimmed search, filter, sort, pagination, page clamping, row click and refresh effects."
+  },
+  {
+    "file": "admin-web/src/pages/Login.jsx",
+    "status": "PASS",
+    "evidence": "Mocked component test verifies empty defaults, Firebase credential submission, token exchange, success callback and visible failure."
+  },
+  {
+    "file": "admin-web/src/pages/Marketplace.jsx",
+    "name": "Approve",
+    "status": "PASS",
+    "evidence": "Mocked component test verifies one approve mutation and data refresh after success."
+  },
+  {
+    "file": "admin-web/src/pages/Marketplace.jsx",
+    "name": "Reject",
+    "status": "PASS",
+    "evidence": "Mocked component test verifies reason validation/trimming, correct reject mutation, failure retention and success close."
+  },
+  {
+    "file": "admin-web/src/pages/Users.jsx",
+    "name": "Suspend",
+    "status": "PASS",
+    "evidence": "Mocked component test verifies user search, confirmation and suspend mutation for the selected account."
+  },
+  {
+    "file": "admin-web/src/pages/Settings.jsx",
+    "status": "PASS",
+    "evidence": "Mocked component test verifies blank-name rejection, trimmed profile update, password mismatch rejection and visible state."
+  },
+  {
+    "file": "admin-web/src/pages/CommunicationPage.jsx",
+    "status": "PASS",
+    "evidence": "Mocked component test verifies whitespace rejection, trimmed broadcast payload and duplicate-submit lock."
+  }
+]

@@ -37,7 +37,7 @@ On a UTC scheduler, use `0 3 * * *` (08:00 Pakistan Standard Time is 03:00 UTC).
 
 ## P1 development providers
 
-- Disease uploads pass real Pillow file/decode validation, then a deterministic mock quality/crop screening provider and deterministic `mock-dev-v1` disease classifier. Filename markers `blurry`, `nonplant`, `notwheat`, and `lowconfidence` exercise rejected-analysis paths in development. No MobileNetV3 model is loaded.
+- Disease uploads pass Pillow file/decode validation and a pixel-detail quality gate, then run the bundled 15-class MobileNetV3Large TFLite model in production. Class-specific confidence thresholds return accepted or uncertain/top-three results. Development can explicitly select the deterministic mock provider for isolated tests.
 - `python manage.py fetch_market_prices` remains as a backward-compatible alias for the AMIS ingestion command. No demo mandi provider is selected at runtime.
 
 ## P2 marketplace and payments
@@ -54,3 +54,16 @@ On a UTC scheduler, use `0 3 * * *` (08:00 Pakistan Standard Time is 03:00 UTC).
 - Order placement, fulfillment transitions, cancellations, and payment outcomes create scoped transactional notifications through `NotificationService`.
 - Inventory quantity is read-only through normal item updates. Stock changes use explicit actions, lock the item row, create an immutable before/after transaction record, and reject negative results.
 - Low-stock notifications fire once when an item enters the low-stock condition, reset after replenishment, and can fire again on a later threshold crossing.
+
+
+## Mobile device weather
+
+The dashboard resolves one-shot device location first, then a selected farm (or the sole farm), then saved profile coordinates. Multiple farms require an explicit weather-card selection; that choice lasts for the dashboard session. No city coordinates are invented. Farm/profile fallbacks require stored coordinates.
+
+Flutter uses the shared Firebase-authenticated API client with `lat` and `lon` on `/api/weather/current/`, `/api/weather/forecast/?days=7`, and `/api/weather/alerts/?days=7`. Legacy `latitude`/`longitude` and owned `farm` requests remain supported. Incomplete, nonfinite, mixed aliases and out-of-range pairs return HTTP 400. Existing unit-labelled response fields remain unchanged; current weather now also includes `is_day`.
+
+Current cache keys are `weather:v2:<provider>:current:<latitude to 4 decimals>:<longitude to 4 decimals>`; forecast keys use `forecast` and append forecast days. Default TTLs are 600 and 900 seconds respectively. Existing environment overrides still apply. A manual refresh reacquires location and calls Django, which can reuse a valid location-specific cache entry. Provider failures are not cached.
+
+The dashboard loads initially, on manual/pull refresh, and rechecks location on resume or return to Home. Automatic checks fetch weather when 10 minutes old, after a failure, when the source changes, or after at least 750 metres of movement. There is no location stream or background tracking. Device permission errors, disabled services, timeout, fallback source and API failures are visible in the existing card. Observation time and client update time are shown separately.
+
+`WEATHER_PROVIDER` now defaults to `open_meteo`; remove any existing `mock` override or set `WEATHER_PROVIDER=open_meteo` and restart Django. No API key is needed. Rebuild the mobile app for the added Android/iOS foreground location permissions. Physical devices need a reachable `API_BASE_URL`; web geolocation requires a secure browser context (HTTPS or localhost). Native device permission/resume behavior and live end-to-end weather still need real-device verification.

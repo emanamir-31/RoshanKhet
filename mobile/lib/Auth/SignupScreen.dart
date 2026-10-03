@@ -1,3 +1,4 @@
+import '../Core/Validation/input_validators.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
@@ -37,6 +38,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   void _handleRegister() async {
+    if (_isLoading) return;
     if (!_agreed) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -77,8 +79,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
         if (!mounted) return;
         setState(() => _isLoading = false);
         String message = 'Registration failed';
-        if (e.code == 'email-already-in-use')
+        if (e.code == 'email-already-in-use') {
           message = 'Ye email pehle se registered hai';
+        }
         if (e.code == 'weak-password') message = 'Password bohot weak hai';
         if (e.code == 'invalid-email') message = 'Email format sahi nahi hai';
         ScaffoldMessenger.of(
@@ -142,25 +145,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       const SizedBox(height: 4),
                       TextFormField(
                         controller: _nameController,
+                        maxLength: 150,
                         decoration: const InputDecoration(
                           hintText: 'Enter your full name',
                           prefixIcon: Icon(Icons.person_outline),
                         ),
-                        validator: (value) =>
-                            value == null || value.isEmpty ? 'Required' : null,
+                        validator: (v) => InputValidators.requiredText(v, max: 150),
                       ),
                       const SizedBox(height: 16),
                       const _FieldLabel('Phone Number'),
                       const SizedBox(height: 4),
                       TextFormField(
                         controller: _phoneController,
+                        maxLength: 25,
                         keyboardType: TextInputType.phone,
                         decoration: const InputDecoration(
                           hintText: '+92 3XX XXXXXXX',
                           prefixIcon: Icon(Icons.call_outlined),
                         ),
-                        validator: (value) =>
-                            value == null || value.isEmpty ? 'Required' : null,
+                        validator: InputValidators.phone,
                       ),
                       const SizedBox(height: 16),
                       // Code mein Phone Number ke neche ya jagah par Email Field add karein:
@@ -168,18 +171,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       const SizedBox(height: 4),
                       TextFormField(
                         controller: _emailController,
+                        maxLength: 254,
                         keyboardType: TextInputType.emailAddress,
                         decoration: const InputDecoration(
                           hintText: 'example@gmail.com',
                           prefixIcon: Icon(Icons.email_outlined),
                         ),
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty)
-                            return 'Required';
-                          if (!value.contains('@'))
-                            return 'Invalid email format';
-                          return null;
-                        },
+                        validator: InputValidators.email,
                       ),
                       const SizedBox(height: 16),
                       const _FieldLabel('Password'),
@@ -204,7 +202,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                           ),
                         ),
-                        validator: (value) => value == null || value.length < 6
+                        validator: (value) => value == null || value.trim().isEmpty || value.length < 6
                             ? 'Min 6 characters'
                             : null,
                       ),

@@ -97,7 +97,7 @@ class OpenMeteoWeatherProvider(WeatherProvider):
         return values
 
     def current(self, latitude, longitude):
-        fields = ["temperature_2m", "apparent_temperature", "relative_humidity_2m", "precipitation", "rain", "weather_code", "cloud_cover", "wind_speed_10m", "wind_direction_10m", "wind_gusts_10m"]
+        fields = ["temperature_2m", "apparent_temperature", "relative_humidity_2m", "precipitation", "rain", "weather_code", "cloud_cover", "wind_speed_10m", "wind_direction_10m", "wind_gusts_10m", "is_day"]
         data = self._request_json({"latitude": latitude, "longitude": longitude, "current": ",".join(fields),
             "temperature_unit": "celsius", "wind_speed_unit": "kmh", "precipitation_unit": "mm", "timezone": "auto"})
         current = self._required(data, "current", ["time", *fields])
@@ -109,7 +109,7 @@ class OpenMeteoWeatherProvider(WeatherProvider):
             "condition": self.condition(current["weather_code"]),
             "cloud_cover_percent": current["cloud_cover"], "wind_speed_kmh": current["wind_speed_10m"],
             "wind_direction_degrees": current["wind_direction_10m"], "wind_gusts_kmh": current["wind_gusts_10m"],
-            "observed_at": current["time"], "timezone": data.get("timezone"), "attribution": self.attribution}
+            "is_day": current["is_day"], "observed_at": current["time"], "timezone": data.get("timezone"), "attribution": self.attribution}
 
     def forecast(self, latitude, longitude, days):
         fields = ["temperature_2m_min", "temperature_2m_max", "precipitation_probability_max", "precipitation_sum", "rain_sum", "weather_code", "wind_speed_10m_max"]

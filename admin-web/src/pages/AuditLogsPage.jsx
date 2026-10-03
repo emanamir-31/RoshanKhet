@@ -5,15 +5,18 @@ import { adminApi } from '../api';
 
 const AuditLogsPage = () => {
   const [logs, setLogs] = useState([]);
+  const [loadError, setLoadError] = useState('');
   const [loading, setLoading] = useState(true);
 
   const fetchAuditLogs = async () => {
     setLoading(true);
+    setLoadError('');
     try {
       const res = await adminApi.getAuditLogs();
       setLogs(Array.isArray(res) ? res : res?.results || []);
     } catch (err) {
       console.error('Error fetching audit logs:', err);
+      setLoadError('Unable to load records. Use Refresh to retry.');
     } finally {
       setLoading(false);
     }
@@ -94,7 +97,7 @@ const AuditLogsPage = () => {
         </p>
       </div>
 
-      <DataTable
+      <DataTable error={loadError}
         columns={columns}
         data={logs}
         loading={loading}

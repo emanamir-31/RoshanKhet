@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Bell, Smartphone, Send, Plus, X } from 'lucide-react';
 import DataTable from '../components/DataTable';
 import StatusBadge from '../components/StatusBadge';
@@ -6,6 +6,7 @@ import { notificationApi, adminApi } from '../api';
 
 const CommunicationPage = () => {
   const [notifications, setNotifications] = useState([]);
+  const [loadError, setLoadError] = useState('');
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [sendLoading, setSendLoading] = useState(false);
@@ -19,11 +20,13 @@ const CommunicationPage = () => {
 
   const fetchNotifications = async () => {
     setLoading(true);
+    setLoadError('');
     try {
       const res = await notificationApi.getNotifications();
       setNotifications(Array.isArray(res) ? res : res?.results || []);
     } catch (err) {
       console.error('Error fetching notifications:', err);
+      setLoadError('Unable to load records. Use Refresh to retry.');
     } finally {
       setLoading(false);
     }
@@ -33,11 +36,15 @@ const CommunicationPage = () => {
     fetchNotifications();
   }, []);
 
+  const handleSendBroadcastLock = useRef(false);
   const handleSendBroadcast = async (e) => {
     e.preventDefault();
+    if (!formData.title.trim() || !formData.body.trim()) { alert('Title and message are required.'); return; }
+    if (handleSendBroadcastLock.current) return;
+    handleSendBroadcastLock.current = true;
     setSendLoading(true);
     try {
-      const res = await adminApi.broadcastNotification(formData);
+      const res = await adminApi.broadcastNotification({ ...formData, title: formData.title.trim(), body: formData.body.trim() });
       alert(res.detail || 'Notification broadcast successfully sent!');
       setModalOpen(false);
       setFormData({
@@ -51,6 +58,7 @@ const CommunicationPage = () => {
       console.error('Error sending broadcast:', err);
       alert(err.response?.data?.detail || 'Failed to send notification broadcast.');
     } finally {
+      handleSendBroadcastLock.current = false;
       setSendLoading(false);
     }
   };
@@ -109,7 +117,7 @@ const CommunicationPage = () => {
         </button>
       </div>
 
-      <DataTable
+      <DataTable error={loadError}
         columns={columns}
         data={notifications}
         loading={loading}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 
 const ConfirmDialog = ({
@@ -15,11 +15,26 @@ const ConfirmDialog = ({
 }) => {
   const [reason, setReason] = useState('');
 
+  const pending = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => { if (!isOpen) { setReason(''); setError(''); } }, [isOpen]);
+  const locked = loading || busy;
   if (!isOpen) return null;
 
-  const handleConfirm = () => {
-    onConfirm(requireReason ? reason : undefined);
-    setReason('');
+  const handleConfirm = async () => {
+    if (pending.current || loading || (requireReason && !reason.trim())) return;
+    pending.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      await onConfirm(requireReason ? reason.trim() : undefined);
+    } catch (err) {
+      setError(err.message || 'Action failed. Please retry.');
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
   };
 
   return (
@@ -48,7 +63,9 @@ const ConfirmDialog = ({
         }}
       >
         <button
+          aria-label="Close confirmation"
           onClick={onClose}
+          disabled={locked}
           style={{
             position: 'absolute',
             top: '1.25rem',
@@ -98,6 +115,9 @@ const ConfirmDialog = ({
               Reason / Resolution Notes <span style={{ color: '#C5221F' }}>*</span>
             </label>
             <textarea
+              aria-label="Reason"
+              maxLength={2000}
+              disabled={locked}
               required
               value={reason}
               onChange={(e) => setReason(e.target.value)}
@@ -117,10 +137,12 @@ const ConfirmDialog = ({
           </div>
         )}
 
+        {error && <p role="alert">{error}</p>}
         <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
           <button
             type="button"
             onClick={onClose}
+          disabled={locked}
             style={{
               padding: '0.65rem 1.25rem',
               borderRadius: '10px',
@@ -136,7 +158,7 @@ const ConfirmDialog = ({
           </button>
           <button
             type="button"
-            disabled={loading || (requireReason && !reason.trim())}
+            disabled={locked || (requireReason && !reason.trim())}
             onClick={handleConfirm}
             style={{
               padding: '0.65rem 1.25rem',
@@ -145,12 +167,12 @@ const ConfirmDialog = ({
               color: '#FFFFFF',
               fontWeight: 700,
               border: 'none',
-              cursor: loading || (requireReason && !reason.trim()) ? 'not-allowed' : 'pointer',
-              opacity: loading || (requireReason && !reason.trim()) ? 0.6 : 1,
+              cursor: locked || (requireReason && !reason.trim()) ? 'not-allowed' : 'pointer',
+              opacity: locked || (requireReason && !reason.trim()) ? 0.6 : 1,
               fontSize: '0.88rem',
             }}
           >
-            {loading ? 'Processing...' : confirmText}
+            {locked ? 'Processing...' : confirmText}
           </button>
         </div>
       </div>

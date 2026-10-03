@@ -31,6 +31,10 @@ class CommunityService {
     await _dio.post('community/posts/$postId/comments/', data: {'content': content});
   }
 
+  Future<void> unlikePost(String postId) async {
+    await _dio.delete('community/posts/$postId/like/');
+  }
+
   Future<void> likePost(String postId) async {
     await _dio.post('community/posts/$postId/like/');
   }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Tractor, Lock, Mail, ShieldCheck, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { authApi } from '../api';
 import {
@@ -7,8 +7,8 @@ import {
 } from '../firebase';
 
 const Login = ({ onLoginSuccess }) => {
-  const [email, setEmail] = useState('admin@roshankhet.com');
-  const [password, setPassword] = useState('Admin@123456');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -20,7 +20,7 @@ const Login = ({ onLoginSuccess }) => {
 
     try {
       // 1. Authenticate with Firebase Authentication Client SDK
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const userCredential = await signInWithEmailAndPassword(auth, email.trim(), password);
       const idToken = await userCredential.user.getIdToken();
       localStorage.setItem('firebase_token', idToken);
 

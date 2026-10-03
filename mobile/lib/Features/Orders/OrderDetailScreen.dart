@@ -16,6 +16,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   bool _isCancelling = false;
 
   Future<void> _cancel() async {
+    if (_isCancelling) return;
     setState(() => _isCancelling = true);
     try {
       await OrderService().cancelOrder(widget.order['public_id']);

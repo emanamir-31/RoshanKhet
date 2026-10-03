@@ -16,6 +16,7 @@ class _SubmitFeedbackScreenState extends State<SubmitFeedbackScreen> {
   final _subjectController = TextEditingController();
   final _messageController = TextEditingController();
   bool _isSaving = false;
+  bool _submitted = false;
 
   final _categories = const {
     'COMPLAINT': 'Complaint',
@@ -24,7 +25,8 @@ class _SubmitFeedbackScreenState extends State<SubmitFeedbackScreen> {
   };
 
   Future<void> _submit() async {
-    if (_subjectController.text.isEmpty || _messageController.text.isEmpty) {
+    if (_isSaving || _submitted) return;
+    if (_subjectController.text.trim().isEmpty || _messageController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Subject aur message zaroori hain')),
       );
@@ -34,13 +36,14 @@ class _SubmitFeedbackScreenState extends State<SubmitFeedbackScreen> {
     try {
       await FeedbackService().submitFeedback(
         category: _category,
-        subject: _subjectController.text,
-        message: _messageController.text,
+        subject: _subjectController.text.trim(),
+        message: _messageController.text.trim(),
       );
       if (!mounted) return;
-      setState(() => _isSaving = false);
+      setState(() { _isSaving = false; _submitted = true; });
       showDialog(
         context: context,
+        barrierDismissible: false,
         builder: (_) => AlertDialog(
           title: const Text('Thank You'),
           content: const Text('Your feedback has been submitted successfully.'),
@@ -62,6 +65,13 @@ class _SubmitFeedbackScreenState extends State<SubmitFeedbackScreen> {
         SnackBar(content: Text('Failed: ${e.response?.data ?? e.message}')),
       );
     }
+  }
+
+  @override
+  void dispose() {
+    _subjectController.dispose();
+    _messageController.dispose();
+    super.dispose();
   }
 
   @override
@@ -94,6 +104,7 @@ class _SubmitFeedbackScreenState extends State<SubmitFeedbackScreen> {
             const SizedBox(height: 8),
             TextField(
               controller: _subjectController,
+              maxLength: 180,
               decoration: const InputDecoration(hintText: 'Brief summary'),
             ),
             const SizedBox(height: 16),
@@ -101,11 +112,12 @@ class _SubmitFeedbackScreenState extends State<SubmitFeedbackScreen> {
             const SizedBox(height: 8),
             TextField(
               controller: _messageController,
+              maxLength: 5000,
               maxLines: 6,
               decoration: const InputDecoration(hintText: 'Describe your feedback...'),
             ),
             const SizedBox(height: 24),
-            AppButton(label: 'Submit', isLoading: _isSaving, onPressed: _submit),
+            AppButton(label: 'Submit', isLoading: _isSaving, onPressed: _submitted ? null : _submit),
           ],
         ),
       ),

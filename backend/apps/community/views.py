@@ -1,5 +1,5 @@
 from django.db.models import Count,Q
-from rest_framework import decorators,response,viewsets,status
+from rest_framework import decorators,mixins,response,viewsets,status
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.filters import SearchFilter
 from common.permissions import IsCommunityMember
@@ -35,7 +35,7 @@ class PostViewSet(viewsets.ModelViewSet):
             if page is not None: return self.get_paginated_response(CommentSerializer(page,many=True).data)
             return response.Response(CommentSerializer(queryset,many=True).data)
         s=CommentSerializer(data=r.data); s.is_valid(raise_exception=True); s.save(post=post,author=r.user); return response.Response(s.data,status=201)
-class CommentViewSet(viewsets.GenericViewSet):
+class CommentViewSet(mixins.ListModelMixin,viewsets.GenericViewSet):
     serializer_class=CommentSerializer; lookup_field="public_id"; queryset=PostComment.objects.none()
     def get_queryset(self):
         qs=PostComment.objects.select_related("author","post")

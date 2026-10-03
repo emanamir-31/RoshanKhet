@@ -1,22 +1,39 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
+
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
 import '../../Core/Widgets/AppCard.dart';
 
-enum DiagnosisResultType { normal, lowConfidence, invalidImage }
-
 class DiagnosisResultScreen extends StatelessWidget {
+  const DiagnosisResultScreen({
+    super.key,
+    required this.imagePath,
+    required this.result,
+  });
   final String imagePath;
-  final DiagnosisResultType resultType;
-
-  const DiagnosisResultScreen({super.key, required this.imagePath, required this.resultType});
+  final Map<String, dynamic> result;
 
   @override
   Widget build(BuildContext context) {
+    final scan = Map<String, dynamic>.from(result['scan'] as Map? ?? const {});
+    final accepted = result['accepted'] == true;
+    final uncertain =
+        result['status'] == 'uncertain' ||
+        scan['inference_status'] == 'UNCERTAIN';
+    final recommendation = Map<String, dynamic>.from(
+      scan['recommendation'] as Map? ?? const {},
+    );
+    final alternatives =
+        (result['top3'] ?? scan['alternatives'] ?? const []) as List;
+    final confidence = double.tryParse(scan['confidence']?.toString() ?? '');
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Diagnosis Result')),
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        title: const Text('Diagnosis Result'),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -25,10 +42,91 @@ class DiagnosisResultScreen extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(16),
-                child: Image.file(File(imagePath), height: 200, width: double.infinity, fit: BoxFit.cover),
+                child: Image.file(
+                  File(imagePath),
+                  height: 200,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                ),
               ),
               const SizedBox(height: 20),
-              _buildContent(context),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      uncertain
+                          ? 'Expert confirmation recommended'
+                          : (scan['predicted_disease']?.toString() ??
+                                'Analysis result'),
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      result['message']?.toString() ??
+                          (accepted
+                              ? 'The result met the validated class confidence threshold.'
+                              : 'The model could not confirm one class.'),
+                      style: const TextStyle(color: AppColors.textSecondary),
+                    ),
+                    if (confidence != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(
+                          'Confidence: ${(confidence * 100).toStringAsFixed(1)}%',
+                        ),
+                      ),
+                    if (scan['model_version'] != null)
+                      Text(
+                        'Model: ${scan['model_version']}',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (alternatives.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Top possibilities',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 8),
+                      ...alternatives.map((item) {
+                        final value = Map<String, dynamic>.from(item as Map);
+                        final score =
+                            double.tryParse(
+                              value['confidence']?.toString() ?? '',
+                            ) ??
+                            0;
+                        return Text(
+                          '${value['name'] ?? value['class']}: ${(score * 100).toStringAsFixed(1)}%',
+                        );
+                      }),
+                    ],
+                  ),
+                ),
+              ],
+              if (recommendation.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                _section('Management', recommendation['management']),
+                _section('Prevention', recommendation['prevention']),
+                _section('Treatment guidance', recommendation['treatment']),
+              ],
+              const SizedBox(height: 18),
+              AppButton(
+                label: uncertain ? 'Done - seek expert advice' : 'Done',
+                onPressed: () => Navigator.of(context).pop(),
+              ),
             ],
           ),
         ),
@@ -36,137 +134,17 @@ class DiagnosisResultScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildContent(BuildContext context) {
-    switch (resultType) {
-      case DiagnosisResultType.normal:
-        return _NormalResult();
-      case DiagnosisResultType.lowConfidence:
-        return _StateMessage(
-          icon: Icons.help_outline,
-          color: AppColors.warning,
-          title: 'Low Confidence Result',
-          message: 'We could not confidently identify the condition. Try taking another photo in better lighting, closer to the leaf.',
-          buttonLabel: 'Retake Photo',
-        );
-      case DiagnosisResultType.invalidImage:
-        return _StateMessage(
-          icon: Icons.image_not_supported_outlined,
-          color: AppColors.error,
-          title: 'Invalid Image',
-          message: 'This image does not appear to contain a clear wheat plant. Please upload a photo of a wheat leaf.',
-          buttonLabel: 'Try Again',
-        );
-    }
-  }
-}
-
-class _NormalResult extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: const [
-                  Text('Leaf Rust', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                  _ConfidenceBadge(percent: 91),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: const [
-                  Icon(Icons.warning_amber_rounded, size: 16, color: AppColors.warning),
-                  SizedBox(width: 6),
-                  Text('Severity: Moderate', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        _infoSection('About the Disease',
-            'Leaf rust is a fungal disease that appears as orange-brown pustules on wheat leaves, reducing photosynthesis and yield if untreated.'),
-        _infoSection('Recommended Treatment',
-            'Apply a fungicide containing propiconazole or tebuconazole. Spray early morning or evening for best absorption.'),
-        _infoSection('Prevention Tips',
-            'Use rust-resistant wheat varieties, avoid excess nitrogen fertilizer, and maintain proper field spacing for airflow.'),
-        _infoSection('When to Consult an Expert',
-            'If symptoms spread rapidly across more than 30% of the field despite treatment, contact your local agriculture extension office.'),
-        const SizedBox(height: 8),
-        AppButton(label: 'Save to History', onPressed: () => Navigator.of(context).pop()),
-      ],
-    );
-  }
-
-  Widget _infoSection(String title, String body) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: AppCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textPrimary)),
-            const SizedBox(height: 6),
-            Text(body, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4)),
-          ],
-        ),
+  Widget _section(String title, dynamic body) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 6),
+          Text(body?.toString() ?? 'No guidance available.'),
+        ],
       ),
-    );
-  }
-}
-
-class _ConfidenceBadge extends StatelessWidget {
-  final int percent;
-  const _ConfidenceBadge({required this.percent});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(color: AppColors.success.withOpacity(0.12), borderRadius: BorderRadius.circular(20)),
-      child: Text('$percent% Confidence',
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.success)),
-    );
-  }
-}
-
-class _StateMessage extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final String title;
-  final String message;
-  final String buttonLabel;
-
-  const _StateMessage({
-    required this.icon,
-    required this.color,
-    required this.title,
-    required this.message,
-    required this.buttonLabel,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        const SizedBox(height: 20),
-        Container(
-          width: 80, height: 80,
-          decoration: BoxDecoration(color: color.withOpacity(0.12), shape: BoxShape.circle),
-          child: Icon(icon, size: 40, color: color),
-        ),
-        const SizedBox(height: 20),
-        Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-        const SizedBox(height: 8),
-        Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-        const SizedBox(height: 28),
-        AppButton(label: buttonLabel, onPressed: () => Navigator.of(context).pop()),
-      ],
-    );
-  }
+    ),
+  );
 }

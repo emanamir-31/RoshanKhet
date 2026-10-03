@@ -25,7 +25,7 @@ class WeatherService:
         return ":".join(parts)
 
     def get_current_weather(self, latitude, longitude):
-        key = self._key("current", latitude, longitude)
+        key = self._key(f"v2:{self.provider.source}:current", latitude, longitude)
         value = cache.get(key)
         if value is None:
             value = self.provider.current(latitude, longitude)
@@ -34,7 +34,7 @@ class WeatherService:
 
     def get_forecast(self, latitude, longitude, days=None):
         days = days or settings.WEATHER_FORECAST_DAYS
-        key = self._key("forecast", latitude, longitude, days)
+        key = self._key(f"v2:{self.provider.source}:forecast", latitude, longitude, days)
         value = cache.get(key)
         if value is None:
             value = self.provider.forecast(latitude, longitude, days)

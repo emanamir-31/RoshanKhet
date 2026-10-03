@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { User, Shield, CheckCircle, XCircle, MapPin, Mail, Phone, Calendar, Eye, UserPlus, ShieldOff, Save, X, AlertTriangle, Link2, Users as UsersIcon, ShieldAlert } from 'lucide-react';
 import DataTable from '../components/DataTable';
 import StatusBadge from '../components/StatusBadge';
@@ -22,6 +22,7 @@ const Users = () => {
   const [unmatchedUsers, setUnmatchedUsers] = useState([]);
   const [summary, setSummary] = useState(null);
   const [activeTab, setActiveTab] = useState('all'); // 'all' | 'matched' | 'unmatched'
+  const [loadError, setLoadError] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedUser, setSelectedUser] = useState(null);
@@ -40,6 +41,7 @@ const Users = () => {
 
   const fetchUsers = async () => {
     setLoading(true);
+    setLoadError('');
     setError(null);
     try {
       const data = await adminApi.getUsers();
@@ -55,6 +57,7 @@ const Users = () => {
       }
     } catch (err) {
       console.error('Error fetching users:', err);
+      setLoadError('Unable to load records. Use Refresh to retry.');
       setError(err.response?.data?.detail || 'Failed to retrieve registered users from Firebase Authentication.');
     } finally {
       setLoading(false);
@@ -91,8 +94,11 @@ const Users = () => {
     }
   };
 
+  const handleAddAdminSubmitLock = useRef(false);
   const handleAddAdminSubmit = async (e) => {
     e.preventDefault();
+    if (handleAddAdminSubmitLock.current) return;
+    handleAddAdminSubmitLock.current = true;
     setActionLoading(true);
     try {
       const pgUser = await adminApi.createAdmin({
@@ -111,10 +117,12 @@ const Users = () => {
       console.error('Error creating new admin:', err);
       alert(err.response?.data?.detail || 'Failed to create new admin user.');
     } finally {
+      handleAddAdminSubmitLock.current = false;
       setActionLoading(false);
     }
   };
 
+  const handleRemoveAdminLock = useRef(false);
   const handleRemoveAdmin = async (user) => {
     if (!user.public_id) {
       alert('Cannot remove user without a PostgreSQL record.');
@@ -129,6 +137,8 @@ const Users = () => {
       return;
     }
     if (!window.confirm(`Are you sure you want to remove admin '${user.full_name}' (${user.email})?`)) return;
+    if (handleRemoveAdminLock.current) return;
+    handleRemoveAdminLock.current = true;
     setActionLoading(true);
     try {
       await adminApi.deleteAdmin(user.public_id);
@@ -138,6 +148,7 @@ const Users = () => {
       console.error('Error removing admin:', err);
       alert(err.response?.data?.detail || 'Failed to remove admin user.');
     } finally {
+      handleRemoveAdminLock.current = false;
       setActionLoading(false);
     }
   };
@@ -493,7 +504,7 @@ const Users = () => {
         </button>
       </div>
 
-      <DataTable
+      <DataTable error={loadError}
         columns={columns}
         data={getActiveTabUsers()}
         loading={loading}

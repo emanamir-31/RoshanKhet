@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Settings as SettingsIcon, Save, Database, ShieldCheck, CheckCircle2, AlertCircle, Lock, Key } from 'lucide-react';
 import { authApi } from '../api';
 import { auth } from '../firebase';
@@ -20,12 +20,16 @@ const Settings = ({ user, onUpdateUser }) => {
   const [pwdSuccess, setPwdSuccess] = useState('');
   const [pwdError, setPwdError] = useState('');
 
+  const handleSaveLock = useRef(false);
   const handleSave = async (e) => {
     e.preventDefault();
     setError('');
+    if (!fullName.trim() || fullName.trim().length > 150) { setError('Enter a name between 1 and 150 characters.'); return; }
+    if (handleSaveLock.current) return;
+    handleSaveLock.current = true;
     setLoading(true);
     try {
-      const updatedUser = await authApi.updateMe({ full_name: fullName });
+      const updatedUser = await authApi.updateMe({ full_name: fullName.trim() });
       setSaved(true);
       if (onUpdateUser) {
         onUpdateUser(updatedUser);
@@ -35,10 +39,12 @@ const Settings = ({ user, onUpdateUser }) => {
       console.error('Error updating profile:', err);
       setError(err.response?.data?.detail || 'Failed to update name in database.');
     } finally {
+      handleSaveLock.current = false;
       setLoading(false);
     }
   };
 
+  const handleChangePasswordLock = useRef(false);
   const handleChangePassword = async (e) => {
     e.preventDefault();
     setPwdError('');
@@ -53,6 +59,8 @@ const Settings = ({ user, onUpdateUser }) => {
       return;
     }
 
+    if (handleChangePasswordLock.current) return;
+    handleChangePasswordLock.current = true;
     setPwdLoading(true);
     try {
       // 1. Try Firebase Auth Client SDK first
@@ -93,6 +101,7 @@ const Settings = ({ user, onUpdateUser }) => {
         setPwdError(err.response?.data?.detail || err.message || 'Failed to change password.');
       }
     } finally {
+      handleChangePasswordLock.current = false;
       setPwdLoading(false);
     }
   };

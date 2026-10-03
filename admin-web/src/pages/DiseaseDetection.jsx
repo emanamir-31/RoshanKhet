@@ -10,17 +10,20 @@ const DiseaseDetection = () => {
   const [activeTab, setActiveTab] = useState('scans'); // 'scans' | 'diseases'
   const [scans, setScans] = useState([]);
   const [diseases, setDiseases] = useState([]);
+  const [loadError, setLoadError] = useState('');
   const [loading, setLoading] = useState(true);
   const [selectedScan, setSelectedScan] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const fetchScans = async () => {
     setLoading(true);
+    setLoadError('');
     try {
       const data = await diseaseApi.getScans();
       setScans(Array.isArray(data) ? data : data.results || []);
     } catch (err) {
       console.error('Error fetching disease scans:', err);
+      setLoadError('Unable to load records. Use Refresh to retry.');
     } finally {
       setLoading(false);
     }
@@ -28,11 +31,13 @@ const DiseaseDetection = () => {
 
   const fetchDiseases = async () => {
     setLoading(true);
+    setLoadError('');
     try {
       const data = await diseaseApi.getDiseases();
       setDiseases(Array.isArray(data) ? data : data.results || []);
     } catch (err) {
       console.error('Error fetching diseases:', err);
+      setLoadError('Unable to load records. Use Refresh to retry.');
     } finally {
       setLoading(false);
     }
@@ -230,7 +235,7 @@ const DiseaseDetection = () => {
       </div>
 
       {activeTab === 'scans' ? (
-        <DataTable
+        <DataTable error={loadError}
           columns={scanColumns}
           data={scans}
           loading={loading}
@@ -249,7 +254,7 @@ const DiseaseDetection = () => {
           ]}
         />
       ) : (
-        <DataTable
+        <DataTable error={loadError}
           columns={diseaseColumns}
           data={diseases}
           loading={loading}

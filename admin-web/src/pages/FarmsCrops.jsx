@@ -9,17 +9,20 @@ const FarmsCrops = () => {
   const [activeTab, setActiveTab] = useState('farms'); // 'farms' | 'crops'
   const [farms, setFarms] = useState([]);
   const [crops, setCrops] = useState([]);
+  const [loadError, setLoadError] = useState('');
   const [loading, setLoading] = useState(true);
   const [selectedItem, setSelectedItem] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const fetchFarms = async () => {
     setLoading(true);
+    setLoadError('');
     try {
       const data = await farmApi.getFarms();
       setFarms(Array.isArray(data) ? data : data.results || []);
     } catch (err) {
       console.error('Error fetching farms:', err);
+      setLoadError('Unable to load records. Use Refresh to retry.');
     } finally {
       setLoading(false);
     }
@@ -27,11 +30,13 @@ const FarmsCrops = () => {
 
   const fetchCrops = async () => {
     setLoading(true);
+    setLoadError('');
     try {
       const data = await cropApi.getCrops();
       setCrops(Array.isArray(data) ? data : data.results || []);
     } catch (err) {
       console.error('Error fetching crops:', err);
+      setLoadError('Unable to load records. Use Refresh to retry.');
     } finally {
       setLoading(false);
     }
@@ -207,7 +212,7 @@ const FarmsCrops = () => {
       </div>
 
       {activeTab === 'farms' ? (
-        <DataTable
+        <DataTable error={loadError}
           columns={farmColumns}
           data={farms}
           loading={loading}
@@ -215,7 +220,7 @@ const FarmsCrops = () => {
           searchPlaceholder="Search farms by name, city, district..."
         />
       ) : (
-        <DataTable
+        <DataTable error={loadError}
           columns={cropColumns}
           data={crops}
           loading={loading}

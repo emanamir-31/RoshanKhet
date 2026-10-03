@@ -1,3 +1,4 @@
+import '../Core/Validation/input_validators.dart';
 import 'package:flutter/material.dart';
 import '../Core/Constants/AppColors.dart';
 import '../Core/Widgets/AppButton.dart';
@@ -73,6 +74,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _handleLogin() async {
+    if (_isLoading) return;
     if (_formKey.currentState!.validate()) {
       setState(() => _isLoading = true);
       if (!await ApiClient().isServerAvailable()) {
@@ -351,16 +353,17 @@ class _LoginCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const _FieldLabel('Email or Phone Number'),
+                const _FieldLabel('Email Address'),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  maxLength: 254,
                   decoration: const InputDecoration(
-                    hintText: 'e.g. +92 300 1234567',
+                    hintText: 'farmer@example.com',
                     prefixIcon: Icon(Icons.person_outline),
                   ),
-                  validator: (value) =>
-                  value == null || value.isEmpty ? 'Required' : null,
+                  validator: InputValidators.email,
                 ),
                 const SizedBox(height: 16),
                 const _FieldLabel('Password'),

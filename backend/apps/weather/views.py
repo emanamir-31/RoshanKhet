@@ -6,6 +6,8 @@ from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_sche
 from drf_spectacular.types import OpenApiTypes
 
 PARAMETERS = [
+    OpenApiParameter("lat", float, description="Device latitude, -90 to 90; provide with lon."),
+    OpenApiParameter("lon", float, description="Device longitude, -180 to 180; provide with lat."),
     OpenApiParameter("latitude", float, description="Latitude from -90 to 90; provide with longitude."),
     OpenApiParameter("longitude", float, description="Longitude from -180 to 180; provide with latitude."),
     OpenApiParameter("farm", OpenApiTypes.UUID, description="UUID of an owned farm (admins may access any farm)."),
@@ -35,6 +37,8 @@ class CoordinateMixin:
             latitude, longitude = request.user.latitude, request.user.longitude
         if latitude is None or longitude is None:
             raise serializers.ValidationError({"coordinates": "Latitude and longitude are required on the user, query, or selected farm."})
+        coordinates = WeatherQuerySerializer(data={"latitude": latitude, "longitude": longitude})
+        coordinates.is_valid(raise_exception=True)
         return float(latitude), float(longitude), values.get("days") if allow_days else None
 
 

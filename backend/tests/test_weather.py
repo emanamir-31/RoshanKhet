@@ -19,7 +19,7 @@ CURRENT = {
     "current": {"time": "2026-08-21T12:00", "temperature_2m": 31.2,
         "apparent_temperature": 33.1, "relative_humidity_2m": 52, "precipitation": 0,
         "rain": 0, "weather_code": 1, "cloud_cover": 20, "wind_speed_10m": 8.5,
-        "wind_direction_10m": 220, "wind_gusts_10m": 12.0}}
+        "is_day": 1, "wind_direction_10m": 220, "wind_gusts_10m": 12.0}}
 DAILY = {"latitude": 33.68, "longitude": 73.05, "timezone": "Asia/Karachi", "daily": {
     "time": ["2026-08-21"], "temperature_2m_min": [20.0], "temperature_2m_max": [41.0],
     "precipitation_probability_max": [80], "precipitation_sum": [30.0], "rain_sum": [28.0],
@@ -117,7 +117,7 @@ def test_mock_provider_is_not_silent_when_disallowed(settings):
 
 
 def test_agricultural_advisories(settings):
-    provider = Mock()
+    provider = Mock(source="open_meteo")
     provider.forecast.return_value = OpenMeteoWeatherProvider().forecast
     service = WeatherService(provider=provider)
     with patch.object(provider, "forecast", return_value={"provider": "open_meteo", "is_live": True,
@@ -132,7 +132,7 @@ def test_agricultural_advisories(settings):
 
 def test_cache_avoids_duplicate_provider_calls(settings):
     cache.clear()
-    provider = Mock()
+    provider = Mock(source="open_meteo")
     provider.current.return_value = {"temperature_c": 20}
     service = WeatherService(provider=provider)
     assert service.get_current_weather(5.12345, 6.12345) == {"temperature_c": 20}
@@ -164,3 +164,71 @@ def test_provider_error_uses_standard_envelope(client, settings):
         result = client.get("/api/weather/current/?latitude=1&longitude=1")
     assert result.status_code == 502
     assert result.data["error"]["code"] == "weather_provider_error"
+
+
+@pytest.mark.parametrize("query", ["lat=91&lon=1", "lat=1&lon=-181", "lat=1", "lon=1", "lat=nan&lon=1", "lat=1&lon=inf", "lat=1&lon=2&latitude=3&longitude=4"])
+def test_short_coordinate_validation(client, query):
+    assert client.get(f"/api/weather/current/?{query}").status_code == 400
+
+
+def test_short_coordinates_override_profile(client, settings):
+    settings.WEATHER_PROVIDER = "open_meteo"
+    cache.clear()
+    with patch("apps.weather.providers.OpenMeteoWeatherProvider.current", return_value={"temperature_c": 12}) as provider:
+        assert client.get("/api/weather/current/?lat=0&lon=0").status_code == 200
+        provider.assert_called_once_with(0.0, 0.0)
+
+
+def test_missing_coordinates_without_profile(client, user):
+    user.latitude = user.longitude = None
+    user.save()
+    assert client.get("/api/weather/current/").status_code == 400
+
+
+def test_profile_coordinates_remain_compatible(client, settings):
+    settings.WEATHER_PROVIDER = "mock"
+    settings.ALLOW_MOCK_PROVIDERS = True
+    cache.clear()
+    result = client.get("/api/weather/current/")
+    assert result.status_code == 200
+    assert result.data["latitude"] == 33.6844
+
+
+def test_distinct_locations_and_days_have_distinct_caches():
+    cache.clear()
+    provider = Mock(source="open_meteo")
+    provider.current.side_effect = [{"temperature_c": 10}, {"temperature_c": 20}]
+    provider.forecast.side_effect = [{"days": [1]}, {"days": [2]}, {"days": [3]}]
+    service = WeatherService(provider)
+    assert service.get_current_weather(30, 70)["temperature_c"] == 10
+    assert service.get_current_weather(31, 71)["temperature_c"] == 20
+    assert service.get_current_weather(30, 70)["temperature_c"] == 10
+    assert provider.current.call_count == 2
+    assert service.get_forecast(30, 70, 7) == {"days": [1]}
+    assert service.get_forecast(30, 70, 3) == {"days": [2]}
+    assert service.get_forecast(31, 71, 7) == {"days": [3]}
+    assert service.get_forecast(30, 70, 7) == {"days": [1]}
+    assert provider.forecast.call_count == 3
+
+
+def test_provider_namespace_and_ttl(settings):
+    settings.WEATHER_CURRENT_CACHE_SECONDS = 600
+    settings.WEATHER_FORECAST_CACHE_SECONDS = 900
+    provider = Mock(source="open_meteo")
+    service = WeatherService(provider)
+    with patch("apps.weather.services.cache.get", return_value=None), patch("apps.weather.services.cache.set") as put:
+        service.get_current_weather(30.123456, 70.123456)
+        assert put.call_args.args[0] == "weather:v2:open_meteo:current:30.1235:70.1235"
+        assert put.call_args.args[2] == 600
+        service.get_forecast(30, 70, 7)
+        assert put.call_args.args[0].endswith(":30.0000:70.0000:7")
+        assert put.call_args.args[2] == 900
+
+
+def test_is_day_and_incoming_coordinates():
+    provider = OpenMeteoWeatherProvider()
+    with patch.object(provider, "_request_json", return_value=CURRENT) as request:
+        result = provider.current(30, 70)
+    assert result["is_day"] == 1
+    assert request.call_args.args[0]["latitude"] == 30
+    assert request.call_args.args[0]["longitude"] == 70

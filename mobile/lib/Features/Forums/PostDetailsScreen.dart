@@ -14,7 +14,8 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   List<dynamic> _comments = [];
   bool _isLoading = true;
   final _commentController = TextEditingController();
-  bool _isLiked = false;
+  late bool _isLiked = widget.post['is_liked'] == true;
+  bool _sending = false, _liking = false;
 
   @override
   void initState() {
@@ -25,30 +26,51 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   Future<void> _loadComments() async {
     try {
       final data = await CommunityService().getComments(widget.post['public_id']);
+      if (!mounted) return;
       setState(() { _comments = data; _isLoading = false; });
     } catch (e) {
+      if (!mounted) return;
       setState(() => _isLoading = false);
     }
   }
 
   Future<void> _sendComment() async {
-    if (_commentController.text.isEmpty) return;
-    final text = _commentController.text;
-    _commentController.clear();
+    if (_sending || _commentController.text.trim().isEmpty) return;
+    final text = _commentController.text.trim();
+    setState(() => _sending = true);
     try {
       await CommunityService().addComment(widget.post['public_id'], text);
-      _loadComments();
-    } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Comment fail ho gaya')));
+      if (_commentController.text.trim() == text) _commentController.clear();
+      await _loadComments();
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Comment failed. Your text has been kept for retry.')));
+    } finally {
+      if (mounted) setState(() => _sending = false);
     }
   }
 
   Future<void> _toggleLike() async {
-    setState(() => _isLiked = !_isLiked);
+    if (_liking) return;
+    setState(() => _liking = true);
     try {
-      await CommunityService().likePost(widget.post['public_id']);
-    } catch (_) {}
+      if (_isLiked) {
+        await CommunityService().unlikePost(widget.post['public_id']);
+      } else {
+        await CommunityService().likePost(widget.post['public_id']);
+      }
+      if (mounted) setState(() => _isLiked = !_isLiked);
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not update like. Please retry.')));
+    } finally {
+      if (mounted) setState(() => _liking = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _commentController.dispose();
+    super.dispose();
   }
 
   @override
@@ -78,7 +100,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                 IconButton(
                   icon: Icon(_isLiked ? Icons.favorite : Icons.favorite_border,
                       color: _isLiked ? AppColors.error : AppColors.textSecondary),
-                  onPressed: _toggleLike,
+                  onPressed: _liking ? null : _toggleLike,
                 ),
                 const Divider(),
                 const SizedBox(height: 10),
@@ -113,6 +135,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                 Expanded(
                   child: TextField(
                     controller: _commentController,
+                    maxLength: 5000,
                     decoration: InputDecoration(
                       hintText: 'Write a comment...',
                       filled: true,
@@ -124,7 +147,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                 const SizedBox(width: 8),
                 CircleAvatar(
                   backgroundColor: AppColors.primary,
-                  child: IconButton(icon: const Icon(Icons.send, color: Colors.white, size: 18), onPressed: _sendComment),
+                  child: IconButton(icon: const Icon(Icons.send, color: Colors.white, size: 18), onPressed: _sending ? null : _sendComment),
                 ),
               ],
             ),

@@ -1,3 +1,5 @@
+import '../Orders/OrderDetailScreen.dart';
+import '../../Core/Network/OrderService.dart';
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
@@ -26,7 +28,7 @@ class PaymentResultScreen extends StatelessWidget {
               Container(
                 width: 90, height: 90,
                 decoration: BoxDecoration(
-                  color: (success ? AppColors.success : AppColors.error).withOpacity(0.12),
+                  color: (success ? AppColors.success : AppColors.error).withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(success ? Icons.check_circle : Icons.error_outline,
@@ -47,8 +49,16 @@ class PaymentResultScreen extends StatelessWidget {
               ),
               const SizedBox(height: 32),
               AppButton(
-                label: success ? 'View Order' : 'Retry Payment',
-                onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+                label: 'View Order',
+                onPressed: orderId == null ? null : () async {
+                  try {
+                    final order = await OrderService().getOrderDetail(orderId!);
+                    if (!context.mounted) return;
+                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => OrderDetailScreen(order: order)));
+                  } catch (_) {
+                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not load order. Please retry.')));
+                  }
+                },
               ),
             ],
           ),

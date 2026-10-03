@@ -1,3 +1,5 @@
+import 'HelpSupportScreen.dart';
+import '../Notifications/NotificationSettingScreen.dart';
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
 
@@ -9,9 +11,8 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  bool _notifications = true;
-  bool _darkMode = false;
-  String _language = 'English';
+  final bool _darkMode = false;
+
 
   @override
   Widget build(BuildContext context) {
@@ -22,16 +23,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         children: [
           ListTile(
             title: const Text('Language'),
-            subtitle: Text(_language),
-            trailing: const Icon(Icons.chevron_right, size: 18),
-            onTap: () => setState(() => _language = _language == 'English' ? 'اردو' : 'English'),
+            subtitle: const Text('English; other languages are not available yet'),
+            enabled: false,
           ),
-          SwitchListTile(
-            title: const Text('Notifications'),
-            value: _notifications,
-            activeThumbColor: AppColors.primary,
-            onChanged: (v) => setState(() => _notifications = v),
-          ),
+          ListTile(title: const Text('Notifications'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NotificationSettingsScreen()))),
           SwitchListTile(
             title: const Text('Dark Mode'),
             subtitle: const Text('Coming soon', style: TextStyle(fontSize: 11)),
@@ -40,9 +35,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             onChanged: null,
           ),
           const Divider(),
-          ListTile(title: const Text('Privacy Policy'), trailing: const Icon(Icons.chevron_right, size: 18), onTap: () {}),
-          ListTile(title: const Text('Terms and Conditions'), trailing: const Icon(Icons.chevron_right, size: 18), onTap: () {}),
-          ListTile(title: const Text('Help and Support'), trailing: const Icon(Icons.chevron_right, size: 18), onTap: () {}),
+          ListTile(title: const Text('Privacy Policy'), subtitle: const Text('Not available yet'), enabled: false),
+          ListTile(title: const Text('Terms and Conditions'), subtitle: const Text('Not available yet'), enabled: false),
+          ListTile(title: const Text('Help and Support'), trailing: const Icon(Icons.chevron_right, size: 18), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HelpSupportScreen()))),
         ],
       ),
     );

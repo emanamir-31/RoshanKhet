@@ -1,9 +1,9 @@
+import '../../Core/Validation/input_validators.dart';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
 import '../../Core/Widgets/AppLoader.dart';
-import '../../Core/Widgets/AppEmptyState.dart';
 import '../../Core/Network/FarmService.dart';
 
 class FarmInformationScreen extends StatefulWidget {
@@ -35,22 +35,30 @@ class _FarmInformationScreenState extends State<FarmInformationScreen> {
   Future<void> _load() async {
     try {
       final data = await FarmService().getFarms();
+      if (!mounted) return;
       setState(() { _farms = data; _isLoading = false; _showForm = data.isEmpty; });
     } catch (e) {
+      if (!mounted) return;
       setState(() => _isLoading = false);
     }
   }
 
   Future<void> _submit() async {
+    if (_isSaving) return;
+    final errors = <String?>[InputValidators.requiredText(_nameController.text.trim(), max: 150), InputValidators.decimal(_areaController.text), _cityController.text.trim().length > 100 ? 'Use at most 100 characters' : null, InputValidators.requiredText(_districtController.text.trim(), max: 100), InputValidators.requiredText(_provinceController.text.trim(), max: 100)];
+    if (errors.any((e) => e != null)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errors.whereType<String>().first)));
+      return;
+    }
     setState(() => _isSaving = true);
     try {
       await FarmService().createFarm(
-        name: _nameController.text,
-        area: _areaController.text,
+        name: _nameController.text.trim(),
+        area: _areaController.text.trim(),
         areaUnit: _areaUnit,
-        city: _cityController.text,
-        district: _districtController.text,
-        province: _provinceController.text,
+        city: _cityController.text.trim(),
+        district: _districtController.text.trim(),
+        province: _provinceController.text.trim(),
       );
       if (!mounted) return;
       _load();
@@ -62,6 +70,16 @@ class _FarmInformationScreenState extends State<FarmInformationScreen> {
         SnackBar(content: Text('Failed: ${e.response?.data ?? e.message}')),
       );
     }
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _areaController.dispose();
+    _cityController.dispose();
+    _districtController.dispose();
+    _provinceController.dispose();
+    super.dispose();
   }
 
   @override
@@ -97,7 +115,7 @@ class _FarmInformationScreenState extends State<FarmInformationScreen> {
     return ListView(
       children: [
         _field('Farm Name', _nameController),
-        _field('Area', _areaController, keyboardType: TextInputType.number),
+        _field('Area', _areaController, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
         const Text('Area Unit', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
         DropdownButtonFormField<String>(
@@ -127,7 +145,7 @@ class _FarmInformationScreenState extends State<FarmInformationScreen> {
         children: [
           Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
-          TextField(controller: controller, keyboardType: keyboardType),
+          TextField(controller: controller, keyboardType: keyboardType, maxLength: controller == _areaController ? 13 : (controller == _nameController ? 150 : 100)),
         ],
       ),
     );

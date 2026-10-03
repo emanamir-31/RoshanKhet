@@ -17,7 +17,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   bool _isSaving = false;
 
   Future<void> _submit() async {
-    if (_titleController.text.isEmpty || _contentController.text.isEmpty) {
+    if (_isSaving) return;
+    if (_titleController.text.trim().isEmpty || _contentController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Title aur content dono zaroori hain')),
       );
@@ -26,8 +27,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     setState(() => _isSaving = true);
     try {
       await CommunityService().createPost(
-        title: _titleController.text,
-        content: _contentController.text,
+        title: _titleController.text.trim(),
+        content: _contentController.text.trim(),
       );
       if (!mounted) return;
       Navigator.of(context).pop(true);
@@ -38,6 +39,13 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         SnackBar(content: Text('Failed: ${e.response?.data ?? e.message}')),
       );
     }
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _contentController.dispose();
+    super.dispose();
   }
 
   @override
@@ -52,6 +60,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           children: [
             TextField(
               controller: _titleController,
+              maxLength: 180,
               decoration: InputDecoration(
                 hintText: 'Title',
                 filled: true,
@@ -62,6 +71,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             const SizedBox(height: 12),
             TextField(
               controller: _contentController,
+              maxLength: 5000,
               maxLines: 6,
               decoration: InputDecoration(
                 hintText: "What's on your mind?",

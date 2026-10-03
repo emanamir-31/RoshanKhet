@@ -21,10 +21,11 @@ class FarmerShell extends StatefulWidget {
 
 class FarmerShellState extends State<FarmerShell> {
   late int _index = widget.initialIndex.clamp(0, 4);
+  final _dashboardKey = GlobalKey<DashboardScreenState>();
   final _marketplaceKey = GlobalKey<MarketplaceHomeScreenState>();
 
   late final _pages = [
-    const DashboardScreen(),
+    DashboardScreen(key: _dashboardKey),
     const MandiHomeScreen(),
     const ScanIntroScreen(),
     MarketplaceHomeScreen(key: _marketplaceKey),
@@ -35,6 +36,7 @@ class FarmerShellState extends State<FarmerShell> {
   void selectTab(int index) {
     final nextIndex = index.clamp(0, 5);
     setState(() => _index = nextIndex);
+    if (nextIndex == 0) _dashboardKey.currentState?.refreshWeather();
     if (nextIndex == 3) _marketplaceKey.currentState?.refresh();
   }
 

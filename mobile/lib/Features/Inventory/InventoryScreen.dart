@@ -29,8 +29,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
     setState(() { _isLoading = true; _error = null; });
     try {
       final data = await InventoryService().getInventory();
+      if (!mounted) return;
       setState(() { _items = data; _isLoading = false; });
     } catch (e) {
+      if (!mounted) return;
       setState(() { _error = e.toString(); _isLoading = false; });
     }
   }
@@ -55,6 +57,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
           : RefreshIndicator(
         onRefresh: _load,
         child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(16),
           children: [
             Row(

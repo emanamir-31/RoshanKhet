@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Package, AlertTriangle, Plus, Edit2, Trash2, Save, X } from 'lucide-react';
 import DataTable from '../components/DataTable';
 import StatusBadge from '../components/StatusBadge';
@@ -7,6 +7,7 @@ import { inventoryApi } from '../api';
 
 const InventoryPage = () => {
   const [items, setItems] = useState([]);
+  const [loadError, setLoadError] = useState('');
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
@@ -27,11 +28,13 @@ const InventoryPage = () => {
 
   const fetchInventory = async () => {
     setLoading(true);
+    setLoadError('');
     try {
       const res = await inventoryApi.getInventoryItems();
       setItems(Array.isArray(res) ? res : res?.results || []);
     } catch (err) {
       console.error('Error fetching inventory:', err);
+      setLoadError('Unable to load records. Use Refresh to retry.');
     } finally {
       setLoading(false);
     }
@@ -73,16 +76,26 @@ const InventoryPage = () => {
     setModalOpen(true);
   };
 
+  const handleSubmitLock = useRef(false);
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const quantity = String(formData.initial_quantity).trim();
+    const threshold = String(formData.low_stock_threshold).trim();
+    const validAmount = (value) => /^\d{1,12}(\.\d{1,2})?$/.test(value);
+    if (!formData.name.trim() || !formData.unit.trim() || formData.name.trim().length > 150 || formData.unit.trim().length > 30 || (!editingItem && !validAmount(quantity)) || (threshold !== '' && !validAmount(threshold))) {
+      alert('Enter a name, unit and non-negative quantities with at most two decimal places.');
+      return;
+    }
+    if (handleSubmitLock.current) return;
+    handleSubmitLock.current = true;
     setActionLoading(true);
     try {
       if (editingItem) {
         await inventoryApi.updateInventoryItem(editingItem.public_id, {
-          name: formData.name,
+          name: formData.name.trim(),
           item_type: formData.item_type,
-          unit: formData.unit,
-          low_stock_threshold: formData.low_stock_threshold,
+          unit: formData.unit.trim(),
+          low_stock_threshold: threshold === '' ? null : threshold,
           storage_location: formData.storage_location,
           batch_reference: formData.batch_reference,
           quality_status: formData.quality_status,
@@ -90,11 +103,11 @@ const InventoryPage = () => {
         });
       } else {
         await inventoryApi.createItem({
-          name: formData.name,
+          name: formData.name.trim(),
           item_type: formData.item_type,
-          unit: formData.unit,
-          initial_quantity: formData.initial_quantity,
-          low_stock_threshold: formData.low_stock_threshold,
+          unit: formData.unit.trim(),
+          initial_quantity: quantity,
+          low_stock_threshold: threshold === '' ? null : threshold,
           storage_location: formData.storage_location,
           batch_reference: formData.batch_reference,
           quality_status: formData.quality_status,
@@ -107,12 +120,16 @@ const InventoryPage = () => {
       console.error('Error saving inventory item:', err);
       alert(err.response?.data?.detail || 'Failed to save inventory item.');
     } finally {
+      handleSubmitLock.current = false;
       setActionLoading(false);
     }
   };
 
+  const handleDeleteLock = useRef(false);
   const handleDelete = async () => {
     if (!deleteModal.item) return;
+    if (handleDeleteLock.current) return;
+    handleDeleteLock.current = true;
     setActionLoading(true);
     try {
       await inventoryApi.deleteItem(deleteModal.item.public_id);
@@ -122,6 +139,7 @@ const InventoryPage = () => {
       console.error('Error deleting inventory item:', err);
       alert('Failed to delete inventory item.');
     } finally {
+      handleDeleteLock.current = false;
       setActionLoading(false);
     }
   };
@@ -238,7 +256,7 @@ const InventoryPage = () => {
         </button>
       </div>
 
-      <DataTable
+      <DataTable error={loadError}
         columns={columns}
         data={items}
         loading={loading}
@@ -254,7 +272,7 @@ const InventoryPage = () => {
               <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#1C2A24', margin: 0 }}>
                 {editingItem ? 'Edit Inventory Item' : 'Add New Stock Item'}
               </h3>
-              <button onClick={() => setModalOpen(false)} style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}>
+              <button disabled={actionLoading} onClick={() => setModalOpen(false)} style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}>
                 <X size={20} color="#65756E" />
               </button>
             </div>
@@ -306,6 +324,9 @@ const InventoryPage = () => {
                     <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#1C2A24', marginBottom: '0.3rem' }}>Initial Quantity</label>
                     <input
                       type="number"
+                    min="0"
+                    step="0.01"
+                    max="999999999999.99"
                       required
                       value={formData.initial_quantity}
                       onChange={(e) => setFormData({ ...formData, initial_quantity: e.target.value })}
@@ -318,6 +339,9 @@ const InventoryPage = () => {
                   <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#1C2A24', marginBottom: '0.3rem' }}>Low Stock Alert Threshold</label>
                   <input
                     type="number"
+                    min="0"
+                    step="0.01"
+                    max="999999999999.99"
                     value={formData.low_stock_threshold}
                     onChange={(e) => setFormData({ ...formData, low_stock_threshold: e.target.value })}
                     style={{ width: '100%', padding: '0.6rem', borderRadius: '8px', border: '1px solid #E6ECE8' }}
@@ -337,7 +361,7 @@ const InventoryPage = () => {
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '1rem' }}>
-                <button type="button" onClick={() => setModalOpen(false)} style={{ padding: '0.6rem 1.2rem', borderRadius: '8px', border: '1px solid #E6ECE8', background: '#FFFFFF', fontWeight: 700, cursor: 'pointer' }}>
+                <button type="button" disabled={actionLoading} onClick={() => setModalOpen(false)} style={{ padding: '0.6rem 1.2rem', borderRadius: '8px', border: '1px solid #E6ECE8', background: '#FFFFFF', fontWeight: 700, cursor: 'pointer' }}>
                   Cancel
                 </button>
                 <button type="submit" disabled={actionLoading} className="btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>

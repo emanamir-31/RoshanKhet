@@ -1,3 +1,4 @@
+import '../../Core/Validation/input_validators.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
@@ -24,7 +25,6 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
   final _priceController = TextEditingController();
   final _qtyController = TextEditingController();
   final _qtyUnitController = TextEditingController(text: 'kg');
-  String? _city;
   final _cityController = TextEditingController();
   final _districtController = TextEditingController();
   final _provinceController = TextEditingController();
@@ -40,7 +40,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
   };
 
   Future<void> _showImageSourceSheet() async {
-    if (_images.length >= _maxImages) return;
+    if (_isSaving || _images.length >= _maxImages) return;
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
       backgroundColor: AppColors.surface,
@@ -70,6 +70,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
 
     if (source == null) return;
 
+    try {
     if (source == ImageSource.camera) {
       final picked = await _picker.pickImage(source: ImageSource.camera, imageQuality: 85);
       if (picked != null && mounted) {
@@ -82,6 +83,9 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
         setState(() => _images.addAll(picked.take(remaining)));
       }
     }
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not select photos. Check permissions and retry.')));
+    }
   }
 
   void _removeImage(int index) {
@@ -89,20 +93,20 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_isSaving || !_formKey.currentState!.validate()) return;
     setState(() => _isSaving = true);
     try {
       final publicId = await MarketplaceService().createListing(
-        title: _nameController.text,
-        description: _descController.text,
+        title: _nameController.text.trim(),
+        description: _descController.text.trim(),
         category: _category,
-        cropType: _cropTypeController.text,
-        price: _priceController.text,
-        quantity: _qtyController.text,
-        quantityUnit: _qtyUnitController.text,
-        city: _cityController.text,
-        district: _districtController.text,
-        province: _provinceController.text,
+        cropType: _cropTypeController.text.trim(),
+        price: _priceController.text.trim(),
+        quantity: _qtyController.text.trim(),
+        quantityUnit: _qtyUnitController.text.trim(),
+        city: _cityController.text.trim(),
+        district: _districtController.text.trim(),
+        province: _provinceController.text.trim(),
       );
 
       if (_images.isNotEmpty) {
@@ -201,6 +205,20 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
   }
 
   @override
+  void dispose() {
+    _cropTypeController.dispose();
+    _nameController.dispose();
+    _descController.dispose();
+    _priceController.dispose();
+    _qtyController.dispose();
+    _qtyUnitController.dispose();
+    _cityController.dispose();
+    _districtController.dispose();
+    _provinceController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -234,8 +252,9 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _cropTypeController,
+                  maxLength: 100,
                   decoration: const InputDecoration(hintText: 'e.g. Wheat'),
-                  validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
+                  validator: (v) => InputValidators.requiredText(v, max: 100),
                 ),
                 const SizedBox(height: 16),
 
@@ -243,8 +262,9 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _nameController,
+                  maxLength: 180,
                   decoration: const InputDecoration(hintText: 'e.g. Fresh Wheat'),
-                  validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
+                  validator: (v) => InputValidators.requiredText(v, max: 180),
                 ),
                 const SizedBox(height: 16),
 
@@ -252,9 +272,10 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _descController,
+                  maxLength: 5000,
                   maxLines: 3,
                   decoration: const InputDecoration(hintText: 'Describe your product...'),
-                  validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
+                  validator: (v) => InputValidators.requiredText(v, max: 5000),
                 ),
                 const SizedBox(height: 16),
 
@@ -268,9 +289,10 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                           const SizedBox(height: 8),
                           TextFormField(
                             controller: _priceController,
+                  maxLength: 20,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                             decoration: const InputDecoration(hintText: '3950'),
-                            validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
+                            validator: (v) => InputValidators.decimal(v, allowZero: false, wholeDigits: 10),
                           ),
                         ],
                       ),
@@ -284,9 +306,10 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                           const SizedBox(height: 8),
                           TextFormField(
                             controller: _qtyController,
+                  maxLength: 20,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                             decoration: const InputDecoration(hintText: '200'),
-                            validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
+                            validator: (v) => InputValidators.decimal(v, allowZero: false, wholeDigits: 10),
                           ),
                         ],
                       ),
@@ -299,8 +322,9 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _qtyUnitController,
+                  maxLength: 30,
                   decoration: const InputDecoration(hintText: 'e.g. kg, bags'),
-                  validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
+                  validator: (v) => InputValidators.requiredText(v, max: 30),
                 ),
                 const SizedBox(height: 16),
 
@@ -308,8 +332,9 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _cityController,
+                  maxLength: 100,
                   decoration: const InputDecoration(hintText: 'e.g. Islamabad'),
-                  validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
+                  validator: (v) => InputValidators.requiredText(v, max: 100),
                 ),
                 const SizedBox(height: 16),
 
@@ -317,8 +342,9 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _districtController,
+                  maxLength: 100,
                   decoration: const InputDecoration(hintText: 'e.g. Islamabad'),
-                  validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
+                  validator: (v) => InputValidators.requiredText(v, max: 100),
                 ),
                 const SizedBox(height: 16),
 
@@ -326,8 +352,9 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _provinceController,
+                  maxLength: 100,
                   decoration: const InputDecoration(hintText: 'e.g. Punjab'),
-                  validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
+                  validator: (v) => InputValidators.requiredText(v, max: 100),
                 ),
                 const SizedBox(height: 28),
 

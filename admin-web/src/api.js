@@ -1,8 +1,12 @@
 import axios from 'axios';
+import { auth } from './firebase';
 
-const API_BASE = (typeof window !== 'undefined' && window.location.hostname === 'localhost')
-  ? 'http://localhost:8000/api'
-  : 'http://127.0.0.1:8000/api';
+const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim();
+const API_BASE = configuredApiBase || (
+  typeof window !== 'undefined' && window.location.hostname === 'localhost'
+    ? 'http://localhost:8000/api'
+    : '/api'
+);
 
 
 const api = axios.create({
@@ -17,14 +21,36 @@ const api = axios.create({
 });
 
 // Interceptor for session / Bearer token authentication
-api.interceptors.request.use((config) => {
-  const firebaseToken = localStorage.getItem('firebase_token');
-  const token = firebaseToken || localStorage.getItem('admin_token');
+api.interceptors.request.use(async (config) => {
+  let token = localStorage.getItem('firebase_token');
+  if (auth.currentUser) {
+    token = await auth.currentUser.getIdToken();
+    localStorage.setItem('firebase_token', token);
+  }
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
 });
+
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const request = error.config;
+    if (error.response?.status === 401 && auth.currentUser && !request?._firebaseRetry) {
+      request._firebaseRetry = true;
+      const refreshedToken = await auth.currentUser.getIdToken(true);
+      localStorage.setItem('firebase_token', refreshedToken);
+      request.headers.Authorization = `Bearer ${refreshedToken}`;
+      return api(request);
+    }
+    if (error.response?.status === 401) {
+      localStorage.removeItem('firebase_token');
+      localStorage.removeItem('admin_user');
+    }
+    return Promise.reject(error);
+  },
+);
 
 // Helper for pagination & search params extraction
 const buildParams = (params = {}) => {
@@ -284,14 +310,6 @@ export const diseaseApi = {
   },
   getDiseaseDetail: async (slug) => {
     const res = await api.get(`/recommendations/diseases/${slug}/`);
-    return res.data;
-  },
-  createDisease: async (data) => {
-    const res = await api.post('/recommendations/diseases/', data);
-    return res.data;
-  },
-  updateDisease: async (slug, data) => {
-    const res = await api.patch(`/recommendations/diseases/${slug}/`, data);
     return res.data;
   },
 };

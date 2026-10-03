@@ -7,10 +7,12 @@ import { communityApi, adminApi } from '../api';
 const CommunityPage = () => {
   const [activeTab, setActiveTab] = useState('posts'); // 'posts' | 'comments'
   const [dataList, setDataList] = useState([]);
+  const [loadError, setLoadError] = useState('');
   const [loading, setLoading] = useState(true);
 
   const fetchData = async () => {
     setLoading(true);
+    setLoadError('');
     try {
       let res;
       if (activeTab === 'posts') {
@@ -21,6 +23,7 @@ const CommunityPage = () => {
       setDataList(Array.isArray(res) ? res : res?.results || []);
     } catch (err) {
       console.error(`Error fetching community ${activeTab}:`, err);
+      setLoadError('Unable to load records. Use Refresh to retry.');
     } finally {
       setLoading(false);
     }
@@ -249,7 +252,7 @@ const CommunityPage = () => {
         </div>
       </div>
 
-      <DataTable
+      <DataTable error={loadError}
         columns={activeTab === 'posts' ? postColumns : commentColumns}
         data={dataList}
         loading={loading}

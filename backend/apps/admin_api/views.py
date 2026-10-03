@@ -221,15 +221,24 @@ class UserDetail(AdminBase, generics.RetrieveAPIView):
     lookup_field = "public_id"
 
 
-class UserState(SuperAdminBase, views.APIView):
+class UserState(AdminBase, views.APIView):
     active = False
 
     @extend_schema(request=None, responses=UserSerializer)
     def post(self, request, public_id):
         target_user = get_object_or_404(User, public_id=public_id)
+        if not self.active and target_user == request.user:
+            return response.Response(
+                {"detail": "Administrators cannot suspend their own account."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        requester_is_super_admin = request.user.role == User.Role.SUPER_ADMIN or request.user.is_superuser
+        if target_user.role in (User.Role.ADMIN, User.Role.SUPER_ADMIN) and not requester_is_super_admin:
+            return response.Response(
+                {"detail": "Only a Super Admin can change an administrator's active state."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         if not self.active:
-            if target_user == request.user:
-                return response.Response({"detail": "Super Admins cannot suspend their own account."}, status=status.HTTP_400_BAD_REQUEST)
             if target_user.role == User.Role.SUPER_ADMIN or target_user.is_superuser:
                 return response.Response({"detail": "The Super Admin account cannot be suspended."}, status=status.HTTP_400_BAD_REQUEST)
 

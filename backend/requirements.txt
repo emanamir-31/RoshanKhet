@@ -13,3 +13,5 @@ pytest-django>=4.9
 gunicorn>=23.0
 requests>=2.32,<3
 beautifulsoup4>=4.12,<5
+ai-edge-litert>=2.2,<3
+numpy>=1.26,<3

@@ -5,6 +5,7 @@ const DataTable = ({
   columns = [],
   data = [],
   loading = false,
+  error = null,
   searchPlaceholder = 'Search records...',
   searchField,
   filters = [],
@@ -27,7 +28,7 @@ const DataTable = ({
 
     // Filter by search term across defined searchField or string properties
     if (searchTerm.trim()) {
-      const lower = searchTerm.toLowerCase();
+      const lower = searchTerm.trim().toLowerCase();
       result = result.filter((item) => {
         if (searchField && typeof searchField === 'function') {
           return searchField(item, lower);
@@ -73,10 +74,11 @@ const DataTable = ({
 
   // Pagination logic
   const totalPages = Math.ceil(filteredData.length / pageSize) || 1;
+  const visiblePage = Math.min(currentPage, totalPages);
   const paginatedData = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
+    const start = (visiblePage - 1) * pageSize;
     return filteredData.slice(start, start + pageSize);
-  }, [filteredData, currentPage, pageSize]);
+  }, [filteredData, visiblePage, pageSize]);
 
   const handleSort = (colKey) => {
     if (sortColumn === colKey) {
@@ -106,6 +108,7 @@ const DataTable = ({
         overflow: 'hidden',
       }}
     >
+      {error && <p role="alert" style={{ padding: '1rem', color: '#C5221F' }}>{error}</p>}
       {/* Control Bar */}
       <div
         style={{
@@ -182,6 +185,7 @@ const DataTable = ({
 
           {onRefresh && (
             <button
+              disabled={loading}
               onClick={onRefresh}
               style={{
                 display: 'flex',
@@ -310,8 +314,8 @@ const DataTable = ({
         }}
       >
         <div>
-          Showing {filteredData.length > 0 ? (currentPage - 1) * pageSize + 1 : 0} to{' '}
-          {Math.min(currentPage * pageSize, filteredData.length)} of {filteredData.length} entries
+          Showing {filteredData.length > 0 ? (visiblePage - 1) * pageSize + 1 : 0} to{' '}
+          {Math.min(visiblePage * pageSize, filteredData.length)} of {filteredData.length} entries
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
@@ -342,15 +346,16 @@ const DataTable = ({
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
             <button
-              disabled={currentPage === 1}
-              onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+              aria-label="Previous page"
+              disabled={visiblePage === 1}
+              onClick={() => setCurrentPage(Math.max(1, visiblePage - 1))}
               style={{
                 padding: '0.4rem 0.6rem',
                 borderRadius: '8px',
                 border: '1px solid #E6ECE8',
                 background: '#FFFFFF',
-                cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
-                opacity: currentPage === 1 ? 0.5 : 1,
+                cursor: visiblePage === 1 ? 'not-allowed' : 'pointer',
+                opacity: visiblePage === 1 ? 0.5 : 1,
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -358,18 +363,19 @@ const DataTable = ({
               <ChevronLeft size={16} />
             </button>
             <span style={{ fontWeight: 700, padding: '0 0.5rem' }}>
-              {currentPage} / {totalPages}
+              {visiblePage} / {totalPages}
             </span>
             <button
-              disabled={currentPage >= totalPages}
-              onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+              aria-label="Next page"
+              disabled={visiblePage >= totalPages}
+              onClick={() => setCurrentPage(Math.min(totalPages, visiblePage + 1))}
               style={{
                 padding: '0.4rem 0.6rem',
                 borderRadius: '8px',
                 border: '1px solid #E6ECE8',
                 background: '#FFFFFF',
-                cursor: currentPage >= totalPages ? 'not-allowed' : 'pointer',
-                opacity: currentPage >= totalPages ? 0.5 : 1,
+                cursor: visiblePage >= totalPages ? 'not-allowed' : 'pointer',
+                opacity: visiblePage >= totalPages ? 0.5 : 1,
                 display: 'flex',
                 alignItems: 'center',
               }}

@@ -4,7 +4,8 @@ import '../Core/Network/ApiClient.dart';
 import '../Core/Routing/RouteNames.dart';
 
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+  const SplashScreen({super.key, this.serverCheck});
+  final Future<bool> Function()? serverCheck;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -25,7 +26,7 @@ class _SplashScreenState extends State<SplashScreen> {
       _checking = true;
       _serverUnavailable = false;
     });
-    final available = await ApiClient().isServerAvailable();
+    final available = await (widget.serverCheck?.call() ?? ApiClient().isServerAvailable());
     if (!mounted) return;
     if (available) {
       Navigator.of(context).pushReplacementNamed(RouteNames.language);

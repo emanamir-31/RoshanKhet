@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ShoppingBag, CheckCircle, XCircle, Clock, DollarSign, Package, Eye, Tag } from 'lucide-react';
 import DataTable from '../components/DataTable';
 import StatusBadge from '../components/StatusBadge';
@@ -9,6 +9,7 @@ import { marketplaceApi, adminApi, orderApi, paymentApi } from '../api';
 const Marketplace = () => {
   const [activeTab, setActiveTab] = useState('pending'); // 'pending' | 'listings' | 'orders' | 'payments'
   const [dataList, setDataList] = useState([]);
+  const [loadError, setLoadError] = useState('');
   const [loading, setLoading] = useState(true);
   const [selectedItem, setSelectedItem] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -17,6 +18,7 @@ const Marketplace = () => {
 
   const fetchData = async () => {
     setLoading(true);
+    setLoadError('');
     try {
       let res;
       if (activeTab === 'pending') {
@@ -31,6 +33,7 @@ const Marketplace = () => {
       setDataList(Array.isArray(res) ? res : res?.results || []);
     } catch (err) {
       console.error(`Error fetching ${activeTab}:`, err);
+      setLoadError('Unable to load records. Use Refresh to retry.');
     } finally {
       setLoading(false);
     }
@@ -40,7 +43,10 @@ const Marketplace = () => {
     fetchData();
   }, [activeTab]);
 
+  const handleApproveLock = useRef(false);
   const handleApprove = async (listing) => {
+    if (handleApproveLock.current) return;
+    handleApproveLock.current = true;
     setActionLoading(true);
     try {
       await adminApi.approveListing(listing.public_id);
@@ -49,38 +55,46 @@ const Marketplace = () => {
       console.error('Error approving listing:', err);
       alert('Failed to approve listing.');
     } finally {
+      handleApproveLock.current = false;
       setActionLoading(false);
-      setConfirmModal({ open: false, listing: null, action: null });
     }
   };
 
+  const handleRejectLock = useRef(false);
   const handleReject = async (reason) => {
     if (!confirmModal.listing) return;
+    if (handleRejectLock.current) return;
+    handleRejectLock.current = true;
     setActionLoading(true);
     try {
       await adminApi.rejectListing(confirmModal.listing.public_id, reason);
+      setConfirmModal({ open: false, listing: null, action: null });
       await fetchData();
     } catch (err) {
       console.error('Error rejecting listing:', err);
       alert('Failed to reject listing.');
     } finally {
+      handleRejectLock.current = false;
       setActionLoading(false);
-      setConfirmModal({ open: false, listing: null, action: null });
     }
   };
 
+  const handleDelistLock = useRef(false);
   const handleDelist = async (reason) => {
     if (!confirmModal.listing) return;
+    if (handleDelistLock.current) return;
+    handleDelistLock.current = true;
     setActionLoading(true);
     try {
       await adminApi.delistListing(confirmModal.listing.public_id, reason);
+      setConfirmModal({ open: false, listing: null, action: null });
       await fetchData();
     } catch (err) {
       console.error('Error delisting item:', err);
       alert('Failed to delist produce item.');
     } finally {
+      handleDelistLock.current = false;
       setActionLoading(false);
-      setConfirmModal({ open: false, listing: null, action: null });
     }
   };
 
@@ -137,6 +151,7 @@ const Marketplace = () => {
           {row.status === 'PENDING_APPROVAL' && (
             <>
               <button
+                disabled={actionLoading}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleApprove(row);
@@ -155,6 +170,7 @@ const Marketplace = () => {
                 Approve
               </button>
               <button
+                disabled={actionLoading}
                 onClick={(e) => {
                   e.stopPropagation();
                   setConfirmModal({ open: true, listing: row, action: 'reject' });
@@ -414,7 +430,7 @@ const Marketplace = () => {
         </div>
       </div>
 
-      <DataTable
+      <DataTable error={loadError}
         columns={
           activeTab === 'orders'
             ? orderColumns

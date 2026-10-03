@@ -11,6 +11,8 @@ class NotificationSettingsScreen extends StatefulWidget {
 
 class _NotificationSettingsScreenState extends State<NotificationSettingsScreen> {
   bool _isLoading = true;
+  final Set<String> _saving = {};
+  String? _error;
   Map<String, bool> _prefs = {};
 
   final _labels = const {
@@ -31,31 +33,31 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
   }
 
   Future<void> _load() async {
+    setState(() { _isLoading = true; _error = null; });
     try {
       final data = await NotificationService().getPreferences();
+      if (!mounted) return;
       setState(() {
         _prefs = { for (final key in _labels.keys) key: data[key] ?? true };
         _isLoading = false;
       });
     } catch (e) {
-      setState(() {
-        _prefs = { for (final key in _labels.keys) key: true };
-        _isLoading = false;
-      });
+      if (mounted) setState(() { _error = 'Could not load notification settings.'; _isLoading = false; });
     }
   }
 
   Future<void> _toggle(String key, bool value) async {
-    setState(() => _prefs[key] = value);
+    if (_saving.contains(key)) return;
+    final previous = _prefs[key] ?? false;
+    setState(() { _saving.add(key); _prefs[key] = value; });
     try {
       await NotificationService().updatePreferences({key: value});
-    } catch (e) {
-      // revert on failure
-      setState(() => _prefs[key] = !value);
+    } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Update failed, try again')),
-      );
+      setState(() => _prefs[key] = previous);
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Update failed, try again')));
+    } finally {
+      if (mounted) setState(() => _saving.remove(key));
     }
   }
 
@@ -66,13 +68,13 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
       appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Notification Settings')),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
+          : _error != null ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(_error!), TextButton(onPressed: _load, child: const Text('Retry'))])) : ListView(
         children: _labels.entries.map((e) {
           return SwitchListTile(
             title: Text(e.value, style: const TextStyle(fontSize: 14)),
             value: _prefs[e.key] ?? true,
             activeThumbColor: AppColors.primary,
-            onChanged: (v) => _toggle(e.key, v),
+            onChanged: _saving.contains(e.key) ? null : (v) => _toggle(e.key, v),
           );
         }).toList(),
       ),

@@ -7,10 +7,12 @@ import { marketPricesApi } from '../api';
 const MarketPricesPage = () => {
   const [activeTab, setActiveTab] = useState('prices'); // 'prices' | 'commodities' | 'markets' | 'watches'
   const [dataList, setDataList] = useState([]);
+  const [loadError, setLoadError] = useState('');
   const [loading, setLoading] = useState(true);
 
   const fetchData = async () => {
     setLoading(true);
+    setLoadError('');
     try {
       let res;
       if (activeTab === 'prices') {
@@ -25,6 +27,7 @@ const MarketPricesPage = () => {
       setDataList(Array.isArray(res) ? res : res?.results || []);
     } catch (err) {
       console.error(`Error fetching ${activeTab}:`, err);
+      setLoadError('Unable to load records. Use Refresh to retry.');
     } finally {
       setLoading(false);
     }
@@ -224,7 +227,7 @@ const MarketPricesPage = () => {
         </div>
       </div>
 
-      <DataTable
+      <DataTable error={loadError}
         columns={
           activeTab === 'commodities'
             ? commodityColumns
