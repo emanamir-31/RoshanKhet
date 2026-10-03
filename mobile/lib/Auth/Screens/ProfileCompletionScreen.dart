@@ -4,6 +4,7 @@ import '../../Core/Widgets/AppButton.dart';
 import '../../Core/Routing/RouteNames.dart';
 import '../../Core/Network/ProfileService.dart';
 import 'package:dio/dio.dart';
+import '../../Core/Network/DeviceTokenService.dart';
 
 class ProfileCompletionScreen extends StatefulWidget {
   final String role; // 'farmer' or 'buyer'
@@ -57,6 +58,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
           district: _districtController.text,
           province: _province ?? '',
         );
+        await PushTokenService().syncToken();
         if (!mounted) return;
         setState(() => _isSaving = false);
         Navigator.of(context).pushNamedAndRemoveUntil(

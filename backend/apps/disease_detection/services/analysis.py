@@ -6,11 +6,13 @@ from .inference import get_prediction_service
 from .quality_validation import get_screening_provider
 
 @transaction.atomic
-def analyze(*,farmer,crop,image,capture_source,latitude=None,longitude=None):
+def analyze(*,farmer,image,capture_source,crop=None,latitude=None,longitude=None):
     provider=get_prediction_service(); screening=get_screening_provider().screen(image); result=provider.predict(image) if screening.accepted else None
     disease=None
     if screening.accepted and result.accepted:
-        disease=Disease.objects.filter(code=result.predicted_disease_code,crop_type__iexact=crop.crop_type,is_active=True).first()
+        diseases=Disease.objects.filter(code=result.predicted_disease_code,is_active=True)
+        if crop is not None: diseases=diseases.filter(crop_type__iexact=crop.crop_type)
+        disease=diseases.first()
         if not disease: raise ValidationError({"detail":"The prediction class is not configured in disease reference data."})
     return DiseaseScan.objects.create(
         farmer=farmer,crop=crop,image=image,capture_source=capture_source,latitude=latitude,longitude=longitude,

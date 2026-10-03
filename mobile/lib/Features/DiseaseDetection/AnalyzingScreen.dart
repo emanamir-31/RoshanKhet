@@ -9,11 +9,9 @@ class AnalyzingScreen extends StatefulWidget {
   const AnalyzingScreen({
     super.key,
     required this.imagePath,
-    required this.cropId,
     required this.captureSource,
   });
   final String imagePath;
-  final String cropId;
   final String captureSource;
 
   @override
@@ -38,7 +36,6 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
     try {
       final result = await DiseaseService().analyze(
         imagePath: widget.imagePath,
-        cropId: widget.cropId,
         captureSource: widget.captureSource,
       );
       if (!mounted) return;

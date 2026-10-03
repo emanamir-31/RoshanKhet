@@ -6,7 +6,7 @@ import 'package:roshan_khet/Core/Network/DiseaseService.dart';
 
 void main() {
   test(
-    'disease service maps crop, multipart analyze, and paginated history contracts',
+    'disease service analyzes without crop and preserves optional crop support',
     () async {
       final calls = <RequestOptions>[];
       final dio = Dio(BaseOptions(baseUrl: 'http://test/api/'));
@@ -15,13 +15,7 @@ void main() {
           onRequest: (options, handler) {
             calls.add(options);
             dynamic data;
-            if (options.path == 'crops/') {
-              data = {
-                'results': [
-                  {'public_id': 'crop-1', 'crop_type': 'Wheat'},
-                ],
-              };
-            } else if (options.path == 'disease-detection/history/') {
+            if (options.path == 'disease-detection/history/') {
               data = {
                 'results': [
                   {'public_id': 'scan-1', 'inference_status': 'UNCERTAIN'},
@@ -49,26 +43,25 @@ void main() {
         if (await file.exists()) await file.delete();
       });
 
-      expect((await service.getCrops()).single['public_id'], 'crop-1');
       final result = await service.analyze(
         imagePath: file.path,
-        cropId: 'crop-1',
         captureSource: 'GALLERY',
       );
       expect(result['status'], 'uncertain');
+      await service.analyze(
+        imagePath: file.path,
+        cropId: 'crop-1',
+        captureSource: 'CAMERA',
+      );
       expect((await service.getHistory()).single['public_id'], 'scan-1');
 
-      final request = calls.singleWhere(
-        (call) => call.path == 'disease-detection/analyze/',
-      );
-      expect(request.method, 'POST');
-      final form = request.data as FormData;
-      expect(
-        form.fields.any(
-          (field) => field.key == 'crop' && field.value == 'crop-1',
-        ),
-        isTrue,
-      );
+      final requests = calls
+          .where((call) => call.path == 'disease-detection/analyze/')
+          .toList();
+      expect(requests, hasLength(2));
+      final form = requests.first.data as FormData;
+      expect(requests.first.method, 'POST');
+      expect(form.fields.any((field) => field.key == 'crop'), isFalse);
       expect(
         form.fields.any(
           (field) => field.key == 'capture_source' && field.value == 'GALLERY',
@@ -76,6 +69,13 @@ void main() {
         isTrue,
       );
       expect(form.files.single.key, 'image');
+      final associatedForm = requests.last.data as FormData;
+      expect(
+        associatedForm.fields.any(
+          (field) => field.key == 'crop' && field.value == 'crop-1',
+        ),
+        isTrue,
+      );
     },
   );
 }

@@ -43,6 +43,19 @@ def test_scan_mock_invalid_file_and_cross_owner(tmp_path,settings):
     bad=SimpleUploadedFile("bad.jpg",b"not an image",content_type="image/jpeg"); assert c.post("/api/disease-detection/analyze/",{"crop":str(own_crop.public_id),"image":bad,"capture_source":"CAMERA"},format="multipart").status_code==400
     assert c.post("/api/disease-detection/analyze/",{"crop":str(other_crop.public_id),"image":image_file(),"capture_source":"CAMERA"},format="multipart").status_code==400
 
+def test_scan_without_crop_for_all_farm_states(tmp_path,settings):
+    from apps.disease_detection.models import DiseaseScan
+    call_command("seed_initial_data",verbosity=0)
+    settings.MEDIA_ROOT=tmp_path
+    no_farm=user("no-farm@example.com"); farm_only=user("farm-only@example.com"); with_crop=user("with-crop@example.com")
+    farm(farm_only); crop(farm(with_crop))
+    for farmer in (no_farm,farm_only,with_crop):
+        client=auth(farmer)
+        result=client.post("/api/disease-detection/analyze/",{"image":image_file(f"{farmer.id}.png"),"capture_source":"GALLERY"},format="multipart")
+        assert result.status_code==201 and result.data["accepted"] and result.data["scan"]["crop"] is None
+        assert DiseaseScan.objects.get(public_id=result.data["scan"]["public_id"]).farmer==farmer
+        assert client.get("/api/disease-detection/history/").data["results"][0]["public_id"]==result.data["scan"]["public_id"]
+
 def test_crop_health_and_heatmap_are_scoped(tmp_path,settings):
     call_command("seed_initial_data",verbosity=0)
     settings.MEDIA_ROOT=tmp_path; one,two=user(),user("two@example.com"); target=crop(farm(one)); foreign=crop(farm(two)); c=auth(one)

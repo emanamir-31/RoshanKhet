@@ -30,6 +30,27 @@ def test_preferences_and_device_tokens_are_current_user_scoped():
     assert auth(two).delete(f"/api/notifications/devices/{device.public_id}/").status_code==404
     assert c.delete(f"/api/notifications/devices/{device.public_id}/").status_code==204; device.refresh_from_db(); assert not device.is_active
 
+def test_device_token_is_idempotent_and_transfers_to_latest_authenticated_user():
+    one,two=user("one@example.com"),user("two@example.com"); first,second=auth(one),auth(two); payload={"token":"shared-device-token","platform":"ANDROID"}
+    created=first.post("/api/notifications/devices/",payload); repeated=first.post("/api/notifications/devices/",payload)
+    assert created.status_code==201 and repeated.status_code==201
+    assert DeviceToken.objects.filter(token=payload["token"]).count()==1
+    device=DeviceToken.objects.get(token=payload["token"]); assert device.user==one and device.is_active
+    transferred=second.post("/api/notifications/devices/",payload); device.refresh_from_db()
+    assert transferred.status_code==201 and device.user==two and device.is_active
+    assert not one.push_devices.filter(token=payload["token"],is_active=True).exists()
+    provider=DeterministicMockPushProvider()
+    assert provider.send(one,"Title","Body",{})["device_count"]==0
+    assert provider.send(two,"Title","Body",{})["device_count"]==1
+    first.post("/api/notifications/devices/",payload); device.refresh_from_db()
+    assert device.user==one and DeviceToken.objects.filter(token=payload["token"]).count()==1
+
+def test_user_can_own_multiple_device_tokens():
+    owner=user("farmer@example.com"); client=auth(owner)
+    for token in ("device-a-token","device-b-token"):
+        assert client.post("/api/notifications/devices/",{"token":token,"platform":"ANDROID"}).status_code==201
+    assert set(owner.push_devices.filter(is_active=True).values_list("token",flat=True))=={"device-a-token","device-b-token"}
+
 def test_mock_push_is_deterministic_and_failure_does_not_rollback_database_notification():
     owner=user("farmer@example.com"); DeviceToken.objects.create(user=owner,token="token",platform="ANDROID"); provider=DeterministicMockPushProvider()
     assert provider.send(owner,"Title","Body",{})==provider.send(owner,"Title","Body",{})=={"provider":"mock","delivered":True,"device_count":1,"mock":True}

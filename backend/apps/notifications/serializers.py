@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from django.db import IntegrityError, transaction
 from .models import Notification,NotificationPreference,DeviceToken
 class NotificationSerializer(serializers.ModelSerializer):
     notification_type=serializers.CharField(source="type",read_only=True)
@@ -8,5 +9,25 @@ class PreferenceSerializer(serializers.ModelSerializer):
 class DeviceTokenSerializer(serializers.ModelSerializer):
     token=serializers.CharField(write_only=True,max_length=512)
     class Meta: model=DeviceToken; fields=("public_id","token","platform","is_active","created_at","updated_at"); read_only_fields=("public_id","is_active","created_at","updated_at")
+    @transaction.atomic
     def create(self,data):
-        item,_=DeviceToken.objects.update_or_create(token=data["token"],defaults={"user":self.context["request"].user,"platform":data["platform"],"is_active":True}); return item
+        token=data["token"]
+        try:
+            item=DeviceToken.objects.select_for_update().get(token=token)
+        except DeviceToken.DoesNotExist:
+            try:
+                with transaction.atomic():
+                    return DeviceToken.objects.create(
+                        token=token,
+                        user=self.context["request"].user,
+                        platform=data["platform"],
+                        is_active=True,
+                    )
+            except IntegrityError:
+                # Another request inserted this unique token concurrently.
+                item=DeviceToken.objects.select_for_update().get(token=token)
+        item.user=self.context["request"].user
+        item.platform=data["platform"]
+        item.is_active=True
+        item.save(update_fields=("user","platform","is_active","updated_at"))
+        return item
