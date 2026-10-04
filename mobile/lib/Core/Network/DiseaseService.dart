@@ -31,8 +31,26 @@ class DiseaseService {
     };
     if (cropId != null) fields['crop'] = cropId;
     final form = FormData.fromMap(fields);
+    if (kDebugMode) {
+      debugPrint('Disease endpoint: ${_dio.options.baseUrl}disease-detection/analyze/');
+    }
     final response = await _dio.post('disease-detection/analyze/', data: form);
-    return Map<String, dynamic>.from(response.data as Map);
+    if (kDebugMode) {
+      debugPrint('Disease response: status=${response.statusCode} body=${response.data}');
+    }
+    if (response.data is! Map) {
+      throw const FormatException('Disease API returned a non-object response.');
+    }
+    final result = Map<String, dynamic>.from(response.data as Map);
+    if (result['scan'] is! Map || result['status'] is! String) {
+      throw const FormatException('Disease API response is missing status or scan.');
+    }
+    final scan = Map<String, dynamic>.from(result['scan'] as Map);
+    final confidence = scan['confidence'];
+    if (confidence != null && confidence is! num && double.tryParse(confidence.toString()) == null) {
+      throw const FormatException('Disease API confidence is not numeric.');
+    }
+    return result;
   }
 
   Future<List<Map<String, dynamic>>> getHistory() async {

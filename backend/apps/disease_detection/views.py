@@ -22,6 +22,10 @@ class OwnedScanMixin:
 class AnalyzeView(generics.CreateAPIView):
     throttle_scope="disease_analysis"
     serializer_class=DiseaseScanSerializer; permission_classes=[IsFarmer]; parser_classes=[MultiPartParser,FormParser]
+    def _logged_response(self, payload, http_status):
+        logger.info("disease_response status=%s payload=%s", http_status, payload)
+        return response.Response(payload, status=http_status)
+
     def create(self,request,*args,**kwargs):
         serializer=self.get_serializer(data=request.data); serializer.is_valid(raise_exception=True)
         image=serializer.validated_data["image"]
@@ -32,13 +36,13 @@ class AnalyzeView(generics.CreateAPIView):
             scan=analyze(farmer=request.user,**serializer.validated_data)
         except ImproperlyConfigured as exc:
             logger.exception("disease_detection_configuration_error: %s", exc)
-            return response.Response(
+            return self._logged_response(
                 {"code":"disease_configuration_error","message":"We couldn't identify this result correctly. Please try again."},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                status.HTTP_503_SERVICE_UNAVAILABLE,
             )
         data=self.get_serializer(scan).data
-        if not scan.is_valid_image: return response.Response({"accepted":False,"status":"invalid_image","code":scan.rejection_code,"message":scan.rejection_reason,"scan":data},status=status.HTTP_422_UNPROCESSABLE_ENTITY)
-        if scan.inference_status=="UNCERTAIN": return response.Response({"accepted":False,"status":"uncertain","code":scan.rejection_code,"message":"We couldn't reliably identify a wheat disease from this image. Please take a clear close-up photo of the affected wheat leaf.","top3":scan.alternatives,"scan":data},status=status.HTTP_200_OK)
-        return response.Response({"accepted":True,"status":"accepted","scan":data},status=status.HTTP_201_CREATED)
+        if not scan.is_valid_image: return self._logged_response({"accepted":False,"status":"invalid_image","code":scan.rejection_code,"message":scan.rejection_reason,"scan":data},status.HTTP_422_UNPROCESSABLE_ENTITY)
+        if scan.inference_status=="UNCERTAIN": return self._logged_response({"accepted":False,"status":"uncertain","code":scan.rejection_code,"message":"We couldn't reliably identify a wheat disease from this image. Please take a clear close-up photo of the affected wheat leaf.","top3":scan.alternatives,"scan":data},status.HTTP_200_OK)
+        return self._logged_response({"accepted":True,"status":"accepted","scan":data},status.HTTP_201_CREATED)
 class HistoryView(OwnedScanMixin,generics.ListAPIView): serializer_class=DiseaseScanSerializer; queryset=DiseaseScan.objects.none(); filterset_class=DiseaseScanFilter
 class ScanDetailView(OwnedScanMixin,generics.RetrieveAPIView): serializer_class=DiseaseScanSerializer; queryset=DiseaseScan.objects.none(); lookup_field="public_id"

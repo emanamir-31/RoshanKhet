@@ -188,6 +188,32 @@ def test_real_model_api_persists_scan_and_history(tmp_path, settings):
     _tflite_predictor.cache_clear()
 
 
+@override_settings(
+    AI_INFERENCE_PROVIDER="tflite",
+    DISEASE_MODEL_PATH=str(MODEL_DIR / "roshan_khet_disease_optimized.tflite"),
+    DISEASE_MODEL_MANIFEST_PATH=str(MODEL_DIR / "deployment_manifest.json"),
+    DISEASE_DECISION_CONFIG_PATH=str(MODEL_DIR / "disease_decision_config.json"),
+)
+def test_real_wheat_image_reaches_mapping_recommendation_and_flutter_contract(tmp_path, settings):
+    settings.MEDIA_ROOT = tmp_path
+    _tflite_predictor.cache_clear()
+    farmer = User.objects.create_user(email="real-contract@example.com", role="FARMER")
+    client = APIClient(); client.force_authenticate(farmer)
+    image_path = MODEL_DIR.parents[2] / "mobile" / "assets" / "images" / "forum-wheat-leaf.jpg"
+    upload = SimpleUploadedFile("forum-wheat-leaf.jpg", image_path.read_bytes(), content_type="image/jpeg")
+    verified = type("VerifiedWheat", (), {"screen": lambda self, image: ScreeningResult(True, crop_detected="Wheat", crop_confidence=1.0, wheat_validated=True)})()
+    with patch("apps.disease_detection.services.analysis.get_screening_provider", return_value=verified):
+        response = client.post("/api/disease-detection/analyze/", {"capture_source": "GALLERY", "image": upload}, format="multipart")
+    assert response.status_code == 201
+    assert response.data["status"] == "accepted"
+    scan = response.data["scan"]
+    assert scan["predicted_disease"] == "Blast"
+    assert float(scan["confidence"]) > 0
+    assert scan["disease"]["code"] == "BLAST"
+    assert scan["recommendation"]["management"]
+    _tflite_predictor.cache_clear()
+
+
 def test_unverified_wheat_image_consumes_bytes_but_cannot_be_hard_diagnosed(tmp_path, settings):
     settings.MEDIA_ROOT = tmp_path
     farmer = User.objects.create_user(email="safe-model@example.com", full_name="Safe Model", role="FARMER")

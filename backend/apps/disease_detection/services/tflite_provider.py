@@ -100,6 +100,10 @@ class TFLiteDiseasePredictor:
         predicted_index = int(np.argmax(probabilities))
         predicted_name = self.classes[predicted_index]
         confidence = float(probabilities[predicted_index])
+        logger.info(
+            "disease_prediction index=%s label=%s canonical_code=%s confidence=%.8f",
+            predicted_index, predicted_name, disease_code_for_model_label(predicted_name), confidence,
+        )
         threshold = self.thresholds.get(predicted_name)
         top_indexes = np.argsort(probabilities)[-3:][::-1]
         debug_indexes = np.argsort(probabilities)[-5:][::-1]

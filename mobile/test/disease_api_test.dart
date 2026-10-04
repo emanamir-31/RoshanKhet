@@ -78,4 +78,27 @@ void main() {
       );
     },
   );
+
+  for (final confidence in <num>[1, 0.875]) {
+    test('disease service accepts numeric confidence $confidence', () async {
+      final dio = Dio(BaseOptions(baseUrl: 'http://test/api/'));
+      dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+        handler.resolve(Response(requestOptions: options, statusCode: 201, data: {
+          'accepted': true,
+          'status': 'accepted',
+          'scan': {
+            'predicted_disease': 'Blast',
+            'confidence': confidence,
+            'recommendation': null,
+          },
+        }));
+      }));
+      final file = File('${Directory.systemTemp.path}/roshan-khet-confidence-$confidence.jpg');
+      await file.writeAsBytes([0xff, 0xd8, 0xff, 0xd9]);
+      addTearDown(() async { if (await file.exists()) await file.delete(); });
+      final result = await DiseaseService(dio: dio).analyze(imagePath: file.path, captureSource: 'GALLERY');
+      expect((result['scan'] as Map)['confidence'], confidence);
+      expect((result['scan'] as Map)['recommendation'], isNull);
+    });
+  }
 }

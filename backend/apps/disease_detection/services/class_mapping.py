@@ -1,6 +1,9 @@
 import re
+import logging
 
 from django.core.exceptions import ImproperlyConfigured
+
+logger = logging.getLogger(__name__)
 
 
 def normalize_identifier(value):
@@ -45,6 +48,7 @@ def resolve_disease_reference(code, *, crop_type=None):
     from apps.recommendations.models import Disease
 
     normalized_code = normalize_identifier(code)
+    logger.info("disease_reference_lookup code=%s normalized=%s crop_type=%s", code, normalized_code, crop_type)
     matches = [
         disease
         for disease in Disease.objects.filter(is_active=True)
@@ -63,4 +67,8 @@ def resolve_disease_reference(code, *, crop_type=None):
         raise ImproperlyConfigured(
             f"Disease reference {code!r} is configured for {disease.crop_type!r}, not {crop_type!r}."
         )
+    logger.info(
+        "disease_reference_found code=%s disease_id=%s slug=%s recommendation=%s",
+        code, disease.pk, disease.slug, hasattr(disease, "recommendation"),
+    )
     return disease

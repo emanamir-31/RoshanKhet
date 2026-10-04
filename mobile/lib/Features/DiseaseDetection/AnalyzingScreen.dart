@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../Core/Constants/AppColors.dart';
@@ -10,9 +11,11 @@ class AnalyzingScreen extends StatefulWidget {
     super.key,
     required this.imagePath,
     required this.captureSource,
+    this.service,
   });
   final String imagePath;
   final String captureSource;
+  final DiseaseService? service;
 
   @override
   State<AnalyzingScreen> createState() => _AnalyzingScreenState();
@@ -41,6 +44,20 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
     return fallback ?? 'Analysis failed. Please try again.';
   }
 
+  String _messageForDioError(DioException error) {
+    final status = error.response?.statusCode;
+    final data = error.response?.data;
+    if (status == 401) return 'Your session has expired. Please sign in again.';
+    if (status == 422) return _messageFromResponse(data, 'This image could not be analyzed. Please choose a clear wheat image.');
+    if (status == 503 && data is Map && data['code'] == 'disease_configuration_error') {
+      return 'The disease model is temporarily unavailable. Please try again later.';
+    }
+    if (error.type == DioExceptionType.connectionError || error.type == DioExceptionType.connectionTimeout) {
+      return 'RoshanKhet server is unavailable. Check your connection and try again.';
+    }
+    return _messageFromResponse(data, 'The server could not complete the analysis. Please try again.');
+  }
+
   @override
   void initState() {
     super.initState();
@@ -53,7 +70,7 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
       _error = null;
     });
     try {
-      final result = await DiseaseService().analyze(
+      final result = await (widget.service ?? DiseaseService()).analyze(
         imagePath: widget.imagePath,
         captureSource: widget.captureSource,
       );
@@ -67,13 +84,16 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
         ),
       );
     } on DioException catch (error) {
+      if (kDebugMode) {
+        debugPrint('Disease request failed: status=${error.response?.statusCode} body=${error.response?.data} error=$error');
+      }
       if (!mounted) return;
-      final data = error.response?.data;
       setState(() {
         _loading = false;
-        _error = _messageFromResponse(data, error.message);
+        _error = _messageForDioError(error);
       });
     } catch (error) {
+      if (kDebugMode) debugPrint('Disease response parsing failed: $error');
       if (!mounted) return;
       setState(() {
         _loading = false;
