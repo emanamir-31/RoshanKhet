@@ -9,7 +9,9 @@ class ScreeningResult:
     accepted: bool
     crop_detected: str = ""
     crop_confidence: float | None = None
-    wheat_validated: bool = False
+    # None means this quality-only provider did not perform wheat/OOD
+    # classification. False is reserved for an explicit non-wheat result.
+    wheat_validated: bool | None = None
     rejection_code: str = ""
     rejection_reason: str = ""
 
@@ -41,7 +43,7 @@ class PixelQualityScreeningProvider(ImageScreeningProvider):
                 rejection_reason="The image has too little visible detail. Retake it in good light with the affected wheat area in focus.",
             )
         # This quality check is not a wheat/non-wheat or OOD detector.
-        return ScreeningResult(True, crop_confidence=None, wheat_validated=False)
+        return ScreeningResult(True, crop_confidence=None, wheat_validated=None)
 
 
 def get_screening_provider():

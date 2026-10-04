@@ -9,7 +9,7 @@ from .quality_validation import get_screening_provider
 @transaction.atomic
 def analyze(*,farmer,image,capture_source,crop=None,latitude=None,longitude=None):
     provider=get_prediction_service(); screening=get_screening_provider().screen(image); result=provider.predict(image) if screening.accepted else None
-    if result and result.accepted and not screening.wheat_validated:
+    if result and result.accepted and screening.wheat_validated is False:
         result=replace(
             result,
             accepted=False,
