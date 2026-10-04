@@ -7,19 +7,10 @@ from threading import Lock
 
 import numpy as np
 from django.core.exceptions import ImproperlyConfigured
-from PIL import Image
+from PIL import Image, ImageOps
 
 from .prediction import PredictionResult
-
-
-CLASS_CODES = {
-    "Aphid": "APHID", "Black Rust": "STEM_RUST", "Blast": "BLAST",
-    "Brown Rust": "LEAF_RUST", "Common Root Rot": "COMMON_ROOT_ROT",
-    "Fusarium Head Blight": "FUSARIUM_HEAD_BLIGHT", "Healthy": "HEALTHY",
-    "Leaf Blight": "LEAF_BLIGHT", "Mildew": "MILDEW", "Mite": "MITE",
-    "Septoria": "SEPTORIA", "Smut": "SMUT", "Stem fly": "STEM_FLY",
-    "Tan spot": "TAN_SPOT", "Yellow Rust": "STRIPE_RUST",
-}
+from .class_mapping import CLASS_CODES, disease_code_for_model_label
 
 
 class TFLiteDiseasePredictor:
@@ -40,8 +31,8 @@ class TFLiteDiseasePredictor:
         self.decision = json.loads(self.decision_config_path.read_text(encoding="utf-8"))
         self.classes = list(self.manifest["classes"])
         self.thresholds = self.decision["class_thresholds"]
-        if set(self.classes) != set(CLASS_CODES):
-            raise ImproperlyConfigured("Disease model classes do not match the supported class-code mapping.")
+        for model_class in self.classes:
+            disease_code_for_model_label(model_class)
         expected_hash = self.manifest.get("sha256")
         if expected_hash:
             actual_hash = hashlib.sha256(self.model_path.read_bytes()).hexdigest()
@@ -67,7 +58,7 @@ class TFLiteDiseasePredictor:
             if hasattr(image, "seek"):
                 image.seek(0)
             with Image.open(image) as opened:
-                rgb = opened.convert("RGB").resize((224, 224), Image.Resampling.BILINEAR)
+                rgb = ImageOps.exif_transpose(opened).convert("RGB").resize((224, 224), Image.Resampling.BILINEAR)
                 sample = np.asarray(rgb, dtype=np.float32)
         finally:
             if position is not None and hasattr(image, "seek"):
@@ -81,12 +72,12 @@ class TFLiteDiseasePredictor:
         confidence = float(probabilities[predicted_index])
         threshold = self.thresholds.get(predicted_name)
         top_indexes = np.argsort(probabilities)[-3:][::-1]
-        alternatives = tuple({"name": self.classes[int(index)], "code": CLASS_CODES[self.classes[int(index)]], "confidence": float(probabilities[index])} for index in top_indexes)
+        alternatives = tuple({"name": self.classes[int(index)], "code": disease_code_for_model_label(self.classes[int(index)]), "confidence": float(probabilities[index])} for index in top_indexes)
         accepted = threshold is not None and confidence >= float(threshold)
         reason = "" if accepted else ("This class requires expert confirmation." if threshold is None else "Confidence is below the validated class threshold.")
         return PredictionResult(
             accepted=accepted,
-            predicted_disease_code=CLASS_CODES[predicted_name],
+            predicted_disease_code=disease_code_for_model_label(predicted_name),
             predicted_disease_name=predicted_name,
             confidence=confidence,
             severity="LOW" if predicted_name == "Healthy" else "MODERATE",

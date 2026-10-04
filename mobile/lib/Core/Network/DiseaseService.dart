@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import 'ApiClient.dart';
 
@@ -11,9 +14,14 @@ class DiseaseService {
     required String captureSource,
     String? cropId,
   }) async {
+    final file = File(imagePath);
+    final filename = Uri.file(imagePath).pathSegments.last;
+    if (kDebugMode) {
+      debugPrint('Disease upload: filename=$filename bytes=${file.lengthSync()}');
+    }
     final fields = <String, dynamic>{
       'capture_source': captureSource,
-      'image': await MultipartFile.fromFile(imagePath),
+      'image': await MultipartFile.fromFile(imagePath, filename: filename),
     };
     if (cropId != null) fields['crop'] = cropId;
     final form = FormData.fromMap(fields);

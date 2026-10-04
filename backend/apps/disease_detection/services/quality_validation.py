@@ -8,8 +8,9 @@ from PIL import Image
 @dataclass(frozen=True)
 class ScreeningResult:
     accepted: bool
-    crop_detected: str = "Wheat"
+    crop_detected: str = ""
     crop_confidence: float | None = None
+    wheat_validated: bool = False
     rejection_code: str = ""
     rejection_reason: str = ""
 
@@ -40,7 +41,8 @@ class PixelQualityScreeningProvider(ImageScreeningProvider):
                 rejection_code="IMAGE_LOW_INFORMATION",
                 rejection_reason="The image has too little visible detail. Retake it in good light with the affected wheat area in focus.",
             )
-        return ScreeningResult(True, crop_confidence=None)
+        # This quality check is not a wheat/non-wheat or OOD detector.
+        return ScreeningResult(True, crop_confidence=None, wheat_validated=False)
 
 
 class DeterministicMockImageScreeningProvider(ImageScreeningProvider):
@@ -57,7 +59,7 @@ class DeterministicMockImageScreeningProvider(ImageScreeningProvider):
         for marker, (code, message) in rejected.items():
             if marker in name:
                 return ScreeningResult(False, rejection_code=code, rejection_reason=message)
-        return ScreeningResult(True, crop_confidence=0.97)
+        return ScreeningResult(True, crop_detected="Wheat", crop_confidence=0.97, wheat_validated=True)
 
 
 def get_screening_provider():

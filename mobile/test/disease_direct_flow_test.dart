@@ -55,7 +55,9 @@ void main() {
           await Future<void>.delayed(const Duration(milliseconds: 10));
         }
       });
-      await tester.pumpAndSettle();
+      for (var i = 0; i < 20 && find.text('Diagnosis Result').evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
 
       expect(requests, hasLength(1));
       expect(requests.single.path, 'disease-detection/analyze/');

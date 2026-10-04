@@ -22,6 +22,25 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
   bool _loading = true;
   String? _error;
 
+  String _messageFromResponse(dynamic data, String? fallback) {
+    if (data is Map) {
+      final message = data['message'];
+      if (message is String && message.trim().isNotEmpty) return message;
+      final detail = data['detail'];
+      if (detail is String && detail.trim().isNotEmpty) return detail;
+      final nested = data['error'];
+      if (nested is Map) {
+        final nestedMessage = nested['message'];
+        if (nestedMessage is String && nestedMessage.trim().isNotEmpty) {
+          return nestedMessage;
+        }
+      } else if (nested is String && nested.trim().isNotEmpty) {
+        return nested;
+      }
+    }
+    return fallback ?? 'Analysis failed. Please try again.';
+  }
+
   @override
   void initState() {
     super.initState();
@@ -52,10 +71,7 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
       final data = error.response?.data;
       setState(() {
         _loading = false;
-        _error = data is Map
-            ? (data['message'] ?? data['detail'] ?? data['error']?.toString())
-                  .toString()
-            : (error.message ?? 'Analysis failed.');
+        _error = _messageFromResponse(data, error.message);
       });
     } catch (error) {
       if (!mounted) return;

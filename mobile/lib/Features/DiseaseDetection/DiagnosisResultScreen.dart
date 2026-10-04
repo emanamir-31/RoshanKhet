@@ -56,7 +56,7 @@ class DiagnosisResultScreen extends StatelessWidget {
                   children: [
                     Text(
                       uncertain
-                          ? 'Expert confirmation recommended'
+                          ? 'Unable to Diagnose'
                           : (scan['predicted_disease']?.toString() ??
                                 'Analysis result'),
                       style: const TextStyle(
@@ -69,28 +69,20 @@ class DiagnosisResultScreen extends StatelessWidget {
                       result['message']?.toString() ??
                           (accepted
                               ? 'The result met the validated class confidence threshold.'
-                              : 'The model could not confirm one class.'),
+                              : "We couldn't reliably identify a wheat disease from this image. Please use a clear close-up image of the affected wheat leaf with good lighting and minimal background."),
                       style: const TextStyle(color: AppColors.textSecondary),
                     ),
-                    if (confidence != null)
+                    if (accepted && confidence != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
                           'Confidence: ${(confidence * 100).toStringAsFixed(1)}%',
                         ),
                       ),
-                    if (scan['model_version'] != null)
-                      Text(
-                        'Model: ${scan['model_version']}',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
                   ],
                 ),
               ),
-              if (alternatives.isNotEmpty) ...[
+              if (!uncertain && alternatives.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 AppCard(
                   child: Column(
@@ -116,7 +108,7 @@ class DiagnosisResultScreen extends StatelessWidget {
                   ),
                 ),
               ],
-              if (recommendation.isNotEmpty) ...[
+              if (accepted && recommendation.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 _section('Management', recommendation['management']),
                 _section('Prevention', recommendation['prevention']),
@@ -124,7 +116,7 @@ class DiagnosisResultScreen extends StatelessWidget {
               ],
               const SizedBox(height: 18),
               AppButton(
-                label: uncertain ? 'Done - seek expert advice' : 'Done',
+                label: uncertain ? 'Try Again' : 'Done',
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ],

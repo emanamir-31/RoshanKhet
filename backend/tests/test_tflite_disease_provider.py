@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import pytest
@@ -14,6 +15,8 @@ from apps.accounts.models import User
 from apps.crops.models import Crop
 from apps.disease_detection.models import DiseaseScan
 from apps.disease_detection.services.inference import _tflite_predictor
+from apps.disease_detection.services.prediction import PredictionResult
+from apps.disease_detection.services.quality_validation import ScreeningResult
 from apps.disease_detection.services.tflite_provider import TFLiteDiseasePredictor
 from apps.farms.models import Farm
 
@@ -118,3 +121,61 @@ def test_real_model_api_persists_scan_and_history(tmp_path, settings):
     assert history.status_code == 200
     assert history.data["results"][0]["public_id"] == str(scan.public_id)
     _tflite_predictor.cache_clear()
+
+
+def test_unverified_wheat_image_consumes_bytes_but_cannot_be_hard_diagnosed(tmp_path, settings):
+    settings.MEDIA_ROOT = tmp_path
+    farmer = User.objects.create_user(email="safe-model@example.com", full_name="Safe Model", role="FARMER")
+    client = APIClient()
+    client.force_authenticate(farmer)
+    consumed = {}
+
+    class AcceptedPredictor:
+        model_version = "real-test-v1"
+
+        def predict(self, image):
+            image.seek(0)
+            consumed["bytes"] = image.read()
+            image.seek(0)
+            return PredictionResult(
+                accepted=True,
+                predicted_disease_code="LEAF_RUST",
+                predicted_disease_name="Brown Rust",
+                confidence=0.99,
+                decision_threshold=0.71,
+            )
+
+    class QualityOnlyScreening:
+        def screen(self, image):
+            return ScreeningResult(True, wheat_validated=False)
+
+    image_bytes = detailed_jpeg_bytes()
+    upload = SimpleUploadedFile("unknown-scene.jpg", image_bytes, content_type="image/jpeg")
+    with patch("apps.disease_detection.services.analysis.get_prediction_service", return_value=AcceptedPredictor()), patch(
+        "apps.disease_detection.services.analysis.get_screening_provider", return_value=QualityOnlyScreening()
+    ):
+        response = client.post(
+            "/api/disease-detection/analyze/",
+            {"capture_source": "GALLERY", "image": upload},
+            format="multipart",
+        )
+
+    assert response.status_code == 200
+    assert response.data["status"] == "uncertain"
+    assert response.data["accepted"] is False
+    assert response.data["code"] == "WHEAT_NOT_VERIFIED"
+    assert consumed["bytes"] == image_bytes
+    scan = DiseaseScan.objects.get(public_id=response.data["scan"]["public_id"])
+    assert scan.model_version == "real-test-v1"
+    assert float(scan.confidence) == pytest.approx(0.99)
+    assert scan.disease is None
+    assert response.data["scan"]["recommendation"] is None
+
+
+def test_mock_provider_requires_explicit_permission(settings):
+    from apps.disease_detection.services.inference import get_prediction_service
+
+    settings.AI_INFERENCE_PROVIDER = "mock"
+    settings.ALLOW_MOCK_PROVIDERS = False
+    with pytest.raises(ImproperlyConfigured, match="development-only"):
+        get_prediction_service()

@@ -20,4 +20,5 @@ class DiseaseScanSerializer(serializers.ModelSerializer):
         validate_coordinates(data.get("latitude"),data.get("longitude")); return data
     @extend_schema_field(RecommendationSerializer(allow_null=True))
     def get_recommendation(self,obj):
+        if obj.prediction_label == "HEALTHY": return None
         return RecommendationSerializer(obj.disease.recommendation).data if obj.disease and hasattr(obj.disease,"recommendation") else None

@@ -5,7 +5,7 @@ from .base import *
 # uses config.settings.production and keeps its environment-controlled setting.
 DEBUG = True
 ALLOW_MOCK_PROVIDERS = True
-AI_INFERENCE_PROVIDER = env("AI_INFERENCE_PROVIDER", default="mock")
+AI_INFERENCE_PROVIDER = env("AI_INFERENCE_PROVIDER", default="tflite")
 # Local development can validate Firebase token signatures using Google's
 # public certificates without a service-account key. Revocation checking calls
 # an authenticated Firebase API and is retained in production.

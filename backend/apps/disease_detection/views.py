@@ -1,3 +1,6 @@
+import logging
+
+from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from rest_framework import generics,response,status
 from common.permissions import IsFarmer
@@ -6,6 +9,8 @@ from .serializers import DiseaseScanSerializer
 from .services.analysis import analyze
 from .filters import DiseaseScanFilter
 from rest_framework.parsers import MultiPartParser,FormParser
+
+logger = logging.getLogger(__name__)
 
 class OwnedScanMixin:
     def get_queryset(self):
@@ -18,13 +23,20 @@ class AnalyzeView(generics.CreateAPIView):
     serializer_class=DiseaseScanSerializer; permission_classes=[IsFarmer]; parser_classes=[MultiPartParser,FormParser]
     def create(self,request,*args,**kwargs):
         serializer=self.get_serializer(data=request.data); serializer.is_valid(raise_exception=True)
+        image=serializer.validated_data["image"]
+        if settings.DEBUG:
+            logger.debug("disease_image_received filename=%s content_type=%s size=%s", image.name, getattr(image,"content_type",None), image.size)
         try:
             scan=analyze(farmer=request.user,**serializer.validated_data)
         except ImproperlyConfigured as exc:
-            return response.Response({"detail":str(exc),"code":"disease_model_unavailable"},status=status.HTTP_503_SERVICE_UNAVAILABLE)
+            logger.exception("disease_detection_configuration_error: %s", exc)
+            return response.Response(
+                {"code":"disease_configuration_error","message":"We couldn't identify this result correctly. Please try again."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
         data=self.get_serializer(scan).data
-        if not scan.is_valid_image: return response.Response({"accepted":False,"code":scan.rejection_code,"message":scan.rejection_reason,"scan":data},status=status.HTTP_422_UNPROCESSABLE_ENTITY)
-        if scan.inference_status=="UNCERTAIN": return response.Response({"accepted":False,"status":"uncertain","code":scan.rejection_code,"message":scan.rejection_reason,"top3":scan.alternatives,"scan":data},status=status.HTTP_200_OK)
+        if not scan.is_valid_image: return response.Response({"accepted":False,"status":"invalid_image","code":scan.rejection_code,"message":scan.rejection_reason,"scan":data},status=status.HTTP_422_UNPROCESSABLE_ENTITY)
+        if scan.inference_status=="UNCERTAIN": return response.Response({"accepted":False,"status":"uncertain","code":scan.rejection_code,"message":"We couldn't reliably identify a wheat disease from this image. Please take a clear close-up photo of the affected wheat leaf.","top3":scan.alternatives,"scan":data},status=status.HTTP_200_OK)
         return response.Response({"accepted":True,"status":"accepted","scan":data},status=status.HTTP_201_CREATED)
 class HistoryView(OwnedScanMixin,generics.ListAPIView): serializer_class=DiseaseScanSerializer; queryset=DiseaseScan.objects.none(); filterset_class=DiseaseScanFilter
 class ScanDetailView(OwnedScanMixin,generics.RetrieveAPIView): serializer_class=DiseaseScanSerializer; queryset=DiseaseScan.objects.none(); lookup_field="public_id"
