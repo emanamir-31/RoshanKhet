@@ -1,4 +1,6 @@
 {
+  "min_confidence": 0.50,
+  "min_margin": 0.10,
   "target_precision": 0.95,
   "minimum_validation_predictions": 10,
   "class_thresholds": {

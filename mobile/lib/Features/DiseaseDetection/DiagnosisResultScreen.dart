@@ -18,10 +18,9 @@ class DiagnosisResultScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scan = Map<String, dynamic>.from(result['scan'] as Map? ?? const {});
-    final accepted = result['accepted'] == true;
-    final uncertain =
-        result['status'] == 'uncertain' ||
-        scan['inference_status'] == 'UNCERTAIN';
+    final status = result['status']?.toString();
+    final classified = status == 'CLASSIFIED';
+    final uncertain = status == 'UNCLASSIFIED';
     final recommendation = Map<String, dynamic>.from(
       scan['recommendation'] as Map? ?? const {},
     );
@@ -67,12 +66,12 @@ class DiagnosisResultScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       result['message']?.toString() ??
-                          (accepted
-                              ? 'The result met the validated class confidence threshold.'
+                          (classified
+                              ? 'The backend classified this image with a clear leading result.'
                               : "We couldn't reliably identify a wheat disease from this image. Please use a clear close-up image of the affected wheat leaf with good lighting and minimal background."),
                       style: const TextStyle(color: AppColors.textSecondary),
                     ),
-                    if (accepted && confidence != null)
+                    if (classified && confidence != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
@@ -108,7 +107,7 @@ class DiagnosisResultScreen extends StatelessWidget {
                   ),
                 ),
               ],
-              if (accepted && recommendation.isNotEmpty) ...[
+              if (classified && recommendation.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 _section('Management', recommendation['management']),
                 _section('Prevention', recommendation['prevention']),

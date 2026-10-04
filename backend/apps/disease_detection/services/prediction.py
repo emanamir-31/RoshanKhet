@@ -17,4 +17,4 @@ class PredictionResult:
 
     @property
     def inference_status(self):
-        return "ACCEPTED" if self.accepted else "UNCERTAIN"
+        return "CLASSIFIED" if self.accepted else "UNCLASSIFIED"

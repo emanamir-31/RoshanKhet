@@ -12,6 +12,8 @@ def _tflite_predictor():
         settings.DISEASE_MODEL_PATH,
         settings.DISEASE_MODEL_MANIFEST_PATH,
         settings.DISEASE_DECISION_CONFIG_PATH,
+        min_confidence=settings.DISEASE_MIN_CONFIDENCE,
+        min_margin=settings.DISEASE_MIN_MARGIN,
     )
 
 

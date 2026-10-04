@@ -85,6 +85,7 @@ def test_missing_reference_returns_safe_message_and_logs_detail(tmp_path, settin
     ))
     assert response.status_code == 503
     assert response.data == {
+        "status": "ERROR",
         "code": "disease_configuration_error",
         "message": "We couldn't identify this result correctly. Please try again.",
     }

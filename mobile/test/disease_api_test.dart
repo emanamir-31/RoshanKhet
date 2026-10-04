@@ -18,13 +18,13 @@ void main() {
             if (options.path == 'disease-detection/history/') {
               data = {
                 'results': [
-                  {'public_id': 'scan-1', 'inference_status': 'UNCERTAIN'},
+                  {'public_id': 'scan-1', 'inference_status': 'UNCLASSIFIED'},
                 ],
               };
             } else {
               data = {
                 'accepted': false,
-                'status': 'uncertain',
+                'status': 'UNCLASSIFIED',
                 'scan': {'public_id': 'scan-1'},
               };
             }
@@ -47,7 +47,7 @@ void main() {
         imagePath: file.path,
         captureSource: 'GALLERY',
       );
-      expect(result['status'], 'uncertain');
+      expect(result['status'], 'UNCLASSIFIED');
       await service.analyze(
         imagePath: file.path,
         cropId: 'crop-1',
@@ -85,7 +85,7 @@ void main() {
       dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
         handler.resolve(Response(requestOptions: options, statusCode: 201, data: {
           'accepted': true,
-          'status': 'accepted',
+          'status': 'CLASSIFIED',
           'scan': {
             'predicted_disease': 'Blast',
             'confidence': confidence,

@@ -43,5 +43,7 @@
     "architecture": "MobileNetV3Large",
     "include_preprocessing": true,
     "input_dtype": "float32",
+    "runtime_min_confidence": 0.50,
+    "runtime_min_margin": 0.10,
     "sha256": "b4ad9c4af0a5d53aea4fa2b08da623ed8138056bb628140327fcf6204e38cc1d"
 }

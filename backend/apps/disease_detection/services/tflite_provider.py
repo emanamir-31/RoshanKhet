@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 class TFLiteDiseasePredictor:
     """Thread-safe MobileNetV3 LiteRT provider for the trained wheat model."""
 
-    def __init__(self, model_path, manifest_path, decision_config_path):
+    def __init__(self, model_path, manifest_path, decision_config_path, *, min_confidence=None, min_margin=None):
         try:
             from ai_edge_litert.interpreter import Interpreter
         except ImportError as exc:
@@ -33,7 +33,14 @@ class TFLiteDiseasePredictor:
         self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
         self.decision = json.loads(self.decision_config_path.read_text(encoding="utf-8"))
         self.classes = list(self.manifest["classes"])
-        self.thresholds = self.decision["class_thresholds"]
+        self.min_confidence = float(
+            self.decision.get("min_confidence", 0.50) if min_confidence is None else min_confidence
+        )
+        self.min_margin = float(
+            self.decision.get("min_margin", 0.10) if min_margin is None else min_margin
+        )
+        if not 0.0 <= self.min_confidence <= 1.0 or not 0.0 <= self.min_margin <= 1.0:
+            raise ImproperlyConfigured("Disease decision thresholds must be between 0 and 1.")
         for model_class in self.classes:
             disease_code_for_model_label(model_class)
         expected_hash = self.manifest.get("sha256")
@@ -54,9 +61,10 @@ class TFLiteDiseasePredictor:
         self._lock = Lock()
         self.model_version = self.manifest.get("model_version", "unknown")
         logger.info(
-            "disease_model_loaded path=%s bytes=%s manifest=%s classes=%s version=%s",
+            "disease_model_loaded path=%s bytes=%s manifest=%s classes=%s version=%s min_confidence=%.3f min_margin=%.3f",
             self.model_path.resolve(), self.model_path.stat().st_size,
             self.manifest_path.resolve(), len(self.classes), self.model_version,
+            self.min_confidence, self.min_margin,
         )
 
     def prepare_image(self, image):
@@ -73,21 +81,11 @@ class TFLiteDiseasePredictor:
                 image.seek(position)
         tensor = np.expand_dims(sample, axis=0)
         logger.info(
-            "disease_preprocessing image_sha256=%s shape=%s dtype=%s min=%.3f max=%.3f mean=%.3f",
-            self._image_hash(image), tensor.shape, tensor.dtype,
+            "disease_preprocessing expected_shape=%s actual_shape=%s dtype=%s min=%.3f max=%.3f mean=%.3f rgb=true embedded_preprocessing=true",
+            tuple(map(int, self.input_info["shape"])), tensor.shape, tensor.dtype,
             float(tensor.min()), float(tensor.max()), float(tensor.mean()),
         )
         return tensor
-
-    @staticmethod
-    def _image_hash(image):
-        position = image.tell() if hasattr(image, "tell") else None
-        try:
-            if hasattr(image, "seek"): image.seek(0)
-            digest = hashlib.sha256(image.read()).hexdigest()
-        finally:
-            if position is not None and hasattr(image, "seek"): image.seek(position)
-        return digest
 
     def decide(self, probabilities):
         probabilities = np.asarray(probabilities, dtype=np.float32)
@@ -100,20 +98,26 @@ class TFLiteDiseasePredictor:
         predicted_index = int(np.argmax(probabilities))
         predicted_name = self.classes[predicted_index]
         confidence = float(probabilities[predicted_index])
-        logger.info(
-            "disease_prediction index=%s label=%s canonical_code=%s confidence=%.8f",
-            predicted_index, predicted_name, disease_code_for_model_label(predicted_name), confidence,
-        )
-        threshold = self.thresholds.get(predicted_name)
         top_indexes = np.argsort(probabilities)[-3:][::-1]
         debug_indexes = np.argsort(probabilities)[-5:][::-1]
+        top2_confidence = float(probabilities[top_indexes[1]])
+        margin = confidence - top2_confidence
         logger.info(
-            "disease_raw_top5 %s",
-            [{"index": int(index), "label": self.classes[int(index)], "score": float(probabilities[index])} for index in debug_indexes],
+            "disease_model_diagnostics input_shape=%s output_shape=%s raw_output=%s final_probabilities=%s output_sum=%.8f "
+            "top5=%s top1=%.8f top2=%.8f margin=%.8f predicted_index=%s mapped_class=%s",
+            tuple(map(int, self.input_info["shape"])), tuple(map(int, self.output_info["shape"])),
+            probabilities.tolist(), probabilities.tolist(), float(probabilities.sum()),
+            [{"index": int(index), "label": self.classes[int(index)], "probability": float(probabilities[index])} for index in debug_indexes],
+            confidence, top2_confidence, margin, predicted_index, predicted_name,
         )
         alternatives = tuple({"name": self.classes[int(index)], "code": disease_code_for_model_label(self.classes[int(index)]), "confidence": float(probabilities[index])} for index in top_indexes)
-        accepted = threshold is not None and confidence >= float(threshold)
-        reason = "" if accepted else ("This class requires expert confirmation." if threshold is None else "Confidence is below the validated class threshold.")
+        accepted = confidence >= self.min_confidence and margin >= self.min_margin
+        if confidence < self.min_confidence:
+            reason = "The model confidence is too low to classify this image reliably."
+        elif margin < self.min_margin:
+            reason = "The leading disease possibilities are too close to classify this image reliably."
+        else:
+            reason = ""
         return PredictionResult(
             accepted=accepted,
             predicted_disease_code=disease_code_for_model_label(predicted_name),
@@ -122,7 +126,7 @@ class TFLiteDiseasePredictor:
             severity="LOW" if predicted_name == "Healthy" else "MODERATE",
             rejection_code="" if accepted else "LOW_CONFIDENCE",
             rejection_reason=reason,
-            decision_threshold=None if threshold is None else float(threshold),
+            decision_threshold=self.min_confidence,
             alternatives=alternatives,
         )
 

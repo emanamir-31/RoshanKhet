@@ -12,11 +12,11 @@ void main() {
       imagePath: imageFile.path,
       result: {
         'accepted': true,
-        'status': 'accepted',
+        'status': 'CLASSIFIED',
         'scan': {
           'predicted_disease': 'Blast',
           'confidence': 0.9103,
-          'inference_status': 'ACCEPTED',
+          'inference_status': 'CLASSIFIED',
           'recommendation': null,
         },
       },

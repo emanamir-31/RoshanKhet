@@ -57,23 +57,47 @@ def test_preprocessing_is_rgb_224_float32_without_extra_normalization():
     assert sample.max() > 1.0
 
 
-def test_class_mapping_threshold_decisions_and_top_three():
+def test_class_mapping_confidence_margin_decisions_and_top_three():
     predictor = provider()
     probabilities = np.full(15, 0.2 / 14, dtype=np.float32)
     probabilities[predictor.classes.index("Brown Rust")] = 0.8
     accepted = predictor.decide(probabilities)
     assert accepted.accepted and accepted.predicted_disease_code == "LEAF_RUST"
 
-    probabilities[:] = 0.5 / 14
-    probabilities[predictor.classes.index("Brown Rust")] = 0.5
+    probabilities[:] = 0.49 / 14
+    probabilities[predictor.classes.index("Brown Rust")] = 0.51
+    classified = predictor.decide(probabilities)
+    assert classified.accepted
+
+    probabilities[:] = 0.51 / 14
+    probabilities[predictor.classes.index("Brown Rust")] = 0.49
     uncertain = predictor.decide(probabilities)
     assert not uncertain.accepted and uncertain.rejection_code == "LOW_CONFIDENCE"
     assert len(uncertain.alternatives) == 3
 
-    probabilities[:] = 0.01 / 14
-    probabilities[predictor.classes.index("Black Rust")] = 0.99
-    unsupported = predictor.decide(probabilities)
-    assert not unsupported.accepted and unsupported.decision_threshold is None
+    probabilities[:] = 0.36 / 14
+    probabilities[predictor.classes.index("Black Rust")] = 0.64
+    classified_null_legacy_threshold = predictor.decide(probabilities)
+    assert classified_null_legacy_threshold.accepted
+    assert classified_null_legacy_threshold.decision_threshold == pytest.approx(0.50)
+
+
+@pytest.mark.parametrize(
+    ("top1", "top2", "accepted"),
+    [(0.82, 0.08, True), (0.64, 0.18, True), (0.56, 0.20, True),
+     (0.52, 0.49, False), (0.31, 0.27, False)],
+)
+def test_decision_examples_use_confidence_and_margin(top1, top2, accepted):
+    predictor = provider()
+    # The supplied 0.52/0.49 example totals 1.01 due to rounding; normalize it
+    # to a valid probability vector while preserving its deliberately tiny gap.
+    probabilities = np.zeros(15, dtype=np.float32)
+    probabilities[0] = top1
+    probabilities[1] = top2
+    remainder = max(0.0, 1.0 - top1 - top2)
+    probabilities[2:] = remainder / 13
+    probabilities /= probabilities.sum()
+    assert predictor.decide(probabilities).accepted is accepted
 
 
 def test_two_different_images_reach_real_inference_as_different_tensors_and_vectors():
@@ -178,10 +202,10 @@ def test_real_model_api_persists_scan_and_history(tmp_path, settings):
     response = client.post("/api/disease-detection/analyze/", {"crop": str(crop.public_id), "capture_source": "GALLERY", "image": image}, format="multipart")
 
     assert response.status_code in (200, 201)
-    assert response.data["status"] in ("accepted", "uncertain")
+    assert response.data["status"] in ("CLASSIFIED", "UNCLASSIFIED")
     scan = DiseaseScan.objects.get(public_id=response.data["scan"]["public_id"])
     assert scan.model_version == "1.0.0"
-    assert scan.inference_status in ("ACCEPTED", "UNCERTAIN")
+    assert scan.inference_status in ("CLASSIFIED", "UNCLASSIFIED")
     history = client.get("/api/disease-detection/history/")
     assert history.status_code == 200
     assert history.data["results"][0]["public_id"] == str(scan.public_id)
@@ -205,7 +229,7 @@ def test_real_wheat_image_reaches_mapping_recommendation_and_flutter_contract(tm
     with patch("apps.disease_detection.services.analysis.get_screening_provider", return_value=verified):
         response = client.post("/api/disease-detection/analyze/", {"capture_source": "GALLERY", "image": upload}, format="multipart")
     assert response.status_code == 201
-    assert response.data["status"] == "accepted"
+    assert response.data["status"] == "CLASSIFIED"
     scan = response.data["scan"]
     assert scan["predicted_disease"] == "Blast"
     assert float(scan["confidence"]) > 0
@@ -252,7 +276,7 @@ def test_unverified_wheat_image_consumes_bytes_but_cannot_be_hard_diagnosed(tmp_
         )
 
     assert response.status_code == 200
-    assert response.data["status"] == "uncertain"
+    assert response.data["status"] == "UNCLASSIFIED"
     assert response.data["accepted"] is False
     assert response.data["code"] == "WHEAT_NOT_VERIFIED"
     assert consumed["bytes"] == image_bytes

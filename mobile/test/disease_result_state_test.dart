@@ -16,7 +16,7 @@ void main() {
           imagePath: image.path,
           result: {
             'accepted': false,
-            'status': 'uncertain',
+            'status': 'UNCLASSIFIED',
             'message': "We couldn't reliably identify a wheat disease from this image.",
             'top3': [
               {'name': 'Brown Rust', 'confidence': 0.99},

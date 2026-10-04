@@ -28,6 +28,6 @@ def analyze(*,farmer,image,capture_source,crop=None,latitude=None,longitude=None
         confidence=result.confidence if result else None,crop_detected=screening.crop_detected,crop_confidence=screening.crop_confidence,
         severity=result.severity if disease else "",is_valid_image=screening.accepted,rejection_code=screening.rejection_code or (result.rejection_code if result else ""),
         rejection_reason=screening.rejection_reason or (result.rejection_reason if result else ""),model_version=provider.model_version,
-        inference_status=result.inference_status if result else "UNCERTAIN",decision_threshold=result.decision_threshold if result else None,
+        inference_status=result.inference_status if result else "UNCLASSIFIED",decision_threshold=result.decision_threshold if result else None,
         alternatives=list(result.alternatives) if result else [],
     )
