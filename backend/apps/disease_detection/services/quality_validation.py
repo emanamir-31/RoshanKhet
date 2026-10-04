@@ -1,7 +1,6 @@
 from dataclasses import dataclass
 
 import numpy as np
-from django.conf import settings
 from PIL import Image
 
 
@@ -45,24 +44,5 @@ class PixelQualityScreeningProvider(ImageScreeningProvider):
         return ScreeningResult(True, crop_confidence=None, wheat_validated=False)
 
 
-class DeterministicMockImageScreeningProvider(ImageScreeningProvider):
-    """Development-only filename controls retained for isolated API tests."""
-
-    def screen(self, image):
-        name = getattr(image, "name", "").lower()
-        rejected = {
-            "blurry": ("IMAGE_BLURRY", "The image is too blurry. Retake the photo with the wheat leaf clearly in focus."),
-            "nonplant": ("NON_PLANT", "No plant could be identified in this image."),
-            "notwheat": ("NOT_WHEAT", "Wheat could not be identified in this image."),
-            "lowconfidence": ("LOW_CONFIDENCE", "The image could not be classified with sufficient confidence."),
-        }
-        for marker, (code, message) in rejected.items():
-            if marker in name:
-                return ScreeningResult(False, rejection_code=code, rejection_reason=message)
-        return ScreeningResult(True, crop_detected="Wheat", crop_confidence=0.97, wheat_validated=True)
-
-
 def get_screening_provider():
-    if getattr(settings, "AI_INFERENCE_PROVIDER", "").lower() == "mock":
-        return DeterministicMockImageScreeningProvider()
     return PixelQualityScreeningProvider()

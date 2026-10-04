@@ -1,8 +1,34 @@
 import pytest
 
+from apps.disease_detection.services.prediction import PredictionResult
+from apps.disease_detection.services.quality_validation import ScreeningResult
+
+
+class TestPredictionProvider:
+    model_version = "test-fixture-v1"
+
+    def predict(self, image):
+        return PredictionResult(
+            accepted=True,
+            predicted_disease_code="LEAF_RUST",
+            predicted_disease_name="Leaf Rust",
+            confidence=0.91,
+        )
+
+
+class TestScreeningProvider:
+    def screen(self, image):
+        name = getattr(image, "name", "").lower()
+        if "blurry" in name:
+            return ScreeningResult(False, rejection_code="IMAGE_BLURRY", rejection_reason="The image is too blurry.")
+        return ScreeningResult(True, crop_detected="Wheat", crop_confidence=0.97, wheat_validated=True)
+
 
 @pytest.fixture(autouse=True)
-def explicit_mock_providers_for_isolated_tests(settings):
-    """Tests opt into deterministic providers; runtime development uses TFLite."""
-    settings.AI_INFERENCE_PROVIDER = "mock"
-    settings.ALLOW_MOCK_PROVIDERS = True
+def isolated_disease_test_doubles(settings, monkeypatch, request):
+    """Keep deterministic test doubles in tests, never in application code."""
+    settings.AI_INFERENCE_PROVIDER = "tflite"
+    if request.path.name in {"test_tflite_disease_provider.py", "test_disease_class_mapping.py"}:
+        return
+    monkeypatch.setattr("apps.disease_detection.services.analysis.get_prediction_service", lambda: TestPredictionProvider())
+    monkeypatch.setattr("apps.disease_detection.services.analysis.get_screening_provider", lambda: TestScreeningProvider())

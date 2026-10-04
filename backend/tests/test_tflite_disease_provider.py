@@ -237,10 +237,9 @@ def test_unverified_wheat_image_consumes_bytes_but_cannot_be_hard_diagnosed(tmp_
     assert response.data["scan"]["recommendation"] is None
 
 
-def test_mock_provider_requires_explicit_permission(settings):
+def test_mock_provider_is_not_supported(settings):
     from apps.disease_detection.services.inference import get_prediction_service
 
     settings.AI_INFERENCE_PROVIDER = "mock"
-    settings.ALLOW_MOCK_PROVIDERS = False
-    with pytest.raises(ImproperlyConfigured, match="development-only"):
+    with pytest.raises(ImproperlyConfigured, match="Unsupported"):
         get_prediction_service()

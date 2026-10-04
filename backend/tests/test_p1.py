@@ -13,8 +13,6 @@ from apps.farms.models import Farm
 from apps.crops.models import Crop
 from apps.recommendations.models import Disease,DiseaseRecommendation
 from apps.disease_detection.models import DiseaseScan
-from apps.disease_detection.services.inference import DeterministicMockDiseasePredictor
-from apps.disease_detection.services.quality_validation import DeterministicMockImageScreeningProvider
 from apps.market_prices.models import Commodity,MandiMarket,MarketPrice
 from apps.market_prices.services.ingestion import ingest
 
@@ -33,17 +31,11 @@ def test_seed_creates_supported_diseases_recommendations_and_is_idempotent():
     assert Disease.objects.count()==15 and DiseaseRecommendation.objects.count()==15
     assert Disease.objects.get(code="LEAF_RUST").recommendation.notes
 
-def test_deterministic_mock_predictor_contract():
-    service=DeterministicMockDiseasePredictor(); first=service.predict(picture()); second=service.predict(picture())
-    assert first==second and first.accepted and first.predicted_disease_code=="LEAF_RUST" and service.model_version=="mock-dev-v1"
-    screening=DeterministicMockImageScreeningProvider(); assert screening.screen(picture())==screening.screen(picture())
-    rejected=screening.screen(picture("blurry.png")); assert not rejected.accepted and rejected.rejection_code=="IMAGE_BLURRY"
-
 def test_disease_analysis_security_mapping_and_rejected_storage(seeded,tmp_path,settings):
     settings.MEDIA_ROOT=tmp_path; one,two=user("one@example.com"),user("two@example.com"); own,foreign=crop(one),crop(two); c=auth(one)
     accepted=c.post("/api/disease-detection/analyze/",{"crop":str(own.public_id),"image":picture(),"capture_source":"CAMERA"},format="multipart")
     assert accepted.status_code==201 and accepted.data["accepted"]; scan=DiseaseScan.objects.get(public_id=accepted.data["scan"]["public_id"])
-    assert scan.farmer==one and scan.disease.code=="LEAF_RUST" and scan.model_version=="mock-dev-v1" and accepted.data["scan"]["recommendation"]
+    assert scan.farmer==one and scan.disease.code=="LEAF_RUST" and scan.model_version=="test-fixture-v1" and accepted.data["scan"]["recommendation"]
     rejected=c.post("/api/disease-detection/analyze/",{"crop":str(own.public_id),"image":picture("blurry.png"),"capture_source":"GALLERY"},format="multipart")
     assert rejected.status_code==422 and rejected.data["code"]=="IMAGE_BLURRY"; bad=DiseaseScan.objects.get(public_id=rejected.data["scan"]["public_id"]); assert bad.disease is None and bad.predicted_disease is None and bad.confidence is None
     assert c.post("/api/disease-detection/analyze/",{"crop":str(foreign.public_id),"image":picture(),"capture_source":"CAMERA"},format="multipart").status_code==400
