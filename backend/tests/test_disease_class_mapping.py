@@ -36,6 +36,15 @@ def test_every_deployed_model_class_resolves_to_an_active_reference():
     assert all(record.is_active and record.crop_type == "Wheat" for record in resolved.values())
 
 
+def test_manifest_class_order_matches_training_export_order():
+    classes = json.loads(MANIFEST.read_text(encoding="utf-8"))["classes"]
+    assert classes == [
+        "Aphid", "Black Rust", "Blast", "Brown Rust", "Common Root Rot",
+        "Fusarium Head Blight", "Healthy", "Leaf Blight", "Mildew", "Mite",
+        "Septoria", "Smut", "Stem fly", "Tan spot", "Yellow Rust",
+    ]
+
+
 @pytest.mark.parametrize("label", [" yellow rust ", "YELLOW_RUST", "yellow-rust"])
 def test_harmless_model_label_formatting_is_normalized(label):
     assert disease_code_for_model_label(label) == "STRIPE_RUST"
@@ -65,6 +74,8 @@ def test_healthy_prediction_is_successful_without_treatment(tmp_path, settings):
         accepted=True, predicted_disease_code="HEALTHY", predicted_disease_name="Healthy", confidence=.95
     ))
     assert response.status_code == 201
+    assert response.data["status"] == "diagnosed"
+    assert response.data["diagnosis"] == {"class": "Healthy", "code": "HEALTHY", "confidence": .95}
     assert response.data["scan"]["disease"]["code"] == "HEALTHY"
     assert response.data["scan"]["recommendation"] is None
 
@@ -74,6 +85,8 @@ def test_successful_prediction_resolves_reference_and_recommendation(tmp_path, s
         accepted=True, predicted_disease_code="LEAF_RUST", predicted_disease_name="Brown Rust", confidence=.95
     ))
     assert response.status_code == 201
+    assert response.data["status"] == "diagnosed"
+    assert response.data["diagnosis"]["class"] == "Brown Rust"
     assert response.data["scan"]["disease"]["code"] == "LEAF_RUST"
     assert response.data["scan"]["recommendation"]["management"]
 

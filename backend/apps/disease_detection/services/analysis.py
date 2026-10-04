@@ -9,12 +9,15 @@ from .quality_validation import get_screening_provider
 @transaction.atomic
 def analyze(*,farmer,image,capture_source,crop=None,latitude=None,longitude=None):
     provider=get_prediction_service(); screening=get_screening_provider().screen(image); result=provider.predict(image) if screening.accepted else None
-    if result and result.accepted and screening.wheat_validated is False:
+    # A closed-set disease classifier cannot establish that its input is wheat.
+    # Only an explicit positive result from the separate relevance validator may
+    # become a diagnosis. The unavailable fallback is therefore uncertain.
+    if result and result.accepted and screening.wheat_validated is not True:
         result=replace(
             result,
             accepted=False,
-            rejection_code="WHEAT_NOT_VERIFIED",
-            rejection_reason="We couldn't reliably identify a wheat disease from this image. Please take a clear close-up photo of the affected wheat leaf.",
+            rejection_code="WHEAT_VALIDATION_UNAVAILABLE",
+            rejection_reason="Wheat relevance could not be verified. Please take a clear close-up photo of the affected wheat leaf.",
         )
     disease=None
     if screening.accepted and result.accepted:

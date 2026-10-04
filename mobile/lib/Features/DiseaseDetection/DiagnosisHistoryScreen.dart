@@ -75,6 +75,7 @@ class _DiagnosisHistoryScreenState extends State<DiagnosisHistoryScreen> {
                 final confidence = double.tryParse(
                   item['confidence']?.toString() ?? '',
                 );
+                final classified = item['inference_status'] == 'CLASSIFIED';
                 return AppCard(
                   child: ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -83,14 +84,16 @@ class _DiagnosisHistoryScreenState extends State<DiagnosisHistoryScreen> {
                       child: Icon(Icons.eco_outlined, color: AppColors.primary),
                     ),
                     title: Text(
-                      item['predicted_disease']?.toString() ??
-                          (item['image_valid'] == false
-                              ? 'Rejected image'
-                              : 'Uncertain result'),
+                      classified
+                          ? (item['predicted_disease']?.toString() ??
+                                'Diagnosis')
+                          : (item['image_valid'] == false
+                                ? 'Rejected image'
+                                : 'Uncertain result'),
                     ),
                     subtitle: Text(
                       [
-                        if (confidence != null)
+                        if (classified && confidence != null)
                           '${(confidence * 100).toStringAsFixed(1)}%',
                         item['inference_status']?.toString() ?? '',
                         item['created_at']?.toString() ?? '',

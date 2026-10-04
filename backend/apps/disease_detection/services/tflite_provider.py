@@ -33,6 +33,8 @@ class TFLiteDiseasePredictor:
         self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
         self.decision = json.loads(self.decision_config_path.read_text(encoding="utf-8"))
         self.classes = list(self.manifest["classes"])
+        if len(self.classes) != int(self.manifest.get("num_classes", -1)) or len(set(self.classes)) != len(self.classes):
+            raise ImproperlyConfigured("Disease model manifest has an invalid class list.")
         self.min_confidence = float(
             self.decision.get("min_confidence", 0.50) if min_confidence is None else min_confidence
         )
@@ -52,12 +54,24 @@ class TFLiteDiseasePredictor:
         self.interpreter.allocate_tensors()
         self.input_info = self.interpreter.get_input_details()[0]
         self.output_info = self.interpreter.get_output_details()[0]
-        if list(map(int, self.input_info["shape"])) != [1, 224, 224, 3]:
+        expected_input_shape = [
+            1,
+            int(self.manifest["input_height"]),
+            int(self.manifest["input_width"]),
+            int(self.manifest["input_channels"]),
+        ]
+        if list(map(int, self.input_info["shape"])) != expected_input_shape:
             raise ImproperlyConfigured(f"Unexpected disease model input shape: {self.input_info['shape']}")
         if self.input_info["dtype"] != np.float32:
             raise ImproperlyConfigured(f"Unexpected disease model input dtype: {self.input_info['dtype']}")
         if list(map(int, self.output_info["shape"])) != [1, len(self.classes)]:
             raise ImproperlyConfigured(f"Unexpected disease model output shape: {self.output_info['shape']}")
+        if self.output_info["dtype"] != np.float32:
+            raise ImproperlyConfigured(f"Unexpected disease model output dtype: {self.output_info['dtype']}")
+        if tuple(self.input_info.get("quantization", (0.0, 0))) != (0.0, 0):
+            raise ImproperlyConfigured("The float32 disease model unexpectedly declares quantized input parameters.")
+        if tuple(self.output_info.get("quantization", (0.0, 0))) != (0.0, 0):
+            raise ImproperlyConfigured("The float32 disease model unexpectedly declares quantized output parameters.")
         self._lock = Lock()
         self.model_version = self.manifest.get("model_version", "unknown")
         logger.info(

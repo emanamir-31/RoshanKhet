@@ -32,22 +32,42 @@ class DiseaseService {
     if (cropId != null) fields['crop'] = cropId;
     final form = FormData.fromMap(fields);
     if (kDebugMode) {
-      debugPrint('Disease endpoint: ${_dio.options.baseUrl}disease-detection/analyze/');
+      debugPrint(
+        'Disease endpoint: ${_dio.options.baseUrl}disease-detection/analyze/',
+      );
     }
-    final response = await _dio.post('disease-detection/analyze/', data: form);
+    late final Response<dynamic> response;
+    try {
+      response = await _dio.post('disease-detection/analyze/', data: form);
+    } on DioException catch (error) {
+      // Invalid images are a normal analysis result, not a transport failure.
+      if (error.response?.statusCode == 422 && error.response?.data is Map) {
+        response = error.response!;
+      } else {
+        rethrow;
+      }
+    }
     if (kDebugMode) {
-      debugPrint('Disease response: status=${response.statusCode} body=${response.data}');
+      debugPrint(
+        'Disease response: status=${response.statusCode} body=${response.data}',
+      );
     }
     if (response.data is! Map) {
-      throw const FormatException('Disease API returned a non-object response.');
+      throw const FormatException(
+        'Disease API returned a non-object response.',
+      );
     }
     final result = Map<String, dynamic>.from(response.data as Map);
     if (result['scan'] is! Map || result['status'] is! String) {
-      throw const FormatException('Disease API response is missing status or scan.');
+      throw const FormatException(
+        'Disease API response is missing status or scan.',
+      );
     }
     final scan = Map<String, dynamic>.from(result['scan'] as Map);
     final confidence = scan['confidence'];
-    if (confidence != null && confidence is! num && double.tryParse(confidence.toString()) == null) {
+    if (confidence != null &&
+        confidence is! num &&
+        double.tryParse(confidence.toString()) == null) {
       throw const FormatException('Disease API confidence is not numeric.');
     }
     return result;

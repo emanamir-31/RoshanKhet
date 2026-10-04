@@ -38,8 +38,27 @@ class AnalyzeView(generics.CreateAPIView):
                 status.HTTP_503_SERVICE_UNAVAILABLE,
             )
         data=self.get_serializer(scan).data
-        if not scan.is_valid_image: return self._logged_response({"accepted":False,"status":"invalid_image","code":scan.rejection_code,"message":scan.rejection_reason,"scan":data},status.HTTP_422_UNPROCESSABLE_ENTITY)
-        if scan.inference_status=="UNCLASSIFIED": return self._logged_response({"accepted":False,"status":"UNCLASSIFIED","code":scan.rejection_code,"message":"We couldn't reliably identify a wheat disease from this image. Please take a clear close-up photo of the affected wheat leaf.","top3":scan.alternatives,"scan":data},status.HTTP_200_OK)
-        return self._logged_response({"accepted":True,"status":"CLASSIFIED","scan":data},status.HTTP_201_CREATED)
+        debug_predictions=scan.alternatives
+        if not scan.is_valid_image:
+            return self._logged_response({
+                "accepted":False,"status":"invalid_image","diagnosis":None,"confidence":None,
+                "code":scan.rejection_code,"message":scan.rejection_reason,
+                "debug_predictions":debug_predictions,"scan":data,
+            },status.HTTP_422_UNPROCESSABLE_ENTITY)
+        if scan.inference_status=="UNCLASSIFIED":
+            return self._logged_response({
+                "accepted":False,"status":"uncertain","diagnosis":None,"confidence":None,
+                "code":scan.rejection_code,"message":scan.rejection_reason or "We couldn't confidently identify the wheat condition. Please take another clear close-up photo of the affected area.",
+                "debug_predictions":debug_predictions,"scan":data,
+            },status.HTTP_200_OK)
+        diagnosis={
+            "class":scan.predicted_disease,
+            "code":scan.prediction_label,
+            "confidence":float(scan.confidence) if scan.confidence is not None else None,
+        }
+        return self._logged_response({
+            "accepted":True,"status":"diagnosed","diagnosis":diagnosis,
+            "confidence":diagnosis["confidence"],"scan":data,
+        },status.HTTP_201_CREATED)
 class HistoryView(OwnedScanMixin,generics.ListAPIView): serializer_class=DiseaseScanSerializer; queryset=DiseaseScan.objects.none(); filterset_class=DiseaseScanFilter
 class ScanDetailView(OwnedScanMixin,generics.RetrieveAPIView): serializer_class=DiseaseScanSerializer; queryset=DiseaseScan.objects.none(); lookup_field="public_id"

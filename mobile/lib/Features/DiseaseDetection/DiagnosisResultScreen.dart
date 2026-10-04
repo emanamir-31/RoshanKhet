@@ -18,15 +18,27 @@ class DiagnosisResultScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scan = Map<String, dynamic>.from(result['scan'] as Map? ?? const {});
-    final status = result['status']?.toString();
-    final classified = status == 'CLASSIFIED';
-    final uncertain = status == 'UNCLASSIFIED';
+    final status = result['status']?.toString().toLowerCase();
+    // Uppercase legacy values remain readable for old cached/API fixtures, but
+    // a disease name is sourced only from the accepted diagnosis object.
+    final diagnosed = status == 'diagnosed' || status == 'classified';
+    final invalidImage = status == 'invalid_image';
+    final uncertain = !diagnosed && !invalidImage;
+    final diagnosis = Map<String, dynamic>.from(
+      result['diagnosis'] as Map? ?? const {},
+    );
+    final diagnosisName =
+        diagnosis['class']?.toString() ??
+        (status == 'classified' && result['accepted'] == true
+            ? scan['predicted_disease']?.toString()
+            : null);
     final recommendation = Map<String, dynamic>.from(
       scan['recommendation'] as Map? ?? const {},
     );
-    final alternatives =
-        (result['top3'] ?? scan['alternatives'] ?? const []) as List;
-    final confidence = double.tryParse(scan['confidence']?.toString() ?? '');
+    final alternatives = (result['debug_predictions'] ?? const []) as List;
+    final confidence = double.tryParse(
+      (diagnosis['confidence'] ?? result['confidence'])?.toString() ?? '',
+    );
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -54,10 +66,11 @@ class DiagnosisResultScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      uncertain
-                          ? 'Unable to Diagnose'
-                          : (scan['predicted_disease']?.toString() ??
-                                'Analysis result'),
+                      invalidImage
+                          ? 'Invalid or Non-Wheat Image'
+                          : uncertain
+                          ? 'Unable to Identify Disease'
+                          : (diagnosisName ?? 'Diagnosis unavailable'),
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -66,12 +79,14 @@ class DiagnosisResultScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       result['message']?.toString() ??
-                          (classified
+                          (diagnosed
                               ? 'The backend classified this image with a clear leading result.'
-                              : "We couldn't reliably identify a wheat disease from this image. Please use a clear close-up image of the affected wheat leaf with good lighting and minimal background."),
+                              : invalidImage
+                              ? "This image doesn't appear suitable for wheat disease detection. Please take a clear photo of the wheat plant or affected leaf."
+                              : "We couldn't confidently identify the wheat condition. Please take another clear close-up photo of the affected area."),
                       style: const TextStyle(color: AppColors.textSecondary),
                     ),
-                    if (classified && confidence != null)
+                    if (diagnosed && confidence != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
@@ -81,7 +96,7 @@ class DiagnosisResultScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              if (!uncertain && alternatives.isNotEmpty) ...[
+              if (diagnosed && alternatives.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 AppCard(
                   child: Column(
@@ -107,7 +122,7 @@ class DiagnosisResultScreen extends StatelessWidget {
                   ),
                 ),
               ],
-              if (classified && recommendation.isNotEmpty) ...[
+              if (diagnosed && recommendation.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 _section('Management', recommendation['management']),
                 _section('Prevention', recommendation['prevention']),
@@ -115,7 +130,7 @@ class DiagnosisResultScreen extends StatelessWidget {
               ],
               const SizedBox(height: 18),
               AppButton(
-                label: uncertain ? 'Try Again' : 'Done',
+                label: diagnosed ? 'Done' : 'Try Again',
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ],

@@ -37,7 +37,7 @@ def test_disease_analysis_security_mapping_and_rejected_storage(seeded,tmp_path,
     assert accepted.status_code==201 and accepted.data["accepted"]; scan=DiseaseScan.objects.get(public_id=accepted.data["scan"]["public_id"])
     assert scan.farmer==one and scan.disease.code=="LEAF_RUST" and scan.model_version=="test-fixture-v1" and accepted.data["scan"]["recommendation"]
     rejected=c.post("/api/disease-detection/analyze/",{"crop":str(own.public_id),"image":picture("blurry.png"),"capture_source":"GALLERY"},format="multipart")
-    assert rejected.status_code==422 and rejected.data["code"]=="IMAGE_BLURRY"; bad=DiseaseScan.objects.get(public_id=rejected.data["scan"]["public_id"]); assert bad.disease is None and bad.predicted_disease is None and bad.confidence is None
+    assert rejected.status_code==422 and rejected.data["code"]=="IMAGE_BLURRY"; assert rejected.data["status"]=="invalid_image" and rejected.data["diagnosis"] is None and rejected.data["confidence"] is None; bad=DiseaseScan.objects.get(public_id=rejected.data["scan"]["public_id"]); assert bad.disease is None and bad.predicted_disease is None and bad.confidence is None
     assert c.post("/api/disease-detection/analyze/",{"crop":str(foreign.public_id),"image":picture(),"capture_source":"CAMERA"},format="multipart").status_code==400
     assert auth(user("buyer@example.com","BUYER")).post("/api/disease-detection/analyze/",{},format="multipart").status_code==403
     assert APIClient().post("/api/disease-detection/analyze/",{},format="multipart").status_code==401

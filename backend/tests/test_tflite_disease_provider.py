@@ -202,7 +202,7 @@ def test_real_model_api_persists_scan_and_history(tmp_path, settings):
     response = client.post("/api/disease-detection/analyze/", {"crop": str(crop.public_id), "capture_source": "GALLERY", "image": image}, format="multipart")
 
     assert response.status_code in (200, 201)
-    assert response.data["status"] in ("CLASSIFIED", "UNCLASSIFIED")
+    assert response.data["status"] in ("diagnosed", "uncertain")
     scan = DiseaseScan.objects.get(public_id=response.data["scan"]["public_id"])
     assert scan.model_version == "1.0.0"
     assert scan.inference_status in ("CLASSIFIED", "UNCLASSIFIED")
@@ -229,7 +229,8 @@ def test_real_wheat_image_reaches_mapping_recommendation_and_flutter_contract(tm
     with patch("apps.disease_detection.services.analysis.get_screening_provider", return_value=verified):
         response = client.post("/api/disease-detection/analyze/", {"capture_source": "GALLERY", "image": upload}, format="multipart")
     assert response.status_code == 201
-    assert response.data["status"] == "CLASSIFIED"
+    assert response.data["status"] == "diagnosed"
+    assert response.data["diagnosis"]["class"] == "Blast"
     scan = response.data["scan"]
     assert scan["predicted_disease"] == "Blast"
     assert float(scan["confidence"]) > 0
@@ -276,9 +277,11 @@ def test_unverified_wheat_image_consumes_bytes_but_cannot_be_hard_diagnosed(tmp_
         )
 
     assert response.status_code == 200
-    assert response.data["status"] == "UNCLASSIFIED"
+    assert response.data["status"] == "uncertain"
+    assert response.data["diagnosis"] is None
+    assert response.data["confidence"] is None
     assert response.data["accepted"] is False
-    assert response.data["code"] == "WHEAT_NOT_VERIFIED"
+    assert response.data["code"] == "WHEAT_VALIDATION_UNAVAILABLE"
     assert consumed["bytes"] == image_bytes
     scan = DiseaseScan.objects.get(public_id=response.data["scan"]["public_id"])
     assert scan.model_version == "real-test-v1"

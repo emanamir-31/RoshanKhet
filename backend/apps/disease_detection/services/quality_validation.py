@@ -46,5 +46,59 @@ class PixelQualityScreeningProvider(ImageScreeningProvider):
         return ScreeningResult(True, crop_confidence=None, wheat_validated=None)
 
 
+@dataclass(frozen=True)
+class WheatRelevanceResult:
+    """Result from a real wheat/not-wheat model.
+
+    ``is_wheat=None`` means that no validated model is installed. It must not
+    be interpreted as a positive wheat result.
+    """
+
+    is_wheat: bool | None
+    confidence: float | None = None
+    model_version: str = ""
+
+
+class WheatRelevanceValidator:
+    """Pluggable boundary for a separately trained WHEAT/NOT_WHEAT model."""
+
+    def validate(self, image) -> WheatRelevanceResult:
+        raise NotImplementedError
+
+
+class UnavailableWheatRelevanceValidator(WheatRelevanceValidator):
+    """Safe fallback used until a validated binary model is supplied."""
+
+    def validate(self, image):
+        return WheatRelevanceResult(is_wheat=None)
+
+
+class CompositeImageScreeningProvider(ImageScreeningProvider):
+    def __init__(self, quality_validator=None, wheat_validator=None):
+        self.quality_validator = quality_validator or PixelQualityScreeningProvider()
+        self.wheat_validator = wheat_validator or UnavailableWheatRelevanceValidator()
+
+    def screen(self, image):
+        quality = self.quality_validator.screen(image)
+        if not quality.accepted:
+            return quality
+        wheat = self.wheat_validator.validate(image)
+        if wheat.is_wheat is False:
+            return ScreeningResult(
+                False,
+                crop_detected="Not wheat",
+                crop_confidence=wheat.confidence,
+                wheat_validated=False,
+                rejection_code="NOT_WHEAT",
+                rejection_reason="This image doesn't appear suitable for wheat disease detection. Please take a clear photo of the wheat plant or affected leaf.",
+            )
+        return ScreeningResult(
+            True,
+            crop_detected="Wheat" if wheat.is_wheat is True else "",
+            crop_confidence=wheat.confidence,
+            wheat_validated=wheat.is_wheat,
+        )
+
+
 def get_screening_provider():
-    return PixelQualityScreeningProvider()
+    return CompositeImageScreeningProvider()

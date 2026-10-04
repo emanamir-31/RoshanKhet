@@ -24,7 +24,8 @@ void main() {
             } else {
               data = {
                 'accepted': false,
-                'status': 'UNCLASSIFIED',
+                'status': 'uncertain',
+                'diagnosis': null,
                 'scan': {'public_id': 'scan-1'},
               };
             }
@@ -47,7 +48,7 @@ void main() {
         imagePath: file.path,
         captureSource: 'GALLERY',
       );
-      expect(result['status'], 'UNCLASSIFIED');
+      expect(result['status'], 'uncertain');
       await service.analyze(
         imagePath: file.path,
         cropId: 'crop-1',
@@ -82,21 +83,38 @@ void main() {
   for (final confidence in <num>[1, 0.875]) {
     test('disease service accepts numeric confidence $confidence', () async {
       final dio = Dio(BaseOptions(baseUrl: 'http://test/api/'));
-      dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
-        handler.resolve(Response(requestOptions: options, statusCode: 201, data: {
-          'accepted': true,
-          'status': 'CLASSIFIED',
-          'scan': {
-            'predicted_disease': 'Blast',
-            'confidence': confidence,
-            'recommendation': null,
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: 201,
+                data: {
+                  'accepted': true,
+                  'status': 'diagnosed',
+                  'diagnosis': {'class': 'Blast', 'confidence': 0.91},
+                  'scan': {
+                    'predicted_disease': 'Blast',
+                    'confidence': confidence,
+                    'recommendation': null,
+                  },
+                },
+              ),
+            );
           },
-        }));
-      }));
-      final file = File('${Directory.systemTemp.path}/roshan-khet-confidence-$confidence.jpg');
+        ),
+      );
+      final file = File(
+        '${Directory.systemTemp.path}/roshan-khet-confidence-$confidence.jpg',
+      );
       await file.writeAsBytes([0xff, 0xd8, 0xff, 0xd9]);
-      addTearDown(() async { if (await file.exists()) await file.delete(); });
-      final result = await DiseaseService(dio: dio).analyze(imagePath: file.path, captureSource: 'GALLERY');
+      addTearDown(() async {
+        if (await file.exists()) await file.delete();
+      });
+      final result = await DiseaseService(
+        dio: dio,
+      ).analyze(imagePath: file.path, captureSource: 'GALLERY');
       expect((result['scan'] as Map)['confidence'], confidence);
       expect((result['scan'] as Map)['recommendation'], isNull);
     });
