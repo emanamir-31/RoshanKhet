@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 
 import 'ApiClient.dart';
@@ -16,12 +17,17 @@ class DiseaseService {
   }) async {
     final file = File(imagePath);
     final filename = Uri.file(imagePath).pathSegments.last;
+    final bytes = await file.readAsBytes();
     if (kDebugMode) {
-      debugPrint('Disease upload: filename=$filename bytes=${file.lengthSync()}');
+      debugPrint(
+        'Disease upload: filename=$filename bytes=${bytes.length} '
+        'sha256=${sha256.convert(bytes)}',
+      );
     }
     final fields = <String, dynamic>{
       'capture_source': captureSource,
-      'image': await MultipartFile.fromFile(imagePath, filename: filename),
+      // Hash and multipart body are derived from the exact same immutable bytes.
+      'image': MultipartFile.fromBytes(bytes, filename: filename),
     };
     if (cropId != null) fields['crop'] = cropId;
     final form = FormData.fromMap(fields);

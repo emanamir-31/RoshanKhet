@@ -1,4 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import json
 from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
@@ -57,20 +59,83 @@ def test_preprocessing_is_rgb_224_float32_without_extra_normalization():
 
 def test_class_mapping_threshold_decisions_and_top_three():
     predictor = provider()
-    probabilities = np.zeros(15, dtype=np.float32)
+    probabilities = np.full(15, 0.2 / 14, dtype=np.float32)
     probabilities[predictor.classes.index("Brown Rust")] = 0.8
     accepted = predictor.decide(probabilities)
     assert accepted.accepted and accepted.predicted_disease_code == "LEAF_RUST"
 
+    probabilities[:] = 0.5 / 14
     probabilities[predictor.classes.index("Brown Rust")] = 0.5
     uncertain = predictor.decide(probabilities)
     assert not uncertain.accepted and uncertain.rejection_code == "LOW_CONFIDENCE"
     assert len(uncertain.alternatives) == 3
 
-    probabilities[:] = 0
+    probabilities[:] = 0.01 / 14
     probabilities[predictor.classes.index("Black Rust")] = 0.99
     unsupported = predictor.decide(probabilities)
     assert not unsupported.accepted and unsupported.decision_threshold is None
+
+
+def test_two_different_images_reach_real_inference_as_different_tensors_and_vectors():
+    predictor = provider()
+    first_bytes = detailed_jpeg_bytes()
+    rows, columns = np.indices((240, 320))
+    second_pixels = np.stack(
+        (((columns // 7) % 2) * 210 + 20, (columns + rows * 4) % 256, ((rows // 5) % 2) * 190 + 25),
+        axis=-1,
+    ).astype(np.uint8)
+    output = BytesIO(); Image.fromarray(second_pixels, "RGB").save(output, "JPEG")
+    second_bytes = output.getvalue()
+
+    first_tensor = predictor.prepare_image(BytesIO(first_bytes))
+    second_tensor = predictor.prepare_image(BytesIO(second_bytes))
+    assert first_bytes != second_bytes
+    assert not np.array_equal(first_tensor, second_tensor)
+
+    vectors = []
+    for tensor in (first_tensor, second_tensor):
+        with predictor._lock:
+            predictor.interpreter.set_tensor(predictor.input_info["index"], tensor)
+            predictor.interpreter.invoke()
+            vectors.append(predictor.interpreter.get_tensor(predictor.output_info["index"])[0].copy())
+    assert not np.array_equal(vectors[0], vectors[1])
+    for vector in vectors:
+        result = predictor.decide(vector)
+        index = int(np.argmax(vector))
+        assert result.predicted_disease_name == predictor.classes[index]
+        assert result.confidence == pytest.approx(float(vector[index]))
+
+
+@override_settings(
+    AI_INFERENCE_PROVIDER="tflite",
+    ALLOW_MOCK_PROVIDERS=False,
+    DISEASE_MODEL_PATH=str(MODEL_DIR / "roshan_khet_disease_optimized.tflite"),
+    DISEASE_MODEL_MANIFEST_PATH=str(MODEL_DIR / "deployment_manifest.json"),
+    DISEASE_DECISION_CONFIG_PATH=str(MODEL_DIR / "disease_decision_config.json"),
+)
+def test_two_real_api_requests_preserve_model_argmax_and_confidence(tmp_path, settings):
+    settings.MEDIA_ROOT = tmp_path
+    _tflite_predictor.cache_clear()
+    predictor = _tflite_predictor()
+    first = detailed_jpeg_bytes()
+    rows, columns = np.indices((240, 320))
+    pixels = np.stack((((columns // 7) % 2) * 210 + 20, (columns + rows * 4) % 256, ((rows // 5) % 2) * 190 + 25), axis=-1).astype(np.uint8)
+    output = BytesIO(); Image.fromarray(pixels, "RGB").save(output, "JPEG"); second = output.getvalue()
+    farmer = User.objects.create_user(email="real-two-image-audit@example.com", role="FARMER")
+    client = APIClient(); client.force_authenticate(farmer)
+
+    for number, raw in enumerate((first, second), start=1):
+        expected = predictor.predict(BytesIO(raw))
+        response = client.post("/api/disease-detection/analyze/", {
+            "capture_source": "GALLERY",
+            "image": SimpleUploadedFile(f"audit-{number}.jpg", raw, content_type="image/jpeg"),
+        }, format="multipart")
+        assert response.status_code in (200, 201)
+        scan = response.data["scan"]
+        assert scan["predicted_disease"] == expected.predicted_disease_name
+        assert float(scan["confidence"]) == pytest.approx(expected.confidence, abs=0.0001)
+        print(json.dumps({"sha256": hashlib.sha256(raw).hexdigest(), "response": response.data}, default=str))
+    _tflite_predictor.cache_clear()
 
 
 def test_missing_model_is_a_controlled_configuration_error(tmp_path):

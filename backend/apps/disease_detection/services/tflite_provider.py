@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 from pathlib import Path
 from threading import Lock
 
@@ -11,6 +12,8 @@ from PIL import Image, ImageOps
 
 from .prediction import PredictionResult
 from .class_mapping import CLASS_CODES, disease_code_for_model_label
+
+logger = logging.getLogger(__name__)
 
 
 class TFLiteDiseasePredictor:
@@ -50,6 +53,11 @@ class TFLiteDiseasePredictor:
             raise ImproperlyConfigured(f"Unexpected disease model output shape: {self.output_info['shape']}")
         self._lock = Lock()
         self.model_version = self.manifest.get("model_version", "unknown")
+        logger.info(
+            "disease_model_loaded path=%s bytes=%s manifest=%s classes=%s version=%s",
+            self.model_path.resolve(), self.model_path.stat().st_size,
+            self.manifest_path.resolve(), len(self.classes), self.model_version,
+        )
 
     def prepare_image(self, image):
         """RGB + resize + float32 only; MobileNetV3 preprocessing is embedded."""
@@ -63,15 +71,42 @@ class TFLiteDiseasePredictor:
         finally:
             if position is not None and hasattr(image, "seek"):
                 image.seek(position)
-        return np.expand_dims(sample, axis=0)
+        tensor = np.expand_dims(sample, axis=0)
+        logger.info(
+            "disease_preprocessing image_sha256=%s shape=%s dtype=%s min=%.3f max=%.3f mean=%.3f",
+            self._image_hash(image), tensor.shape, tensor.dtype,
+            float(tensor.min()), float(tensor.max()), float(tensor.mean()),
+        )
+        return tensor
+
+    @staticmethod
+    def _image_hash(image):
+        position = image.tell() if hasattr(image, "tell") else None
+        try:
+            if hasattr(image, "seek"): image.seek(0)
+            digest = hashlib.sha256(image.read()).hexdigest()
+        finally:
+            if position is not None and hasattr(image, "seek"): image.seek(position)
+        return digest
 
     def decide(self, probabilities):
         probabilities = np.asarray(probabilities, dtype=np.float32)
+        if probabilities.shape != (len(self.classes),) or not np.all(np.isfinite(probabilities)):
+            raise ImproperlyConfigured("Disease model returned an invalid output vector.")
+        # The exported model's final activation is softmax. Enforce that
+        # contract rather than applying softmax a second time.
+        if probabilities.min() < -1e-5 or probabilities.max() > 1.00001 or not np.isclose(probabilities.sum(), 1.0, atol=1e-3):
+            raise ImproperlyConfigured("Disease model output is not a probability vector as declared by the deployment artifact.")
         predicted_index = int(np.argmax(probabilities))
         predicted_name = self.classes[predicted_index]
         confidence = float(probabilities[predicted_index])
         threshold = self.thresholds.get(predicted_name)
         top_indexes = np.argsort(probabilities)[-3:][::-1]
+        debug_indexes = np.argsort(probabilities)[-5:][::-1]
+        logger.info(
+            "disease_raw_top5 %s",
+            [{"index": int(index), "label": self.classes[int(index)], "score": float(probabilities[index])} for index in debug_indexes],
+        )
         alternatives = tuple({"name": self.classes[int(index)], "code": disease_code_for_model_label(self.classes[int(index)]), "confidence": float(probabilities[index])} for index in top_indexes)
         accepted = threshold is not None and confidence >= float(threshold)
         reason = "" if accepted else ("This class requires expert confirmation." if threshold is None else "Confidence is below the validated class threshold.")

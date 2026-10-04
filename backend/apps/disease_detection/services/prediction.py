@@ -4,11 +4,11 @@ from dataclasses import dataclass, field
 @dataclass(frozen=True)
 class PredictionResult:
     accepted: bool
+    predicted_disease_code: str | None
+    predicted_disease_name: str | None
+    confidence: float | None
     crop_detected: str = "Wheat"
-    crop_confidence: float | None = 0.97
-    predicted_disease_code: str | None = "LEAF_RUST"
-    predicted_disease_name: str | None = "Leaf Rust"
-    confidence: float | None = 0.94
+    crop_confidence: float | None = None
     severity: str = "MODERATE"
     rejection_code: str = ""
     rejection_reason: str = ""

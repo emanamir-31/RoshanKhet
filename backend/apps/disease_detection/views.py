@@ -1,4 +1,5 @@
 import logging
+import hashlib
 
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
@@ -24,8 +25,9 @@ class AnalyzeView(generics.CreateAPIView):
     def create(self,request,*args,**kwargs):
         serializer=self.get_serializer(data=request.data); serializer.is_valid(raise_exception=True)
         image=serializer.validated_data["image"]
-        if settings.DEBUG:
-            logger.debug("disease_image_received filename=%s content_type=%s size=%s", image.name, getattr(image,"content_type",None), image.size)
+        position=image.tell()
+        image.seek(0); upload_hash=hashlib.sha256(image.read()).hexdigest(); image.seek(position)
+        logger.info("disease_image_received filename=%s content_type=%s bytes=%s sha256=%s", image.name, getattr(image,"content_type",None), image.size, upload_hash)
         try:
             scan=analyze(farmer=request.user,**serializer.validated_data)
         except ImproperlyConfigured as exc:

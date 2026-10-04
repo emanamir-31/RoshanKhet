@@ -20,7 +20,15 @@ class DeterministicMockDiseasePredictor(DiseasePredictionService):
     model_version = "mock-dev-v1"
 
     def predict(self, image) -> PredictionResult:
-        return PredictionResult(True)
+        # Explicit test-only output: PredictionResult deliberately has no fake
+        # production defaults that can mask a provider configuration mistake.
+        return PredictionResult(
+            accepted=True,
+            predicted_disease_code="LEAF_RUST",
+            predicted_disease_name="Leaf Rust",
+            confidence=0.94,
+            crop_confidence=0.97,
+        )
 
 
 @lru_cache(maxsize=1)
