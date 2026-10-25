@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import '../Config/auth_environment.dart';
 import 'DeviceTokenService.dart';
 
 class AuthService {
@@ -10,6 +11,7 @@ class AuthService {
   );
 
   Future<User?> register({required String email, required String password}) async {
+    AuthEnvironment.ensureAuthOperationAllowed();
     final credential = await _auth.createUserWithEmailAndPassword(
       email: email,
       password: password,
@@ -18,6 +20,7 @@ class AuthService {
   }
 
   Future<User?> login({required String email, required String password}) async {
+    AuthEnvironment.ensureAuthOperationAllowed();
     final credential = await _auth.signInWithEmailAndPassword(
       email: email,
       password: password,
@@ -26,6 +29,7 @@ class AuthService {
   }
 
   Future<User?> signInWithGoogle() async {
+    AuthEnvironment.ensureAuthOperationAllowed();
     try {
       final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
       if (googleUser == null) return null;

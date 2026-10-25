@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import '../Core/Validation/input_validators.dart';
+import '../Core/Config/auth_environment.dart';
 import 'package:flutter/material.dart';
 
 import '../Core/Constants/AppColors.dart';
@@ -31,6 +32,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       if (widget.sendReset != null) {
         await widget.sendReset!(email);
       } else {
+        AuthEnvironment.ensureAuthOperationAllowed();
         await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
       }
       if (!mounted) return;

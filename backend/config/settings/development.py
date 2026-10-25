@@ -13,6 +13,4 @@ FIREBASE_CHECK_REVOKED = env.bool("FIREBASE_CHECK_REVOKED", default=False)
 FIREBASE_PUBLIC_CERT_VERIFICATION = env.bool(
     "FIREBASE_PUBLIC_CERT_VERIFICATION", default=True
 )
-# Explicit opt-in fallback for development/tests only; production always requires PostgreSQL.
-if env("USE_SQLITE", default="False").lower() == "true":
-    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
+# Development and tests use the PostgreSQL URL configured in backend/.env.

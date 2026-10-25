@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:roshan_khet/Core/Network/ApiClient.dart';
 import 'package:roshan_khet/Core/Validation/input_validators.dart';
 import 'package:roshan_khet/Auth/forgot_password_screen.dart';
+import 'package:roshan_khet/Auth/SignupScreen.dart';
 import 'package:roshan_khet/Features/Marketplace/CreateListingScreen.dart';
 import 'package:roshan_khet/Features/Inventory/AddInventoryScreen.dart';
 import 'package:roshan_khet/Features/Forums/CreatePostScreen.dart';
@@ -123,14 +124,37 @@ void main() {
       expect(InputValidators.requiredText('a' * 100), isNull);
       expect(InputValidators.requiredText('a' * 101), isNotNull);
       expect(InputValidators.requiredText('Ali & Sons <wheat>'), isNull);
+      expect(InputValidators.requiredText('  علی خان  '), isNull);
+      expect(InputValidators.requiredText('   '), isNotNull);
+      expect(InputValidators.requiredText('x' * 150, max: 150), isNull);
+      expect(InputValidators.requiredText('x' * 151, max: 150), isNotNull);
       for (final value in ['x', 'x@', '@x.com', 'x y@test.com']) {
         expect(InputValidators.email(value), isNotNull);
       }
       expect(InputValidators.email(' farmer@example.com '), isNull);
+      expect(InputValidators.email('x' * 250 + '@a.com'), isNotNull);
       for (final value in ['abc', '123', '-123456789', '+${'1' * 16}']) {
         expect(InputValidators.phone(value), isNotNull);
       }
       expect(InputValidators.phone('+92 300 1234567'), isNull);
+      for (final value in ['0312345678', '+92 312345678', '+92 4001234567']) {
+        expect(
+          InputValidators.phone(value, pakistaniMobileOnly: true),
+          isNotNull,
+        );
+      }
+      expect(
+        InputValidators.phone('03001234567', pakistaniMobileOnly: true),
+        isNull,
+      );
+      expect(
+        InputValidators.phone('+92 300 1234567', pakistaniMobileOnly: true),
+        isNull,
+      );
+      expect(
+        InputValidators.normalizePakistaniMobile('0300 1234567'),
+        '+923001234567',
+      );
       for (final value in [
         '-1',
         'NaN',
@@ -148,6 +172,27 @@ void main() {
       expect(InputValidators.decimal('0', allowZero: true), isNull);
     },
   );
+  testWidgets('signup shows inline required and terms errors on submit', (
+    tester,
+  ) async {
+    await mount(tester, const RegisterScreen());
+    await tap(tester, 'Create Account');
+    expect(
+      find.text(
+        'Please agree to the Terms of Service and Privacy Policy to continue.',
+      ),
+      findsOneWidget,
+    );
+    final checkbox = find.byType(Checkbox);
+    await tester.ensureVisible(checkbox);
+    await tester.tap(checkbox);
+    await tester.pumpAndSettle();
+    await tap(tester, 'Create Account');
+    expect(find.text('This field is required'), findsOneWidget);
+    expect(find.text('Enter a phone number'), findsOneWidget);
+    expect(find.text('Enter a valid email address'), findsOneWidget);
+    expect(find.text('Min 6 characters'), findsOneWidget);
+  });
   testWidgets(
     'reset validates email, sends once, loading disables and errors allow retry',
     (tester) async {

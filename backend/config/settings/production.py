@@ -1,6 +1,8 @@
 from .base import *
 DEBUG = False
 ALLOW_MOCK_PROVIDERS = False
+if FIREBASE_AUTH_EMULATOR_HOST or FIREBASE_PROJECT_ID.startswith("demo-"):
+    raise ValueError("Firebase Auth Emulator configuration is forbidden in production.")
 if WEATHER_PROVIDER == "mock":
     raise ValueError("WEATHER_PROVIDER=mock is not allowed in production.")
 SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=True)

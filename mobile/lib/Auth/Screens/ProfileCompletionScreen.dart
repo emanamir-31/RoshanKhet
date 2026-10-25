@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
 import '../../Core/Routing/RouteNames.dart';
@@ -28,8 +29,12 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
   bool _isSaving = false;
 
   // Naye controllers — jab fullName/phone Login se null aayen, ye khud user se lenge
-  late final _fullNameController = TextEditingController(text: widget.fullName ?? '');
-  late final _phoneNumberController = TextEditingController(text: widget.phone ?? '');
+  late final _fullNameController = TextEditingController(
+    text: widget.fullName ?? '',
+  );
+  late final _phoneNumberController = TextEditingController(
+    text: widget.phone ?? '',
+  );
 
   // Farmer fields
   final _farmNameController = TextEditingController();
@@ -46,16 +51,35 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
   final _districtController = TextEditingController();
   final _cityController = TextEditingController();
 
+  @override
+  void dispose() {
+    _fullNameController.dispose();
+    _phoneNumberController.dispose();
+    _farmNameController.dispose();
+    _farmSizeController.dispose();
+    _cropsController.dispose();
+    _businessNameController.dispose();
+    _contactController.dispose();
+    _districtController.dispose();
+    _cityController.dispose();
+    super.dispose();
+  }
+
   void _handleSave() async {
     if (_formKey.currentState!.validate()) {
       setState(() => _isSaving = true);
       try {
         await ProfileService().onboard(
-          fullName: _fullNameController.text,
+          fullName: _fullNameController.text.trim(),
           role: widget.role,
-          phone: _phoneNumberController.text,
-          city: _cityController.text,
-          district: _districtController.text,
+          phone:
+              (widget.role == 'farmer'
+                      ? _phoneNumberController
+                      : _contactController)
+                  .text
+                  .trim(),
+          city: _cityController.text.trim(),
+          district: _districtController.text.trim(),
           province: _province ?? '',
         );
         await PushTokenService().syncToken();
@@ -63,7 +87,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
         setState(() => _isSaving = false);
         Navigator.of(context).pushNamedAndRemoveUntil(
           widget.role == 'buyer' ? RouteNames.buyerHome : RouteNames.dashboard,
-              (_) => false,
+          (_) => false,
         );
       } on DioException catch (e) {
         if (!mounted) return;
@@ -76,9 +100,9 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
             'The server took too long to respond. Please try again.',
           _ => _apiErrorMessage(e),
         };
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
       }
     }
   }
@@ -102,7 +126,8 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
   Widget build(BuildContext context) {
     final isFarmer = widget.role == 'farmer';
     final needsFullName = widget.fullName == null || widget.fullName!.isEmpty;
-    final needsPhone = widget.phone == null || widget.phone!.isEmpty;
+    final needsPhone =
+        isFarmer && (widget.phone == null || widget.phone!.isEmpty);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -156,11 +181,11 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                   _label('Full Name'),
                   TextFormField(
                     controller: _fullNameController,
+                    maxLength: 150,
                     decoration: const InputDecoration(
                       hintText: 'Enter your full name',
                     ),
-                    validator: (v) =>
-                    (v == null || v.isEmpty) ? 'Required' : null,
+                    validator: (v) => InputValidators.requiredText(v, max: 150),
                   ),
                   const SizedBox(height: 16),
                 ],
@@ -170,12 +195,13 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                   _label('Phone Number'),
                   TextFormField(
                     controller: _phoneNumberController,
+                    maxLength: 25,
                     keyboardType: TextInputType.phone,
                     decoration: const InputDecoration(
                       hintText: '+92 3XX XXXXXXX',
                     ),
                     validator: (v) =>
-                    (v == null || v.isEmpty) ? 'Required' : null,
+                        InputValidators.phone(v, pakistaniMobileOnly: true),
                   ),
                   const SizedBox(height: 16),
                 ],
@@ -184,22 +210,22 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                   _label('Farm Name'),
                   TextFormField(
                     controller: _farmNameController,
+                    maxLength: 150,
                     decoration: const InputDecoration(
                       hintText: 'e.g. Green Valley Farm',
                     ),
-                    validator: (v) =>
-                    (v == null || v.isEmpty) ? 'Required' : null,
+                    validator: (v) => InputValidators.requiredText(v, max: 150),
                   ),
                   const SizedBox(height: 16),
                 ] else ...[
                   _label('Business Name'),
                   TextFormField(
                     controller: _businessNameController,
+                    maxLength: 150,
                     decoration: const InputDecoration(
                       hintText: 'e.g. Ahmed Traders',
                     ),
-                    validator: (v) =>
-                    (v == null || v.isEmpty) ? 'Required' : null,
+                    validator: (v) => InputValidators.requiredText(v, max: 150),
                   ),
                   const SizedBox(height: 16),
                 ],
@@ -221,18 +247,18 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                 _label('City'),
                 TextFormField(
                   controller: _cityController,
+                  maxLength: 100,
                   decoration: const InputDecoration(hintText: 'e.g. Islamabad'),
-                  validator: (v) =>
-                  (v == null || v.isEmpty) ? 'Required' : null,
+                  validator: (v) => InputValidators.requiredText(v, max: 100),
                 ),
                 const SizedBox(height: 16),
 
                 _label('District'),
                 TextFormField(
                   controller: _districtController,
+                  maxLength: 100,
                   decoration: const InputDecoration(hintText: 'e.g. Islamabad'),
-                  validator: (v) =>
-                  (v == null || v.isEmpty) ? 'Required' : null,
+                  validator: (v) => InputValidators.requiredText(v, max: 100),
                 ),
                 const SizedBox(height: 16),
 
@@ -240,13 +266,18 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                   _label('Farm Size (acres)'),
                   TextFormField(
                     controller: _farmSizeController,
+                    maxLength: 13,
                     keyboardType: TextInputType.number,
                     decoration: const InputDecoration(hintText: 'e.g. 5'),
+                    validator: (value) => value == null || value.trim().isEmpty
+                        ? null
+                        : InputValidators.decimal(value),
                   ),
                   const SizedBox(height: 16),
                   _label('Main Crops'),
                   TextFormField(
                     controller: _cropsController,
+                    maxLength: 500,
                     decoration: const InputDecoration(
                       hintText: 'e.g. Wheat, Cotton',
                     ),
@@ -255,12 +286,13 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                   _label('Contact Number'),
                   TextFormField(
                     controller: _contactController,
+                    maxLength: 25,
                     keyboardType: TextInputType.phone,
                     decoration: const InputDecoration(
                       hintText: '+92 3XX XXXXXXX',
                     ),
                     validator: (v) =>
-                    (v == null || v.isEmpty) ? 'Required' : null,
+                        InputValidators.phone(v, pakistaniMobileOnly: true),
                   ),
                 ],
 

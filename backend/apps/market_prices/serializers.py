@@ -1,3 +1,4 @@
+from decimal import Decimal
 from rest_framework import serializers
 from django.utils import timezone
 from .models import Commodity,MarketPrice,MandiMarket,PriceWatch
@@ -40,4 +41,5 @@ class MarketSerializer(serializers.ModelSerializer):
     class Meta: model=MandiMarket; fields=("public_id","name","city","district","province","updated_at")
 class PriceWatchSerializer(serializers.ModelSerializer):
     commodity=serializers.SlugRelatedField(slug_field="public_id",queryset=Commodity.objects.filter(is_active=True))
+    percentage_threshold=serializers.DecimalField(max_digits=5,decimal_places=2,min_value=Decimal("0.01"),max_value=Decimal("100"),required=False,allow_null=True)
     class Meta: model=PriceWatch; fields=("id","commodity","city","district","percentage_threshold","enabled","created_at"); read_only_fields=("id","created_at")

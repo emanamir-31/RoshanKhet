@@ -13,7 +13,7 @@ from apps.feedback.serializers import FeedbackSerializer, ReportSerializer
 from apps.marketplace.models import Listing
 from apps.marketplace.serializers import ListingSerializer
 from .models import AdminAuditLog
-from .serializers import AuditLogSerializer
+from .serializers import AdminCreateSerializer, AdminReasonSerializer, AuditLogSerializer, BroadcastNotificationSerializer
 
 
 def audit(request, action, target, metadata=None):
@@ -262,18 +262,15 @@ class Activate(UserState):
 
 
 class CreateAdminView(SuperAdminBase, views.APIView):
-    @extend_schema(request=OpenApiTypes.OBJECT, responses=UserSerializer)
+    @extend_schema(request=AdminCreateSerializer, responses=UserSerializer)
     def post(self, request):
-        email = (request.data.get("email") or "").strip().lower()
-        password = request.data.get("password") or ""
-        full_name = (request.data.get("full_name") or "").strip()
-        phone = (request.data.get("phone") or "").strip() or None
-        city = (request.data.get("city") or "").strip()
-
-        if not email or not password:
-            return response.Response({"detail": "Email address and password are required."}, status=status.HTTP_400_BAD_REQUEST)
-        if len(password) < 6:
-            return response.Response({"detail": "Password must be at least 6 characters long."}, status=status.HTTP_400_BAD_REQUEST)
+        serializer = AdminCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data["email"]
+        password = serializer.validated_data["password"]
+        full_name = serializer.validated_data["full_name"]
+        phone = serializer.validated_data.get("phone") or None
+        city = serializer.validated_data.get("city", "")
 
         existing_db = User.objects.filter(email__iexact=email).first()
         if existing_db and (existing_db.role in (User.Role.ADMIN, User.Role.SUPER_ADMIN)):
@@ -412,11 +409,14 @@ class ListingModerate(AdminBase, views.APIView):
 
     @extend_schema(request=OpenApiTypes.OBJECT, responses=ListingSerializer)
     def post(self, request, public_id):
+        reason_serializer = AdminReasonSerializer(data=request.data)
+        reason_serializer.is_valid(raise_exception=True)
         item = get_object_or_404(Listing, public_id=public_id)
         if item.status != "PENDING_APPROVAL":
             return response.Response({"status": ["Only pending listings can be moderated."]}, status=400)
         item.status = self.listing_status
-        item.rejection_reason = (request.data.get("rejection_reason") or request.data.get("reason", "")).strip() if self.listing_status == "REJECTED" else ""
+        reason_data = reason_serializer.validated_data
+        item.rejection_reason = (reason_data.get("rejection_reason") or reason_data.get("reason", "")) if self.listing_status == "REJECTED" else ""
         item.approved_by = request.user if self.listing_status == "ACTIVE" else None
         item.approved_at = timezone.now() if self.listing_status == "ACTIVE" else None
         if self.listing_status == "REJECTED" and not item.rejection_reason:
@@ -451,9 +451,11 @@ class ReportState(AdminBase, views.APIView):
 
     @extend_schema(request=OpenApiTypes.OBJECT, responses=ReportSerializer)
     def post(self, request, public_id):
+        reason_serializer = AdminReasonSerializer(data=request.data)
+        reason_serializer.is_valid(raise_exception=True)
         item = get_object_or_404(Report, public_id=public_id)
         item.status = self.report_status
-        item.resolution_notes = request.data.get("resolution_notes", "").strip()
+        item.resolution_notes = reason_serializer.validated_data.get("resolution_notes", "")
         item.reviewed_by = request.user
         item.resolved_at = None if self.report_status == Report.Status.UNDER_REVIEW else timezone.now()
         item.save(update_fields=("status", "resolution_notes", "reviewed_by", "resolved_at", "updated_at"))
@@ -535,9 +537,12 @@ class ActivateComment(ActivateCommunity):
 class DelistListing(AdminBase, views.APIView):
     @extend_schema(request=None, responses=ListingSerializer)
     def post(self, request, public_id):
+        reason_serializer = AdminReasonSerializer(data=request.data)
+        reason_serializer.is_valid(raise_exception=True)
         listing = get_object_or_404(Listing, public_id=public_id)
         listing.status = Listing.Status.REJECTED
-        listing.rejection_reason = request.data.get("rejection_reason", "Delisted by Super Admin")
+        reason_data = reason_serializer.validated_data
+        listing.rejection_reason = reason_data.get("rejection_reason") or reason_data.get("reason") or "Delisted by Super Admin"
         listing.save(update_fields=("status", "rejection_reason", "updated_at"))
         audit(request, "listing.delisted", listing)
         return response.Response(ListingSerializer(listing).data)
@@ -553,15 +558,14 @@ class TogglePriceActive(AdminBase, views.APIView):
 
 
 class BroadcastNotification(AdminBase, views.APIView):
-    @extend_schema(request=None, responses=OpenApiTypes.OBJECT)
+    @extend_schema(request=BroadcastNotificationSerializer, responses=OpenApiTypes.OBJECT)
     def post(self, request):
-        title = (request.data.get("title") or "").strip()
-        body = (request.data.get("body") or "").strip()
-        ntype = request.data.get("type", "SYSTEM")
-        target_role = request.data.get("target_role", "ALL")
-
-        if not title or not body:
-            return response.Response({"detail": "Title and message body are required."}, status=status.HTTP_400_BAD_REQUEST)
+        serializer = BroadcastNotificationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        title = serializer.validated_data["title"]
+        body = serializer.validated_data["body"]
+        ntype = serializer.validated_data["type"]
+        target_role = serializer.validated_data["target_role"]
 
         qs = User.objects.filter(is_active=True)
         if target_role != "ALL":

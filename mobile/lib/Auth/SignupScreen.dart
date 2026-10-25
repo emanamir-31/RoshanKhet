@@ -27,6 +27,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _agreed = false;
   bool _obscurePassword = true;
   bool _isLoading = false;
+  bool _termsError = false;
+  String? _emailAuthError;
+  String? _passwordAuthError;
 
   @override
   void dispose() {
@@ -39,29 +42,37 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   void _handleRegister() async {
     if (_isLoading) return;
+    setState(() {
+      _emailAuthError = null;
+      _passwordAuthError = null;
+    });
     if (!_agreed) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Terms of Service accept karna zaroori hai'),
-        ),
-      );
+      setState(() => _termsError = true);
       return;
     }
     if (_formKey.currentState!.validate()) {
       setState(() => _isLoading = true);
-      if (!await ApiClient().isServerAvailable()) {
+      bool serverAvailable;
+      try {
+        serverAvailable = await ApiClient().isServerAvailable();
+      } catch (_) {
+        serverAvailable = false;
+      }
+      if (!serverAvailable) {
         if (!mounted) return;
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Server is unavailable. Registration is disabled until the backend is running.'),
+            content: Text(
+              'Server is unavailable. Registration is disabled until the backend is running.',
+            ),
           ),
         );
         return;
       }
       try {
         await AuthService().register(
-          email: _emailController.text.trim(),
+          email: _emailController.text.trim().toLowerCase(),
           password: _passwordController.text,
         );
         if (!mounted) return;
@@ -70,8 +81,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
           MaterialPageRoute(
             builder: (_) => ProfileCompletionScreen(
               role: _role,
-              fullName: _nameController.text,
-              phone: _phoneController.text,
+              fullName: _nameController.text.trim(),
+              phone: InputValidators.normalizePakistaniMobile(
+                _phoneController.text,
+              )!,
             ),
           ),
         );
@@ -80,13 +93,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
         setState(() => _isLoading = false);
         String message = 'Registration failed';
         if (e.code == 'email-already-in-use') {
-          message = 'Ye email pehle se registered hai';
+          setState(() => _emailAuthError = 'This email is already registered.');
+          return;
         }
-        if (e.code == 'weak-password') message = 'Password bohot weak hai';
-        if (e.code == 'invalid-email') message = 'Email format sahi nahi hai';
+        if (e.code == 'weak-password') {
+          setState(() => _passwordAuthError = 'Choose a stronger password.');
+          return;
+        }
+        if (e.code == 'invalid-email') {
+          setState(() => _emailAuthError = 'Enter a valid email address.');
+          return;
+        }
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(message)));
+      } catch (_) {
+        if (!mounted) return;
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Registration failed. Please try again.'),
+          ),
+        );
       }
     }
   }
@@ -150,7 +178,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           hintText: 'Enter your full name',
                           prefixIcon: Icon(Icons.person_outline),
                         ),
-                        validator: (v) => InputValidators.requiredText(v, max: 150),
+                        validator: (v) =>
+                            InputValidators.requiredText(v, max: 150),
                       ),
                       const SizedBox(height: 16),
                       const _FieldLabel('Phone Number'),
@@ -163,7 +192,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           hintText: '+92 3XX XXXXXXX',
                           prefixIcon: Icon(Icons.call_outlined),
                         ),
-                        validator: InputValidators.phone,
+                        validator: (value) => InputValidators.phone(
+                          value,
+                          pakistaniMobileOnly: true,
+                        ),
                       ),
                       const SizedBox(height: 16),
                       // Code mein Phone Number ke neche ya jagah par Email Field add karein:
@@ -177,7 +209,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           hintText: 'example@gmail.com',
                           prefixIcon: Icon(Icons.email_outlined),
                         ),
-                        validator: InputValidators.email,
+                        validator: (value) =>
+                            InputValidators.email(value) ?? _emailAuthError,
+                        onChanged: (_) {
+                          if (_emailAuthError != null) {
+                            setState(() => _emailAuthError = null);
+                          }
+                        },
                       ),
                       const SizedBox(height: 16),
                       const _FieldLabel('Password'),
@@ -202,9 +240,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                           ),
                         ),
-                        validator: (value) => value == null || value.trim().isEmpty || value.length < 6
-                            ? 'Min 6 characters'
-                            : null,
+                        validator: (value) =>
+                            _passwordAuthError ??
+                            (value == null || value.isEmpty || value.length < 6
+                                ? 'Min 6 characters'
+                                : null),
+                        onChanged: (_) {
+                          if (_passwordAuthError != null) {
+                            setState(() => _passwordAuthError = null);
+                          }
+                        },
                       ),
                       const SizedBox(height: 16),
                       Row(
@@ -215,8 +260,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             height: 24,
                             child: Checkbox(
                               value: _agreed,
-                              onChanged: (value) =>
-                                  setState(() => _agreed = value ?? false),
+                              onChanged: (value) => setState(() {
+                                _agreed = value ?? false;
+                                _termsError = false;
+                              }),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(4),
                               ),
@@ -254,6 +301,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                         ],
                       ),
+                      if (_termsError)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6, left: 36),
+                          child: Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              'Please agree to the Terms of Service and Privacy Policy to continue.',
+                              style: TextStyle(
+                                color: AppColors.error,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ),
                       const SizedBox(height: 24),
                       AppButton(
                         label: 'Create Account',

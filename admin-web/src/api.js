@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { auth } from './firebase';
+import { auth, signOut } from './firebase';
 
 const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim();
 const API_BASE = configuredApiBase || (
@@ -80,9 +80,13 @@ export const authApi = {
     try {
       await api.post('/accounts/admin-logout/');
     } finally {
-      localStorage.removeItem('admin_token');
-      localStorage.removeItem('firebase_token');
-      localStorage.removeItem('admin_user');
+      try {
+        await signOut(auth);
+      } finally {
+        localStorage.removeItem('admin_token');
+        localStorage.removeItem('firebase_token');
+        localStorage.removeItem('admin_user');
+      }
     }
   },
   getMe: async () => {

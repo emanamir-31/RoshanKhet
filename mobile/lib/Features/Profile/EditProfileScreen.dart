@@ -14,20 +14,27 @@ class EditProfileScreen extends StatefulWidget {
 }
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
-  late final _nameController = TextEditingController(text: widget.profile['full_name'] ?? '');
-  late final _phoneController = TextEditingController(text: widget.profile['phone'] ?? '');
-  late final _cityController = TextEditingController(text: widget.profile['city'] ?? '');
-  late final _districtController = TextEditingController(text: widget.profile['district'] ?? '');
-  late final _provinceController = TextEditingController(text: widget.profile['province'] ?? '');
+  final _formKey = GlobalKey<FormState>();
+  late final _nameController = TextEditingController(
+    text: widget.profile['full_name'] ?? '',
+  );
+  late final _phoneController = TextEditingController(
+    text: widget.profile['phone'] ?? '',
+  );
+  late final _cityController = TextEditingController(
+    text: widget.profile['city'] ?? '',
+  );
+  late final _districtController = TextEditingController(
+    text: widget.profile['district'] ?? '',
+  );
+  late final _provinceController = TextEditingController(
+    text: widget.profile['province'] ?? '',
+  );
   bool _isSaving = false;
 
   Future<void> _save() async {
     if (_isSaving) return;
-    final errors = <String?>[InputValidators.requiredText(_nameController.text.trim(), max: 150), _phoneController.text.trim().isEmpty ? null : InputValidators.phone(_phoneController.text), _cityController.text.trim().length > 100 ? 'Use at most 100 characters' : null, _districtController.text.trim().length > 100 ? 'Use at most 100 characters' : null, _provinceController.text.trim().length > 100 ? 'Use at most 100 characters' : null];
-    if (errors.any((e) => e != null)) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errors.whereType<String>().first)));
-      return;
-    }
+    if (!_formKey.currentState!.validate()) return;
     setState(() => _isSaving = true);
     try {
       await ProfileService().updateProfile({
@@ -62,19 +69,29 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Edit Profile')),
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        title: const Text('Edit Profile'),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(20),
-        child: ListView(
-          children: [
-            _field('Full Name', _nameController),
-            _field('Phone', _phoneController),
-            _field('City', _cityController),
-            _field('District', _districtController),
-            _field('Province', _provinceController),
-            const SizedBox(height: 20),
-            AppButton(label: 'Save Changes', isLoading: _isSaving, onPressed: _save),
-          ],
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            children: [
+              _field('Full Name', _nameController),
+              _field('Phone', _phoneController),
+              _field('City', _cityController),
+              _field('District', _districtController),
+              _field('Province', _provinceController),
+              const SizedBox(height: 20),
+              AppButton(
+                label: 'Save Changes',
+                isLoading: _isSaving,
+                onPressed: _save,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -86,9 +103,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          ),
           const SizedBox(height: 6),
-          TextField(controller: controller, maxLength: controller == _nameController ? 150 : 100, keyboardType: controller == _phoneController ? TextInputType.phone : TextInputType.text),
+          TextFormField(
+            controller: controller,
+            maxLength: controller == _nameController
+                ? 150
+                : (controller == _phoneController ? 30 : 100),
+            keyboardType: controller == _phoneController
+                ? TextInputType.phone
+                : TextInputType.text,
+            validator: controller == _nameController
+                ? (value) => InputValidators.requiredText(value, max: 150)
+                : controller == _phoneController
+                ? (value) => InputValidators.phone(value, required: false)
+                : (value) => InputValidators.optionalText(value, max: 100),
+          ),
         ],
       ),
     );

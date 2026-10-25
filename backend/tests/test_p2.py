@@ -29,6 +29,7 @@ def test_admin_approval_rejection_visibility_and_my_listings():
     farmer=user("farmer@example.com","FARMER"); buyer=user("buyer@example.com","BUYER"); admin=user("admin@example.com","ADMIN"); pending=listing(farmer); rejected=listing(farmer,title="Rejected")
     assert auth(farmer).post(f"/api/admin/listings/{pending.public_id}/approve/").status_code==403
     approved=auth(admin).post(f"/api/admin/listings/{pending.public_id}/approve/"); assert approved.status_code==200; pending.refresh_from_db(); assert pending.status=="ACTIVE" and pending.approved_by==admin and pending.approved_at
+    assert auth(admin).post(f"/api/admin/listings/{rejected.public_id}/reject/",{"rejection_reason":"x"*2001}).status_code==400
     denied=auth(admin).post(f"/api/admin/listings/{rejected.public_id}/reject/",{"rejection_reason":"Incomplete details"}); assert denied.status_code==200; rejected.refresh_from_db(); assert rejected.status=="REJECTED" and rejected.rejection_reason=="Incomplete details"
     public=auth(buyer).get("/api/marketplace/listings/").data["results"]; assert [x["public_id"] for x in public]==[str(pending.public_id)]
     mine=auth(farmer).get("/api/marketplace/my-listings/").data["results"]; assert {x["status"] for x in mine}=={"ACTIVE","REJECTED"}
@@ -43,8 +44,9 @@ def test_listing_ownership_filters_material_reapproval_and_deactivation():
 def test_order_reservation_snapshots_visibility_and_sold_state():
     farmer=user("farmer@example.com","FARMER"); buyer=user("buyer@example.com","BUYER"); stranger=user("stranger@example.com","BUYER"); expert=user("expert@example.com","EXPERT"); pending=listing(farmer); active=listing(farmer,"ACTIVE",quantity=2,price=125)
     assert place(buyer,pending).status_code==400 and place(buyer,active,"0").status_code==400 and place(buyer,active,"3").status_code==400
-    result=auth(buyer).post("/api/orders/",{"listing":str(active.public_id),"quantity":"2","buyer":str(stranger.public_id),"seller":str(stranger.public_id),"unit_price":"1","total_amount":"1"}); assert result.status_code==201
-    order=Order.objects.get(public_id=result.data["public_id"]); active.refresh_from_db(); assert order.buyer==buyer and order.seller==farmer and order.unit_price==Decimal("125") and order.total_amount==Decimal("250") and active.quantity==0 and active.status=="SOLD"
+    invalid_phone=auth(buyer).post("/api/orders/",{"listing":str(active.public_id),"quantity":"1","contact_phone":"123"}); assert invalid_phone.status_code==400
+    result=auth(buyer).post("/api/orders/",{"listing":str(active.public_id),"quantity":"2","buyer":str(stranger.public_id),"seller":str(stranger.public_id),"unit_price":"1","total_amount":"1","contact_phone":"0300 1234567"}); assert result.status_code==201
+    order=Order.objects.get(public_id=result.data["public_id"]); active.refresh_from_db(); assert order.buyer==buyer and order.seller==farmer and order.unit_price==Decimal("125") and order.total_amount==Decimal("250") and order.contact_phone=="+923001234567" and active.quantity==0 and active.status=="SOLD"
     active.price=999; active.save(); order.refresh_from_db(); assert order.unit_price==125
     assert auth(stranger).get(f"/api/orders/{order.public_id}/").status_code==404 and auth(expert).get("/api/orders/").status_code==403
 

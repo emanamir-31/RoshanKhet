@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../Core/Constants/AppColors.dart';
 import '../Core/Network/ApiClient.dart';
+import '../Core/Network/ProfileService.dart';
 import '../Core/Routing/RouteNames.dart';
 
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key, this.serverCheck});
+  const SplashScreen({super.key, this.serverCheck, this.restoreRole});
   final Future<bool> Function()? serverCheck;
+  final Future<String?> Function()? restoreRole;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -26,9 +30,43 @@ class _SplashScreenState extends State<SplashScreen> {
       _checking = true;
       _serverUnavailable = false;
     });
-    final available = await (widget.serverCheck?.call() ?? ApiClient().isServerAvailable());
+    final available =
+        await (widget.serverCheck?.call() ?? ApiClient().isServerAvailable());
     if (!mounted) return;
     if (available) {
+      try {
+        final role = widget.restoreRole != null
+            ? await widget.restoreRole!()
+            : await _restoreRole();
+        if (!mounted) return;
+        if (role == 'farmer' || role == 'buyer') {
+          Navigator.of(context).pushReplacementNamed(
+            role == 'buyer' ? RouteNames.buyerHome : RouteNames.dashboard,
+          );
+          return;
+        }
+      } on DioException catch (error) {
+        if (error.response?.statusCode == 401 ||
+            error.response?.statusCode == 403) {
+          await FirebaseAuth.instance.signOut();
+          if (!mounted) return;
+          Navigator.of(context).pushReplacementNamed(RouteNames.login);
+          return;
+        }
+        if (!mounted) return;
+        setState(() {
+          _checking = false;
+          _serverUnavailable = true;
+        });
+        return;
+      } catch (_) {
+        if (!mounted) return;
+        setState(() {
+          _checking = false;
+          _serverUnavailable = true;
+        });
+        return;
+      }
       Navigator.of(context).pushReplacementNamed(RouteNames.language);
       return;
     }
@@ -36,6 +74,14 @@ class _SplashScreenState extends State<SplashScreen> {
       _checking = false;
       _serverUnavailable = true;
     });
+  }
+
+  Future<String?> _restoreRole() async {
+    final firebaseUser = await FirebaseAuth.instance.authStateChanges().first;
+    if (firebaseUser == null) return null;
+    final profile = await ProfileService().getMe();
+    final role = (profile['role'] as String?)?.toLowerCase();
+    return role == 'farmer' || role == 'buyer' ? role : null;
   }
 
   @override

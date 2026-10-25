@@ -44,6 +44,8 @@ class RatingSerializer(serializers.ModelSerializer):
 
 
 class FeedbackSerializer(serializers.ModelSerializer):
+    subject = serializers.CharField(max_length=180)
+    message = serializers.CharField(max_length=5000)
     resolved_by = serializers.SlugRelatedField(slug_field="public_id", read_only=True)
 
     class Meta:

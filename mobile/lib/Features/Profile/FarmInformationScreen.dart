@@ -14,6 +14,7 @@ class FarmInformationScreen extends StatefulWidget {
 }
 
 class _FarmInformationScreenState extends State<FarmInformationScreen> {
+  final _formKey = GlobalKey<FormState>();
   List<dynamic> _farms = [];
   bool _isLoading = true;
   bool _showForm = false;
@@ -36,7 +37,11 @@ class _FarmInformationScreenState extends State<FarmInformationScreen> {
     try {
       final data = await FarmService().getFarms();
       if (!mounted) return;
-      setState(() { _farms = data; _isLoading = false; _showForm = data.isEmpty; });
+      setState(() {
+        _farms = data;
+        _isLoading = false;
+        _showForm = data.isEmpty;
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() => _isLoading = false);
@@ -45,11 +50,7 @@ class _FarmInformationScreenState extends State<FarmInformationScreen> {
 
   Future<void> _submit() async {
     if (_isSaving) return;
-    final errors = <String?>[InputValidators.requiredText(_nameController.text.trim(), max: 150), InputValidators.decimal(_areaController.text), _cityController.text.trim().length > 100 ? 'Use at most 100 characters' : null, InputValidators.requiredText(_districtController.text.trim(), max: 100), InputValidators.requiredText(_provinceController.text.trim(), max: 100)];
-    if (errors.any((e) => e != null)) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errors.whereType<String>().first)));
-      return;
-    }
+    if (!_formKey.currentState!.validate()) return;
     setState(() => _isSaving = true);
     try {
       await FarmService().createFarm(
@@ -62,7 +63,10 @@ class _FarmInformationScreenState extends State<FarmInformationScreen> {
       );
       if (!mounted) return;
       _load();
-      setState(() { _isSaving = false; _showForm = false; });
+      setState(() {
+        _isSaving = false;
+        _showForm = false;
+      });
     } on DioException catch (e) {
       if (!mounted) return;
       setState(() => _isSaving = false);
@@ -86,66 +90,114 @@ class _FarmInformationScreenState extends State<FarmInformationScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Farm Information')),
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        title: const Text('Farm Information'),
+      ),
       body: _isLoading
           ? const AppLoader()
           : Padding(
-        padding: const EdgeInsets.all(20),
-        child: _showForm ? _buildForm() : _buildList(),
-      ),
+              padding: const EdgeInsets.all(20),
+              child: _showForm ? _buildForm() : _buildList(),
+            ),
     );
   }
 
   Widget _buildList() {
     return ListView(
       children: [
-        ..._farms.map((f) => Card(
-          child: ListTile(
-            title: Text(f['name'] ?? ''),
-            subtitle: Text('${f['area']} ${f['area_unit']} · ${f['city']}, ${f['province']}'),
+        ..._farms.map(
+          (f) => Card(
+            child: ListTile(
+              title: Text(f['name'] ?? ''),
+              subtitle: Text(
+                '${f['area']} ${f['area_unit']} · ${f['city']}, ${f['province']}',
+              ),
+            ),
           ),
-        )),
+        ),
         const SizedBox(height: 16),
-        AppButton(label: 'Add Another Farm', isOutlined: true, onPressed: () => setState(() => _showForm = true)),
+        AppButton(
+          label: 'Add Another Farm',
+          isOutlined: true,
+          onPressed: () => setState(() => _showForm = true),
+        ),
       ],
     );
   }
 
   Widget _buildForm() {
-    return ListView(
-      children: [
-        _field('Farm Name', _nameController),
-        _field('Area', _areaController, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
-        const Text('Area Unit', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 6),
-        DropdownButtonFormField<String>(
-          initialValue: _areaUnit,
-          items: const [
-            DropdownMenuItem(value: 'ACRE', child: Text('Acre')),
-            DropdownMenuItem(value: 'HECTARE', child: Text('Hectare')),
-            DropdownMenuItem(value: 'KANAL', child: Text('Kanal')),
-          ],
-          onChanged: (v) => setState(() => _areaUnit = v!),
-        ),
-        const SizedBox(height: 16),
-        _field('City', _cityController),
-        _field('District', _districtController),
-        _field('Province', _provinceController),
-        const SizedBox(height: 20),
-        AppButton(label: 'Save Farm', isLoading: _isSaving, onPressed: _submit),
-      ],
+    return Form(
+      key: _formKey,
+      child: ListView(
+        children: [
+          _field('Farm Name', _nameController),
+          _field(
+            'Area',
+            _areaController,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          ),
+          const Text(
+            'Area Unit',
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 6),
+          DropdownButtonFormField<String>(
+            initialValue: _areaUnit,
+            items: const [
+              DropdownMenuItem(value: 'ACRE', child: Text('Acre')),
+              DropdownMenuItem(value: 'HECTARE', child: Text('Hectare')),
+              DropdownMenuItem(value: 'KANAL', child: Text('Kanal')),
+            ],
+            onChanged: (v) => setState(() => _areaUnit = v!),
+          ),
+          const SizedBox(height: 16),
+          _field('City', _cityController),
+          _field('District', _districtController),
+          _field('Province', _provinceController),
+          const SizedBox(height: 20),
+          AppButton(
+            label: 'Save Farm',
+            isLoading: _isSaving,
+            onPressed: _submit,
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _field(String label, TextEditingController controller, {TextInputType? keyboardType}) {
+  Widget _field(
+    String label,
+    TextEditingController controller, {
+    TextInputType? keyboardType,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          ),
           const SizedBox(height: 6),
-          TextField(controller: controller, keyboardType: keyboardType, maxLength: controller == _areaController ? 13 : (controller == _nameController ? 150 : 100)),
+          TextFormField(
+            controller: controller,
+            keyboardType: keyboardType,
+            maxLength: controller == _areaController
+                ? 13
+                : (controller == _nameController ? 150 : 100),
+            validator: controller == _areaController
+                ? (value) => InputValidators.decimal(value)
+                : controller == _nameController ||
+                      controller == _districtController ||
+                      controller == _provinceController
+                ? (value) => InputValidators.requiredText(
+                    value,
+                    max: controller == _nameController ? 150 : 100,
+                  )
+                : (value) => InputValidators.optionalText(value, max: 100),
+          ),
         ],
       ),
     );

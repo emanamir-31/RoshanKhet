@@ -104,4 +104,10 @@ mobile/macos/.symlinks/
 *.bak
 *.orig
 *.rej
+/tools/chromedriver/
 backend/firebase-credentials.json
+backend/firebase-key.json
+backend/firebase-credentials*.json
+.firebase-cli-state/
+firebase-debug.log
+ui-debug.log

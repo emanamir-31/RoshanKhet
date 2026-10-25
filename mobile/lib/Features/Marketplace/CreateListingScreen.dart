@@ -292,7 +292,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                   maxLength: 20,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                             decoration: const InputDecoration(hintText: '3950'),
-                            validator: (v) => InputValidators.decimal(v, allowZero: false, wholeDigits: 10),
+                            validator: (v) => InputValidators.decimal(v, allowZero: true, wholeDigits: 10),
                           ),
                         ],
                       ),

@@ -9,7 +9,19 @@ Django REST Framework foundation for the Roshan Khet mobile and administration c
 3. Run `python manage.py migrate` and `python manage.py seed_initial_data`.
 4. Start with `python manage.py runserver`.
 
-For an explicitly opted-in local/test fallback, set `USE_SQLITE=True`; production settings always use PostgreSQL. Swagger is available at `/api/docs/`.
+Development, production, and backend tests use PostgreSQL through `DATABASE_URL`. There is no SQLite fallback; database connection failures are reported directly. Swagger is available at `/api/docs/`.
+
+### Firebase Auth Emulator integration smoke
+
+Run the Auth Emulator locally with Firebase project `demo-roshankhet` on `127.0.0.1:9099`. Set `ROSHAN_POSTGRES_TEST_URL` to a PostgreSQL URL for a dedicated, non-superuser test role that has `CREATEDB` but not `CREATEROLE`, and connects to the `postgres` maintenance database. The smoke script creates a uniquely named `roshan_khet_auth_smoke_<random>` database, applies migrations, runs the checks, and drops only that generated database on exit. Do not use an application or production credential for this role.
+
+```powershell
+$env:ROSHAN_POSTGRES_TEST_URL = 'postgresql://<test-role>:<secret>@127.0.0.1:5432/postgres'
+python scripts/firebase_auth_emulator_smoke.py
+Remove-Item Env:ROSHAN_POSTGRES_TEST_URL
+```
+
+The smoke script refuses missing/non-PostgreSQL URLs, the wrong maintenance database, and privileged roles. Firebase emulator checks require the emulator to be running separately; the script never falls back to SQLite.
 
 The disease predictor, market source, and FCM sender are adapter placeholders. Weather supports the live Open-Meteo provider described below.
 

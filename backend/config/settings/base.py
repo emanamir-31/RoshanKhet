@@ -1,6 +1,7 @@
 from pathlib import Path
 import os
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "Roshan Khet API",
@@ -29,6 +30,8 @@ TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "DIR
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 DATABASES = {"default": env.db("DATABASE_URL", default="postgresql://postgres:postgres@localhost:5432/roshan_khet")}
+if DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
+    raise ImproperlyConfigured("Roshan Khet requires PostgreSQL; configure DATABASE_URL with a PostgreSQL URL.")
 AUTH_PASSWORD_VALIDATORS = [{"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"}, {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"}, {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"}, {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"}]
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "Asia/Karachi"
@@ -68,6 +71,7 @@ CORS_ALLOWED_ORIGINS=env.list("CORS_ALLOWED_ORIGINS",default=[])
 CORS_ALLOW_ALL_ORIGINS = env.bool("CORS_ALLOW_ALL_ORIGINS", default=DEBUG)
 CSRF_TRUSTED_ORIGINS=env.list("CSRF_TRUSTED_ORIGINS",default=[])
 FIREBASE_PROJECT_ID=env("FIREBASE_PROJECT_ID",default="roshan-khet")
+FIREBASE_AUTH_EMULATOR_HOST=env("FIREBASE_AUTH_EMULATOR_HOST",default="")
 FIREBASE_CREDENTIALS_PATH=env("FIREBASE_CREDENTIALS_PATH",default="")
 FIREBASE_CREDENTIALS_JSON=env("FIREBASE_CREDENTIALS_JSON",default="")
 FIREBASE_CHECK_REVOKED=env.bool("FIREBASE_CHECK_REVOKED",default=True)

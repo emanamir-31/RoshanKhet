@@ -12,6 +12,7 @@ import 'package:roshan_khet/Features/Inventory/InventoryScreen.dart';
 import 'package:roshan_khet/Features/Language/LanguageSelectionScreen.dart';
 import 'package:roshan_khet/Features/SplashScreen.dart';
 import 'package:roshan_khet/Core/Theme/AppTheme.dart';
+import 'package:roshan_khet/Core/Routing/RouteNames.dart';
 
 void main() {
   setUp(() {
@@ -32,8 +33,11 @@ void main() {
   testWidgets('App starts successfully', (WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: SplashScreen(serverCheck: () async => true),
-        routes: {'/language': (_) => const LanguageSelectionScreen()},
+        home: SplashScreen(
+          serverCheck: () async => true,
+          restoreRole: () async => null,
+        ),
+        routes: {RouteNames.language: (_) => const LanguageSelectionScreen()},
       ),
     );
 
@@ -43,6 +47,45 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(LanguageSelectionScreen), findsOneWidget);
+  });
+
+  testWidgets('restores an authenticated farmer directly to the dashboard', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SplashScreen(
+          serverCheck: () async => true,
+          restoreRole: () async => 'farmer',
+        ),
+        routes: {
+          RouteNames.dashboard: (_) =>
+              const Scaffold(body: Text('Farmer home')),
+        },
+      ),
+    );
+
+    await tester.pumpAndSettle();
+    expect(find.text('Farmer home'), findsOneWidget);
+  });
+
+  testWidgets('restores an authenticated buyer directly to buyer home', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SplashScreen(
+          serverCheck: () async => true,
+          restoreRole: () async => 'buyer',
+        ),
+        routes: {
+          RouteNames.buyerHome: (_) => const Scaffold(body: Text('Buyer home')),
+        },
+      ),
+    );
+
+    await tester.pumpAndSettle();
+    expect(find.text('Buyer home'), findsOneWidget);
   });
 
   final stitchScreens = <String, Widget>{

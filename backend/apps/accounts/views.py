@@ -78,7 +78,7 @@ class AdminLoginView(views.APIView):
     authentication_classes = []
 
     def post(self, request):
-        from django.contrib.auth import authenticate, login
+        from django.contrib.auth import authenticate
         email = (request.data.get("email") or "").strip().lower()
         password = request.data.get("password") or ""
         if not email or not password:
@@ -88,7 +88,6 @@ class AdminLoginView(views.APIView):
             return response.Response({"detail": "Invalid credentials."}, status=status.HTTP_401_UNAUTHORIZED)
         if not (user.is_staff or user.is_superuser or user.role in (User.Role.ADMIN, User.Role.SUPER_ADMIN)):
             return response.Response({"detail": "Access denied. Admin privileges required."}, status=status.HTTP_403_FORBIDDEN)
-        login(request, user)
         return response.Response({
             "detail": "Login successful",
             "user": UserSerializer(user).data
@@ -131,8 +130,18 @@ class FirebaseAuthView(views.APIView):
         if user is None:
             user = User.objects.filter(email__iexact=email).first()
             if user:
+                if user.firebase_uid and user.firebase_uid != firebase_uid:
+                    return response.Response(
+                        {"detail": "This Firebase identity cannot be linked to the existing account."},
+                        status=status.HTTP_409_CONFLICT,
+                    )
+                if not claims.get("email_verified"):
+                    return response.Response(
+                        {"detail": "Email verification is required before linking this Firebase identity."},
+                        status=status.HTTP_403_FORBIDDEN,
+                    )
                 user.firebase_uid = firebase_uid
-                user.email_verified = bool(claims.get("email_verified"))
+                user.email_verified = True
                 user.save(update_fields=("firebase_uid", "email_verified", "updated_at"))
             else:
                 return response.Response(
@@ -149,8 +158,6 @@ class FirebaseAuthView(views.APIView):
                 status=status.HTTP_403_FORBIDDEN
             )
 
-        from django.contrib.auth import login
-        login(request, user)
         user.last_seen = timezone.now()
         user.save(update_fields=("last_seen",))
 

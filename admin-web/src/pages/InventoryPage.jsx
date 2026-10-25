@@ -283,6 +283,7 @@ const InventoryPage = () => {
                 <input
                   type="text"
                   required
+                  maxLength={150}
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   style={{ width: '100%', padding: '0.6rem', borderRadius: '8px', border: '1px solid #E6ECE8' }}
@@ -310,6 +311,7 @@ const InventoryPage = () => {
                   <input
                     type="text"
                     required
+                  maxLength={30}
                     value={formData.unit}
                     onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
                     style={{ width: '100%', padding: '0.6rem', borderRadius: '8px', border: '1px solid #E6ECE8' }}
@@ -328,6 +330,7 @@ const InventoryPage = () => {
                     step="0.01"
                     max="999999999999.99"
                       required
+                      maxLength={15}
                       value={formData.initial_quantity}
                       onChange={(e) => setFormData({ ...formData, initial_quantity: e.target.value })}
                       style={{ width: '100%', padding: '0.6rem', borderRadius: '8px', border: '1px solid #E6ECE8' }}
@@ -343,6 +346,7 @@ const InventoryPage = () => {
                     step="0.01"
                     max="999999999999.99"
                     value={formData.low_stock_threshold}
+                    maxLength={15}
                     onChange={(e) => setFormData({ ...formData, low_stock_threshold: e.target.value })}
                     style={{ width: '100%', padding: '0.6rem', borderRadius: '8px', border: '1px solid #E6ECE8' }}
                   />
@@ -354,6 +358,7 @@ const InventoryPage = () => {
                 <input
                   type="text"
                   value={formData.storage_location}
+                  maxLength={200}
                   onChange={(e) => setFormData({ ...formData, storage_location: e.target.value })}
                   style={{ width: '100%', padding: '0.6rem', borderRadius: '8px', border: '1px solid #E6ECE8' }}
                   placeholder="e.g. Multan Warehouse Shed B"

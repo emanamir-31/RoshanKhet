@@ -20,7 +20,7 @@ const Login = ({ onLoginSuccess }) => {
 
     try {
       // 1. Authenticate with Firebase Authentication Client SDK
-      const userCredential = await signInWithEmailAndPassword(auth, email.trim(), password);
+      const userCredential = await signInWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
       const idToken = await userCredential.user.getIdToken();
       localStorage.setItem('firebase_token', idToken);
 
@@ -28,7 +28,6 @@ const Login = ({ onLoginSuccess }) => {
       const res = await authApi.firebaseLogin(idToken);
       onLoginSuccess(res.user);
     } catch (err) {
-      console.error('Firebase authentication failed:', err);
       localStorage.removeItem('firebase_token');
       if (err.response?.data?.detail) {
         setError(err.response.data.detail);
@@ -146,6 +145,7 @@ const Login = ({ onLoginSuccess }) => {
                 <input
                   type="email"
                   required
+                  maxLength={254}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@roshankhet.com"

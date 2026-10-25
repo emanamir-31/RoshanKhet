@@ -556,6 +556,7 @@ const Users = () => {
                 <input
                   type="text"
                   required
+                  maxLength={150}
                   value={adminForm.full_name}
                   onChange={(e) => setAdminForm({ ...adminForm, full_name: e.target.value })}
                   style={{ width: '100%', padding: '0.6rem', borderRadius: '8px', border: '1px solid #E6ECE8' }}
@@ -568,6 +569,7 @@ const Users = () => {
                 <input
                   type="email"
                   required
+                  maxLength={254}
                   value={adminForm.email}
                   onChange={(e) => setAdminForm({ ...adminForm, email: e.target.value })}
                   style={{ width: '100%', padding: '0.6rem', borderRadius: '8px', border: '1px solid #E6ECE8' }}
@@ -580,6 +582,7 @@ const Users = () => {
                 <input
                   type="password"
                   required
+                  minLength={6}
                   value={adminForm.password}
                   onChange={(e) => setAdminForm({ ...adminForm, password: e.target.value })}
                   style={{ width: '100%', padding: '0.6rem', borderRadius: '8px', border: '1px solid #E6ECE8' }}
@@ -591,7 +594,8 @@ const Users = () => {
                 <div>
                   <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#1C2A24', marginBottom: '0.3rem' }}>Phone Number</label>
                   <input
-                    type="text"
+                    type="tel"
+                    maxLength={30}
                     value={adminForm.phone}
                     onChange={(e) => setAdminForm({ ...adminForm, phone: e.target.value })}
                     style={{ width: '100%', padding: '0.6rem', borderRadius: '8px', border: '1px solid #E6ECE8' }}
@@ -603,6 +607,7 @@ const Users = () => {
                   <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#1C2A24', marginBottom: '0.3rem' }}>City</label>
                   <input
                     type="text"
+                    maxLength={100}
                     value={adminForm.city}
                     onChange={(e) => setAdminForm({ ...adminForm, city: e.target.value })}
                     style={{ width: '100%', padding: '0.6rem', borderRadius: '8px', border: '1px solid #E6ECE8' }}

@@ -36,13 +36,28 @@ def _safe_token_metadata(token):
 
 
 def _firebase_app():
+    emulator_host = settings.FIREBASE_AUTH_EMULATOR_HOST
+    if emulator_host and (
+        not settings.DEBUG or not settings.FIREBASE_PROJECT_ID.startswith("demo-")
+    ):
+        raise RuntimeError(
+            "Firebase Auth Emulator requires DEBUG mode and a demo-* Firebase project ID."
+        )
     if firebase_admin._apps:
-        return firebase_admin.get_app()
+        app = firebase_admin.get_app()
+        if emulator_host and app.project_id != settings.FIREBASE_PROJECT_ID:
+            raise RuntimeError("Firebase app project does not match the emulator project.")
+        return app
 
     options = {"projectId": settings.FIREBASE_PROJECT_ID} if settings.FIREBASE_PROJECT_ID else None
     raw_json = settings.FIREBASE_CREDENTIALS_JSON
     path = settings.FIREBASE_CREDENTIALS_PATH
     try:
+        if emulator_host:
+            # The Admin SDK selects its emulator-only fake credential from
+            # FIREBASE_AUTH_EMULATOR_HOST. Never load local/cloud credentials
+            # for a demo project emulator run.
+            return firebase_admin.initialize_app(options=options)
         if raw_json:
             credential = credentials.Certificate(json.loads(raw_json))
         elif path:
@@ -81,12 +96,12 @@ def extract_bearer_token(request):
 
 
 def verify_firebase_token(token):
-    has_credentials = bool(
-        settings.FIREBASE_CREDENTIALS_JSON or settings.FIREBASE_CREDENTIALS_PATH
-    )
-    check_revoked = settings.FIREBASE_CHECK_REVOKED and has_credentials
     try:
-        claims = auth.verify_id_token(token, app=_firebase_app(), check_revoked=check_revoked)
+        claims = auth.verify_id_token(
+            token,
+            app=_firebase_app(),
+            check_revoked=settings.FIREBASE_CHECK_REVOKED,
+        )
     except auth.ExpiredIdTokenError as exc:
         raise AuthenticationFailed("The Firebase ID token has expired.", code="firebase_token_expired") from exc
     except auth.RevokedIdTokenError as exc:

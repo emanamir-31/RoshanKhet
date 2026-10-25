@@ -142,6 +142,8 @@ const Settings = ({ user, onUpdateUser }) => {
               </label>
               <input
                 type="text"
+                required
+                maxLength={150}
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 style={{ width: '100%', padding: '0.65rem', borderRadius: '10px', border: '1px solid #E6ECE8', outline: 'none' }}
@@ -222,6 +224,7 @@ const Settings = ({ user, onUpdateUser }) => {
               <input
                 type="password"
                 required
+                minLength={6}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="••••••••"
@@ -236,6 +239,7 @@ const Settings = ({ user, onUpdateUser }) => {
               <input
                 type="password"
                 required
+                minLength={6}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="••••••••"

@@ -80,6 +80,18 @@ def test_price_ingestion_notifies_matching_watch_once_on_meaningful_change():
     ingest(PriceProvider("110")); assert Notification.objects.filter(user=buyer,type="PRICE").count()==1
 
 
+def test_price_watch_threshold_enforces_client_range_server_side():
+    buyer=user("watch-buyer@example.com","BUYER")
+    ingest(PriceProvider("100"))
+    from apps.market_prices.models import Commodity
+    commodity=str(Commodity.objects.get(slug="wheat").public_id)
+    api=client(buyer)
+    for value in ("0", "-1", "100.01", "1000", "1.234"):
+        assert api.post("/api/market-prices/watches/", {"commodity":commodity,"percentage_threshold":value}).status_code==400
+    assert api.post("/api/market-prices/watches/", {"commodity":commodity,"percentage_threshold":"0.01","city":"Lahore"}).status_code==201
+    assert api.post("/api/market-prices/watches/", {"commodity":commodity,"percentage_threshold":"100","city":"Multan"}).status_code==201
+
+
 def test_failed_price_provider_preserves_existing_prices():
     ingest(PriceProvider("100"))
     class FailedProvider:

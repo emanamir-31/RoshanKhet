@@ -14,28 +14,54 @@ import ModerationPage from './pages/ModerationPage';
 import AuditLogsPage from './pages/AuditLogsPage';
 import Settings from './pages/Settings';
 import { authApi } from './api';
+import { auth, onAuthStateChanged } from './firebase';
 
 function App() {
-  const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('admin_user');
-    return saved ? JSON.parse(saved) : null;
-  });
+  const [user, setUser] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
   const [activeTab, setActiveTab] = useState('dashboard');
 
   useEffect(() => {
-    // Verify authentication status with backend
-    authApi
-      .getMe()
-      .then((data) => {
+    let active = true;
+    let validation = 0;
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      const currentValidation = ++validation;
+      setAuthReady(false);
+      if (!firebaseUser) {
+        setUser(null);
+        localStorage.removeItem('firebase_token');
+        localStorage.removeItem('admin_user');
+        if (active && currentValidation === validation) setAuthReady(true);
+        return;
+      }
+
+      try {
+        const token = await firebaseUser.getIdToken();
+        if (!active || currentValidation !== validation) return;
+        localStorage.setItem('firebase_token', token);
+        const data = await authApi.getMe();
+        if (!active || currentValidation !== validation) return;
         if (data && (data.role === 'ADMIN' || data.role === 'SUPER_ADMIN' || data.is_staff || data.is_superuser)) {
           setUser(data);
           localStorage.setItem('admin_user', JSON.stringify(data));
+        } else {
+          setUser(null);
+          localStorage.removeItem('admin_user');
         }
-      })
-      .catch(() => {
+      } catch {
+        if (!active || currentValidation !== validation) return;
         setUser(null);
+        localStorage.removeItem('firebase_token');
         localStorage.removeItem('admin_user');
-      });
+      } finally {
+        if (active && currentValidation === validation) setAuthReady(true);
+      }
+    });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, []);
 
   const handleLoginSuccess = (userData) => {
@@ -51,7 +77,12 @@ function App() {
     }
     setUser(null);
     localStorage.removeItem('admin_user');
+    localStorage.removeItem('firebase_token');
   };
+
+  if (!authReady) {
+    return <div role="status" aria-busy="true">Checking authentication…</div>;
+  }
 
   if (!user) {
     return <Login onLoginSuccess={handleLoginSuccess} />;

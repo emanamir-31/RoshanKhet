@@ -45,6 +45,12 @@ def test_community_roles_ownership_comments_likes_and_filters():
     assert client(buyer).patch(f"/api/community/posts/{post.public_id}/", {"content": "Hijacked"}).status_code == 404
     comment = client(buyer).post(f"/api/community/posts/{post.public_id}/comments/", {"content": "Useful"})
     assert comment.status_code == 201
+    assert client(buyer).post(
+        f"/api/community/posts/{post.public_id}/comments/", {"content": "x" * 5001}
+    ).status_code == 400
+    assert client(buyer).post(
+        f"/api/community/posts/{post.public_id}/comments/", {"content": "   "}
+    ).status_code == 400
     assert client(farmer).patch(f"/api/community/comments/{comment.data['public_id']}/", {"content": "Changed"}).status_code == 404
     like_url = f"/api/community/posts/{post.public_id}/like/"
     assert client(expert).post(like_url).status_code == 201
@@ -53,6 +59,22 @@ def test_community_roles_ownership_comments_likes_and_filters():
     assert client(expert).delete(like_url).status_code == 204
     filtered = client(farmer).get("/api/community/posts/?topic=HEALTH&crop_type=Wheat&search=Crop")
     assert filtered.status_code == 200 and filtered.data["count"] == 3
+
+
+def test_community_and_feedback_required_text_and_maximum_lengths():
+    farmer = make_user("validation-p4@example.com")
+    api = client(farmer)
+    assert api.post("/api/community/posts/", {"title": "   ", "content": "Valid"}).status_code == 400
+    assert api.post("/api/community/posts/", {"title": "x" * 181, "content": "Valid"}).status_code == 400
+    assert api.post("/api/community/posts/", {"title": "علی", "content": "x" * 5001}).status_code == 400
+    good_post = api.post("/api/community/posts/", {"title": "  مدد  ", "content": "  متن  "})
+    assert good_post.status_code == 201
+    assert good_post.data["title"] == "مدد" and good_post.data["content"] == "متن"
+
+    payload = {"category": "SUGGESTION", "subject": "Valid", "message": "Useful"}
+    assert api.post("/api/feedback/", {**payload, "subject": "   "}).status_code == 400
+    assert api.post("/api/feedback/", {**payload, "subject": "x" * 181}).status_code == 400
+    assert api.post("/api/feedback/", {**payload, "message": "x" * 5001}).status_code == 400
 
 
 def test_admin_community_moderation_soft_deactivates():
@@ -108,6 +130,9 @@ def test_feedback_scope_reports_and_admin_resolution():
     invalid = {"target_type": "USER", "reported_user": str(other.public_id), "listing": str(listing.public_id), "reason": "Invalid"}
     assert client(farmer).post("/api/feedback/reports/", invalid).status_code == 400
     report = Report.objects.first()
+    assert client(admin).post(
+        f"/api/admin/reports/{report.public_id}/resolve/", {"resolution_notes": "x" * 2001}
+    ).status_code == 400
     assert client(farmer).post(f"/api/admin/reports/{report.public_id}/resolve/", {}).status_code == 403
     assert client(admin).post(f"/api/admin/reports/{report.public_id}/review/", {}).data["status"] == "UNDER_REVIEW"
     assert client(admin).post(f"/api/admin/reports/{report.public_id}/resolve/", {"resolution_notes": "Reviewed"}).data["status"] == "RESOLVED"
