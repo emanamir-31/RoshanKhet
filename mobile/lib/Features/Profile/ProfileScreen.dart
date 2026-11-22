@@ -12,7 +12,8 @@ import '../Forums/ForumsScreen.dart';
 import '../../Core/Routing/RouteNames.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.signOut});
+  final Future<void> Function()? signOut;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -21,6 +22,9 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   Map<String, dynamic>? _profile;
   bool _isLoading = true;
+  bool _loggingOut = false;
+  bool _signingOut = false;
+  String? _error;
 
   @override
   void initState() {
@@ -29,11 +33,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _load() async {
+    if (mounted) setState(() { _isLoading = true; _error = null; });
     try {
       final data = await ProfileService().getMe();
       if (mounted) setState(() { _profile = data; _isLoading = false; });
     } catch (e) {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) setState(() { _isLoading = false; _error = 'Could not load your profile. Tap to retry.'; });
     }
   }
 
@@ -55,6 +60,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             : ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            if (_error != null)
+              ListTile(title: Text(_error!), trailing: const Icon(Icons.refresh), onTap: _load),
             Center(
               child: Column(
                 children: [
@@ -100,34 +107,46 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  void _confirmLogout(BuildContext context) {
-    showDialog(
+  Future<void> _confirmLogout(BuildContext context) async {
+    if (_loggingOut) return;
+    setState(() => _loggingOut = true);
+    final confirmed = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Logout?'),
         content: const Text('Are you sure you want to logout?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
           TextButton(
-            onPressed: () async {
-              Navigator.pop(context);
-              await AuthService().logout();
-              if (!context.mounted) return;
-              Navigator.of(context).pushNamedAndRemoveUntil(RouteNames.login, (route) => false);
-            },
+            onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Logout', style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
     );
+    if (!context.mounted) return;
+    if (confirmed != true) { setState(() => _loggingOut = false); return; }
+    setState(() => _signingOut = true);
+    try {
+      await (widget.signOut ?? AuthService().logout)();
+      if (!context.mounted) return;
+      setState(() => _profile = null);
+      Navigator.of(context).pushNamedAndRemoveUntil(RouteNames.login, (route) => false);
+    } catch (_) {
+      if (!context.mounted) return;
+      setState(() { _loggingOut = false; _signingOut = false; });
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not sign out. Please try again.')));
+    }
   }
 
   Widget _tile(BuildContext context, IconData icon, String label, VoidCallback onTap, {Color? color}) {
     return ListTile(
       leading: Icon(icon, color: color ?? AppColors.textPrimary),
       title: Text(label, style: TextStyle(fontSize: 14, color: color ?? AppColors.textPrimary)),
-      trailing: color == null ? const Icon(Icons.chevron_right, size: 18, color: AppColors.textSecondary) : null,
-      onTap: onTap,
+      trailing: label == 'Logout' && _signingOut
+          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+          : color == null ? const Icon(Icons.chevron_right, size: 18, color: AppColors.textSecondary) : null,
+      onTap: label == 'Logout' && _loggingOut ? null : onTap,
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppLoader.dart';
 import '../../Core/Widgets/AppErrorState.dart';
@@ -29,9 +30,11 @@ class _ForumsScreenState extends State<ForumsScreen> {
     setState(() { _isLoading = true; _error = null; });
     try {
       final data = await CommunityService().getPosts();
+      if (!mounted) return;
       setState(() { _posts = data; _isLoading = false; });
     } catch (e) {
-      setState(() { _error = e.toString(); _isLoading = false; });
+      if (!mounted) return;
+      setState(() { _error = InputValidators.apiError(e); _isLoading = false; });
     }
   }
 

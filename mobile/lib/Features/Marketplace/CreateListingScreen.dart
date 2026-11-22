@@ -1,7 +1,7 @@
 import '../../Core/Validation/input_validators.dart';
-import 'dart:io';
+import '../../Core/Widgets/pakistan_location_fields.dart';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
@@ -29,6 +29,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
   final _districtController = TextEditingController();
   final _provinceController = TextEditingController();
   bool _isSaving = false;
+  bool _isPicking = false;
 
   final _picker = ImagePicker();
   final List<XFile> _images = [];
@@ -40,7 +41,8 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
   };
 
   Future<void> _showImageSourceSheet() async {
-    if (_isSaving || _images.length >= _maxImages) return;
+    if (_isSaving || _isPicking || _images.length >= _maxImages) return;
+    setState(() => _isPicking = true);
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
       backgroundColor: AppColors.surface,
@@ -68,12 +70,13 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
       ),
     );
 
-    if (source == null) return;
+    if (!mounted) return;
+    if (source == null) { setState(() => _isPicking = false); return; }
 
     try {
     if (source == ImageSource.camera) {
       final picked = await _picker.pickImage(source: ImageSource.camera, imageQuality: 85);
-      if (picked != null && mounted) {
+      if (picked != null && mounted && _images.length < _maxImages) {
         setState(() => _images.add(picked));
       }
     } else {
@@ -85,15 +88,18 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
     }
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not select photos. Check permissions and retry.')));
+    } finally {
+      if (mounted) setState(() => _isPicking = false);
     }
   }
 
   void _removeImage(int index) {
+    if (_isSaving || _isPicking) return;
     setState(() => _images.removeAt(index));
   }
 
   Future<void> _submit() async {
-    if (_isSaving || !_formKey.currentState!.validate()) return;
+    if (_isSaving || _isPicking || !_formKey.currentState!.validate()) return;
     setState(() => _isSaving = true);
     try {
       final publicId = await MarketplaceService().createListing(
@@ -112,7 +118,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
       if (_images.isNotEmpty) {
         try {
           await MarketplaceService().uploadListingImages(publicId, _images);
-        } on DioException {
+        } catch (_) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
@@ -125,11 +131,11 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
 
       if (!mounted) return;
       Navigator.of(context).pop(true);
-    } on DioException catch (e) {
+    } catch (e) {
       if (!mounted) return;
       setState(() => _isSaving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed: ${e.response?.data ?? e.message}')),
+        SnackBar(content: Text(InputValidators.apiError(e))),
       );
     }
   }
@@ -154,11 +160,16 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
-            child: Image.file(
-              File(_images[index].path),
-              width: 90,
-              height: 90,
-              fit: BoxFit.cover,
+            child: SizedBox(
+              width: 90, height: 90,
+              child: FutureBuilder<Uint8List>(
+                future: _images[index].readAsBytes(),
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) return const Icon(Icons.broken_image_outlined);
+                  if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+                  return Image.memory(snapshot.data!, width: 90, height: 90, fit: BoxFit.cover);
+                },
+              ),
             ),
           ),
           Positioned(
@@ -228,6 +239,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
           padding: const EdgeInsets.all(20),
           child: Form(
             key: _formKey,
+      autovalidateMode: AutovalidateMode.onUserInteraction,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -292,7 +304,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                   maxLength: 20,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                             decoration: const InputDecoration(hintText: '3950'),
-                            validator: (v) => InputValidators.decimal(v, allowZero: true, wholeDigits: 10),
+                            validator: (v) => InputValidators.decimal(v, max: 100000000),
                           ),
                         ],
                       ),
@@ -309,7 +321,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                   maxLength: 20,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                             decoration: const InputDecoration(hintText: '200'),
-                            validator: (v) => InputValidators.decimal(v, allowZero: false, wholeDigits: 10),
+                            validator: (v) => InputValidators.decimal(v, max: 100000000),
                           ),
                         ],
                       ),
@@ -328,40 +340,13 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                const Text('City', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 8),
-                TextFormField(
-                  controller: _cityController,
-                  maxLength: 100,
-                  decoration: const InputDecoration(hintText: 'e.g. Islamabad'),
-                  validator: (v) => InputValidators.requiredText(v, max: 100),
-                ),
-                const SizedBox(height: 16),
-
-                const Text('District', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 8),
-                TextFormField(
-                  controller: _districtController,
-                  maxLength: 100,
-                  decoration: const InputDecoration(hintText: 'e.g. Islamabad'),
-                  validator: (v) => InputValidators.requiredText(v, max: 100),
-                ),
-                const SizedBox(height: 16),
-
-                const Text('Province', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 8),
-                TextFormField(
-                  controller: _provinceController,
-                  maxLength: 100,
-                  decoration: const InputDecoration(hintText: 'e.g. Punjab'),
-                  validator: (v) => InputValidators.requiredText(v, max: 100),
-                ),
+                PakistanLocationFields(province: _provinceController, district: _districtController, city: _cityController, enabled: !_isSaving),
                 const SizedBox(height: 28),
 
                 AppButton(
                   label: 'Create Listing',
                   isLoading: _isSaving,
-                  onPressed: _submit,
+                  onPressed: _isPicking ? null : _submit,
                 ),
               ],
             ),

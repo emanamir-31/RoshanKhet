@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:dio/dio.dart';
+import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
 import '../../Core/Network/CommunityService.dart';
@@ -12,18 +12,14 @@ class CreatePostScreen extends StatefulWidget {
 }
 
 class _CreatePostScreenState extends State<CreatePostScreen> {
+  final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _contentController = TextEditingController();
   bool _isSaving = false;
 
   Future<void> _submit() async {
     if (_isSaving) return;
-    if (_titleController.text.trim().isEmpty || _contentController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Title aur content dono zaroori hain')),
-      );
-      return;
-    }
+    if (!_formKey.currentState!.validate()) return;
     setState(() => _isSaving = true);
     try {
       await CommunityService().createPost(
@@ -32,11 +28,11 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       );
       if (!mounted) return;
       Navigator.of(context).pop(true);
-    } on DioException catch (e) {
+    } catch (e) {
       if (!mounted) return;
       setState(() => _isSaving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed: ${e.response?.data ?? e.message}')),
+        SnackBar(content: Text(InputValidators.apiError(e))),
       );
     }
   }
@@ -55,11 +51,15 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       appBar: AppBar(backgroundColor: AppColors.background, title: const Text('New Post')),
       body: Padding(
         padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Form(
+          key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: ListView(
           children: [
-            TextField(
+            TextFormField(
               controller: _titleController,
+              textInputAction: TextInputAction.next,
+              validator: (value) => InputValidators.requiredText(value, min: 3, max: 180),
               maxLength: 180,
               decoration: InputDecoration(
                 hintText: 'Title',
@@ -69,8 +69,9 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            TextField(
+            TextFormField(
               controller: _contentController,
+              validator: (value) => InputValidators.requiredText(value, min: 3, max: 5000),
               maxLength: 5000,
               maxLines: 6,
               decoration: InputDecoration(
@@ -83,6 +84,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             const SizedBox(height: 20),
             AppButton(label: 'Post', isLoading: _isSaving, onPressed: _submit),
           ],
+          ),
         ),
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Network/CommunityService.dart';
 
@@ -13,6 +14,7 @@ class PostDetailScreen extends StatefulWidget {
 class _PostDetailScreenState extends State<PostDetailScreen> {
   List<dynamic> _comments = [];
   bool _isLoading = true;
+  String? _loadError;
   final _commentController = TextEditingController();
   late bool _isLiked = widget.post['is_liked'] == true;
   bool _sending = false, _liking = false;
@@ -24,18 +26,25 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   }
 
   Future<void> _loadComments() async {
+    if (!mounted) return;
+    setState(() { _isLoading = true; _loadError = null; });
     try {
       final data = await CommunityService().getComments(widget.post['public_id']);
       if (!mounted) return;
       setState(() { _comments = data; _isLoading = false; });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _isLoading = false);
+      setState(() { _isLoading = false; _loadError = InputValidators.apiError(e); });
     }
   }
 
   Future<void> _sendComment() async {
-    if (_sending || _commentController.text.trim().isEmpty) return;
+    if (_sending) return;
+    final error = InputValidators.requiredText(_commentController.text, max: 5000);
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+      return;
+    }
     final text = _commentController.text.trim();
     setState(() => _sending = true);
     try {
@@ -89,7 +98,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                     const CircleAvatar(radius: 18, backgroundColor: AppColors.primaryLight,
                         child: Icon(Icons.person, color: AppColors.primary)),
                     const SizedBox(width: 10),
-                    const Text('Community Member', style: TextStyle(fontWeight: FontWeight.bold)),
+                    const Expanded(child: Text('Community Member', style: TextStyle(fontWeight: FontWeight.bold))),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -108,6 +117,8 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                 const SizedBox(height: 10),
                 if (_isLoading)
                   const Center(child: CircularProgressIndicator())
+                else if (_loadError != null)
+                  TextButton(onPressed: _loadComments, child: Text('$_loadError Tap to retry.'))
                 else if (_comments.isEmpty)
                   const Text('No comments yet.', style: TextStyle(color: AppColors.textSecondary, fontSize: 12))
                 else

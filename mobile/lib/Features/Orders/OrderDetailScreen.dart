@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
 import '../../Core/Network/OrderService.dart';
@@ -27,7 +28,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       setState(() => _isCancelling = false);
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Cancel failed: $e')));
+      ).showSnackBar(SnackBar(content: Text(InputValidators.apiError(e))));
     }
   }
 

@@ -2,6 +2,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import '../Config/auth_environment.dart';
 import 'DeviceTokenService.dart';
+import 'ApiClient.dart';
+import '../../Features/Buyer/CartStore.dart';
+import '../Validation/input_validators.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -13,7 +16,7 @@ class AuthService {
   Future<User?> register({required String email, required String password}) async {
     AuthEnvironment.ensureAuthOperationAllowed();
     final credential = await _auth.createUserWithEmailAndPassword(
-      email: email,
+      email: InputValidators.normalizeEmail(email),
       password: password,
     );
     return credential.user;
@@ -22,7 +25,7 @@ class AuthService {
   Future<User?> login({required String email, required String password}) async {
     AuthEnvironment.ensureAuthOperationAllowed();
     final credential = await _auth.signInWithEmailAndPassword(
-      email: email,
+      email: InputValidators.normalizeEmail(email),
       password: password,
     );
     return credential.user;
@@ -55,9 +58,16 @@ class AuthService {
   }
 
   Future<void> logout() async {
-    await PushTokenService().deactivateCurrentToken();
-    await _googleSignIn.signOut();
+    // Optional integrations must not prevent Firebase logout.
+    try {
+      await PushTokenService().deactivateCurrentToken().timeout(const Duration(seconds: 5));
+    } catch (_) { /* Best-effort push cleanup. */ }
     await _auth.signOut();
+    ApiClient().clearSession();
+    CartStore.instance.clear();
+    try {
+      await _googleSignIn.signOut().timeout(const Duration(seconds: 5));
+    } catch (_) { /* Google may be unavailable on this platform. */ }
   }
 
   User? get currentUser => _auth.currentUser;

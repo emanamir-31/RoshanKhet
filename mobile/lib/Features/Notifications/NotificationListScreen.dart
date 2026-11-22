@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppLoader.dart';
 import '../../Core/Widgets/AppErrorState.dart';
@@ -16,6 +17,7 @@ class NotificationListScreen extends StatefulWidget {
 class _NotificationListScreenState extends State<NotificationListScreen> {
   List<dynamic> _notifications = [];
   bool _isLoading = true;
+  bool _markingRead = false;
   String? _error;
 
   @override
@@ -25,20 +27,37 @@ class _NotificationListScreenState extends State<NotificationListScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() { _isLoading = true; _error = null; });
     try {
       final data = await NotificationService().getNotifications();
+      if (!mounted) return;
       setState(() { _notifications = data; _isLoading = false; });
     } catch (e) {
-      setState(() { _error = e.toString(); _isLoading = false; });
+      if (!mounted) return;
+      setState(() { _error = InputValidators.apiError(e); _isLoading = false; });
     }
   }
 
-  Future<void> _markAllRead() async {
+  Future<void> _markAllRead() => _markRead();
+
+  Future<void> _markRead([String? id]) async {
+    if (_markingRead) return;
+    setState(() => _markingRead = true);
     try {
-      await NotificationService().markAllAsRead();
-      _load();
-    } catch (_) {}
+      if (id == null) {
+        await NotificationService().markAllAsRead();
+      } else {
+        await NotificationService().markAsRead(id);
+      }
+      if (!mounted) return;
+      await _load();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(InputValidators.apiError(error))));
+    } finally {
+      if (mounted) setState(() => _markingRead = false);
+    }
   }
 
   IconData _iconFor(String type) {
@@ -79,7 +98,7 @@ class _NotificationListScreenState extends State<NotificationListScreen> {
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
-              onPressed: _markAllRead,
+              onPressed: _markingRead ? null : _markAllRead,
               child: const Text('Mark all as read'),
             ),
           ),
@@ -95,12 +114,8 @@ class _NotificationListScreenState extends State<NotificationListScreen> {
                   final isRead = n['is_read'] == true;
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
-                    onTap: () async {
-                      if (!isRead) {
-                        await NotificationService().markAsRead(n['public_id']);
-                        _load();
-                      }
-                    },
+                    onTap: _markingRead || isRead || n['public_id'] == null
+                        ? null : () => _markRead(n['public_id'].toString()),
                     leading: Container(
                       width: 40, height: 40,
                       decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(10)),

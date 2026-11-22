@@ -1,6 +1,5 @@
 import '../../Core/Validation/input_validators.dart';
 import 'package:flutter/material.dart';
-import 'package:dio/dio.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
 import '../../Core/Network/InventoryService.dart';
@@ -39,11 +38,11 @@ class _AddInventoryScreenState extends State<AddInventoryScreen> {
       );
       if (!mounted) return;
       Navigator.of(context).pop(true);
-    } on DioException catch (e) {
+    } catch (e) {
       if (!mounted) return;
       setState(() => _isSaving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed: ${e.response?.data ?? e.message}')),
+        SnackBar(content: Text(InputValidators.apiError(e))),
       );
     }
   }
@@ -66,8 +65,8 @@ class _AddInventoryScreenState extends State<AddInventoryScreen> {
           padding: const EdgeInsets.all(20),
           child: Form(
             key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            child: ListView(
               children: [
                 const Text('Category', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
@@ -93,7 +92,7 @@ class _AddInventoryScreenState extends State<AddInventoryScreen> {
                   maxLength: 20,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   decoration: const InputDecoration(hintText: 'e.g. 100'),
-                  validator: (v) => InputValidators.decimal(v, allowZero: true, wholeDigits: 12),
+                  validator: (v) => InputValidators.decimal(v, max: 100000000),
                 ),
                 const SizedBox(height: 16),
                 const Text('Unit', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),

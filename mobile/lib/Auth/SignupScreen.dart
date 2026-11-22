@@ -22,6 +22,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
   final _emailController = TextEditingController();
   String _role = 'farmer';
   bool _agreed = false;
@@ -36,6 +37,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _nameController.dispose();
     _phoneController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     _emailController.dispose();
     super.dispose();
   }
@@ -91,7 +93,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       } on FirebaseAuthException catch (e) {
         if (!mounted) return;
         setState(() => _isLoading = false);
-        String message = 'Registration failed';
+        final message = InputValidators.firebaseError(e.code);
         if (e.code == 'email-already-in-use') {
           setState(() => _emailAuthError = 'This email is already registered.');
           return;
@@ -131,6 +133,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 constraints: const BoxConstraints(maxWidth: 640),
                 child: Form(
                   key: _formKey,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -173,19 +176,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       const SizedBox(height: 4),
                       TextFormField(
                         controller: _nameController,
-                        maxLength: 150,
+                        textInputAction: TextInputAction.next,
+                        maxLength: 50,
                         decoration: const InputDecoration(
                           hintText: 'Enter your full name',
                           prefixIcon: Icon(Icons.person_outline),
                         ),
                         validator: (v) =>
-                            InputValidators.requiredText(v, max: 150),
+                            InputValidators.fullName(v),
                       ),
                       const SizedBox(height: 16),
                       const _FieldLabel('Phone Number'),
                       const SizedBox(height: 4),
                       TextFormField(
                         controller: _phoneController,
+                        textInputAction: TextInputAction.next,
                         maxLength: 25,
                         keyboardType: TextInputType.phone,
                         decoration: const InputDecoration(
@@ -203,6 +208,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       const SizedBox(height: 4),
                       TextFormField(
                         controller: _emailController,
+                        textInputAction: TextInputAction.next,
                         maxLength: 254,
                         keyboardType: TextInputType.emailAddress,
                         decoration: const InputDecoration(
@@ -222,6 +228,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       const SizedBox(height: 4),
                       TextFormField(
                         controller: _passwordController,
+                        textInputAction: TextInputAction.next,
                         obscureText: _obscurePassword,
                         decoration: InputDecoration(
                           hintText: 'Create a strong password',
@@ -242,14 +249,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         validator: (value) =>
                             _passwordAuthError ??
-                            (value == null || value.isEmpty || value.length < 6
-                                ? 'Min 6 characters'
-                                : null),
+                            InputValidators.password(value),
                         onChanged: (_) {
                           if (_passwordAuthError != null) {
                             setState(() => _passwordAuthError = null);
                           }
                         },
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _confirmPasswordController,
+                        obscureText: _obscurePassword,
+                        textInputAction: TextInputAction.done,
+                        decoration: InputDecoration(
+                          labelText: 'Confirm Password',
+                          suffixIcon: IconButton(
+                            tooltip: _obscurePassword ? 'Show password' : 'Hide password',
+                            onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                            icon: Icon(_obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                          ),
+                        ),
+                        validator: (value) => InputValidators.confirmPassword(value, _passwordController.text),
                       ),
                       const SizedBox(height: 16),
                       Row(
@@ -285,14 +305,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     text: 'Terms of Service',
                                     style: _linkStyle,
                                     recognizer: TapGestureRecognizer()
-                                      ..onTap = () {},
+                                      ..onTap = () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('This document is not available yet. Please contact support@roshankhet.pk.'))),
                                   ),
                                   const TextSpan(text: ' and '),
                                   TextSpan(
                                     text: 'Privacy Policy',
                                     style: _linkStyle,
                                     recognizer: TapGestureRecognizer()
-                                      ..onTap = () {},
+                                      ..onTap = () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('This document is not available yet. Please contact support@roshankhet.pk.'))),
                                   ),
                                   const TextSpan(text: ' of Roshan Khet.'),
                                 ],

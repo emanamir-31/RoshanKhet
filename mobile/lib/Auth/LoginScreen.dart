@@ -34,7 +34,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
 
   Future<void> _routeByRole(Map<String, dynamic> profile) async {
-    final role = (profile['role'] as String).toLowerCase();
+    final role = (profile['role']?.toString() ?? '').toLowerCase();
+    if (role != 'farmer' && role != 'buyer') {
+      await _handleNotOnboarded();
+      return;
+    }
     if (!mounted) return;
     setState(() => _isLoading = false);
     Navigator.of(context).pushNamedAndRemoveUntil(
@@ -89,7 +93,7 @@ class _LoginScreenState extends State<LoginScreen> {
       }
       try {
         await AuthService().login(
-          email: _emailController.text.trim(),
+          email: InputValidators.normalizeEmail(_emailController.text),
           password: _passwordController.text,
         );
 
@@ -98,13 +102,12 @@ class _LoginScreenState extends State<LoginScreen> {
       } on FirebaseAuthException catch (e) {
         if (!mounted) return;
         setState(() => _isLoading = false);
-        String message = 'Login failed';
-        if (e.code == 'user-not-found') message = 'Account nahi mila';
-        if (e.code == 'wrong-password') message = 'Password galat hai';
-        if (e.code == 'invalid-credential') message = 'Email ya password galat hai';
+        final message = InputValidators.firebaseError(e.code);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
       } on DioException catch (e) {
-        final errorCode = e.response?.data?['error']?['code'];
+        final data = e.response?.data;
+        final apiError = data is Map ? data['error'] : null;
+        final errorCode = apiError is Map ? apiError['code'] : null;
         if (errorCode == 'firebase_user_not_onboarded') {
           await _handleNotOnboarded();
           return;
@@ -115,15 +118,20 @@ class _LoginScreenState extends State<LoginScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Profile fetch failed: ${e.response?.data ?? e.message}',
+              InputValidators.apiError(e),
             ),
           ),
         );
+      } catch (_) {
+        if (!mounted) return;
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not sign in. Please try again.')));
       }
     }
   }
 
   Future<void> _handleGoogleSignIn() async {
+    if (_isLoading) return;
     setState(() => _isLoading = true);
     if (!await ApiClient().isServerAvailable()) {
       if (!mounted) return;
@@ -147,7 +155,9 @@ class _LoginScreenState extends State<LoginScreen> {
         final profile = await ProfileService().getMe();
         await _routeByRole(profile);
       } on DioException catch (e) {
-        final errorCode = e.response?.data?['error']?['code'];
+        final data = e.response?.data;
+        final apiError = data is Map ? data['error'] : null;
+        final errorCode = apiError is Map ? apiError['code'] : null;
         if (errorCode == 'firebase_user_not_onboarded') {
           await _handleNotOnboarded();
           return;
@@ -158,7 +168,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Profile fetch failed: ${e.response?.data ?? e.message}',
+              InputValidators.apiError(e),
             ),
           ),
         );
@@ -167,7 +177,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Google Sign-In failed: $e')),
+        SnackBar(content: Text(e is FirebaseAuthException ? InputValidators.firebaseError(e.code) : 'Google sign-in failed. Please try again.')),
       );
     }
   }
@@ -350,6 +360,7 @@ class _LoginCard extends StatelessWidget {
         children: [
           Form(
             key: formKey,
+      autovalidateMode: AutovalidateMode.onUserInteraction,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -357,6 +368,7 @@ class _LoginCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: emailController,
+            textInputAction: TextInputAction.next,
                   keyboardType: TextInputType.emailAddress,
                   maxLength: 254,
                   decoration: const InputDecoration(
@@ -370,6 +382,7 @@ class _LoginCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: passwordController,
+            textInputAction: TextInputAction.done,
                   obscureText: obscurePassword,
                   decoration: InputDecoration(
                     hintText: '••••••••',
@@ -496,12 +509,10 @@ class _FieldLabel extends StatelessWidget {
 
 class _SocialButton extends StatelessWidget {
   const _SocialButton({
-    this.icon,
     this.asset,
     required this.label,
     required this.onPressed,
   });
-  final IconData? icon;
   final String? asset;
   final String label;
   final VoidCallback? onPressed;
@@ -513,7 +524,7 @@ class _SocialButton extends StatelessWidget {
       onPressed: onPressed,
       icon: asset != null
           ? Image.asset(asset!, width: 20, height: 20)
-          : Icon(icon, color: AppColors.primary),
+          : const Icon(Icons.login, color: AppColors.primary),
       label: Text(
         label,
         style: const TextStyle(

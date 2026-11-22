@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppCard.dart';
 import '../../Core/Widgets/AppLoader.dart';
@@ -41,7 +42,7 @@ class MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
       });
     } catch (e) {
       setState(() {
-        _error = e.toString();
+        _error = InputValidators.apiError(e);
         _isLoading = false;
       });
     }

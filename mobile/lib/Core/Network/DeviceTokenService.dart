@@ -76,12 +76,15 @@ class PushTokenService {
 
   Future<void> _syncToken({String? token, bool duringLogout = false}) async {
     if (_auth.currentUser == null || (_loggingOut && !duringLogout)) return;
+    final uid = _auth.currentUser?.uid;
     try {
       final currentToken = token ?? await _messaging.getToken();
       if (currentToken == null || currentToken.isEmpty) return;
+      if (_auth.currentUser?.uid != uid || (_loggingOut && !duringLogout)) return;
       final previousToken = _registeredToken;
       final previousDeviceId = _registeredDeviceId;
       final deviceId = await _api.register(currentToken, _platform);
+      if (_auth.currentUser?.uid != uid) return;
       _registeredToken = currentToken;
       _registeredDeviceId = deviceId;
       if (previousToken != null &&
@@ -102,16 +105,19 @@ class PushTokenService {
   Future<void> deactivateCurrentToken() async {
     if (_auth.currentUser == null) return;
     _loggingOut = true;
+    final uid = _auth.currentUser?.uid;
     try {
       await _pendingSync;
-      await _syncToken(duringLogout: true);
+      if (_auth.currentUser?.uid != uid) return;
       final deviceId = _registeredDeviceId;
       if (deviceId != null) await _api.deactivate(deviceId);
     } catch (_) {
       // Normal Firebase logout must still complete if the backend is unavailable.
     } finally {
-      _registeredToken = null;
-      _registeredDeviceId = null;
+      if (_auth.currentUser?.uid == uid || _auth.currentUser == null) {
+        _registeredToken = null;
+        _registeredDeviceId = null;
+      }
     }
   }
 

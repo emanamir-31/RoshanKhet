@@ -28,7 +28,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     if (_loading || !_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
     try {
-      final email = _controller.text.trim();
+      final email = InputValidators.normalizeEmail(_controller.text);
       if (widget.sendReset != null) {
         await widget.sendReset!(email);
       } else {
@@ -55,6 +55,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             constraints: const BoxConstraints(maxWidth: 520),
             child: Form(
               key: _formKey,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -86,6 +87,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   const SizedBox(height: 28),
                   TextFormField(
                     controller: _controller,
+                    textInputAction: TextInputAction.done,
                     keyboardType: TextInputType.emailAddress,
                     maxLength: 254,
                     decoration: const InputDecoration(

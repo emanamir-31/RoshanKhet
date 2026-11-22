@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../Core/Validation/input_validators.dart';
 
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Network/DiseaseService.dart';
@@ -40,7 +41,7 @@ class _DiagnosisHistoryScreenState extends State<DiagnosisHistoryScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = error.toString();
+        _error = InputValidators.apiError(error);
         _loading = false;
       });
     }

@@ -54,7 +54,7 @@ class _PriceAlertSheetState extends State<PriceAlertSheet> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = error.toString();
+        _error = InputValidators.apiError(error);
         _loading = false;
       });
     }
@@ -83,7 +83,7 @@ class _PriceAlertSheetState extends State<PriceAlertSheet> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = error.toString();
+        _error = InputValidators.apiError(error);
         _submitting = false;
       });
     }
@@ -96,7 +96,7 @@ class _PriceAlertSheetState extends State<PriceAlertSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => SingleChildScrollView(child: Container(
     padding: EdgeInsets.only(
       left: 20,
       right: 20,
@@ -109,6 +109,7 @@ class _PriceAlertSheetState extends State<PriceAlertSheet> {
     ),
     child: Form(
       key: _formKey,
+      autovalidateMode: AutovalidateMode.onUserInteraction,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -166,7 +167,7 @@ class _PriceAlertSheetState extends State<PriceAlertSheet> {
               ),
               enabled: !_submitting,
               validator: (value) {
-                final formatError = InputValidators.decimal(value);
+                final formatError = InputValidators.decimal(value, max: 100);
                 if (formatError != null) return formatError;
                 if (double.parse(value!.trim()) > 100) {
                   return 'Percentage threshold cannot exceed 100.';
@@ -200,5 +201,5 @@ class _PriceAlertSheetState extends State<PriceAlertSheet> {
         ],
       ),
     ),
-  );
+  ));
 }

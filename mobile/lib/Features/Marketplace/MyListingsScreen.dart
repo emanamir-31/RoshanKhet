@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppCard.dart';
 import '../../Core/Widgets/AppStatusChip.dart';
@@ -26,12 +27,15 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() { _isLoading = true; _error = null; });
     try {
       final data = await MarketplaceService().getMyListings();
+      if (!mounted) return;
       setState(() { _listings = data; _isLoading = false; });
     } catch (e) {
-      setState(() { _error = e.toString(); _isLoading = false; });
+      if (!mounted) return;
+      setState(() { _error = InputValidators.apiError(e); _isLoading = false; });
     }
   }
 

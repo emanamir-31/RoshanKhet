@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:dio/dio.dart';
+import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
 import '../../Core/Network/FeedbackService.dart';
@@ -12,6 +12,7 @@ class SubmitFeedbackScreen extends StatefulWidget {
 }
 
 class _SubmitFeedbackScreenState extends State<SubmitFeedbackScreen> {
+  final _formKey = GlobalKey<FormState>();
   String _category = 'SUGGESTION';
   final _subjectController = TextEditingController();
   final _messageController = TextEditingController();
@@ -26,12 +27,7 @@ class _SubmitFeedbackScreenState extends State<SubmitFeedbackScreen> {
 
   Future<void> _submit() async {
     if (_isSaving || _submitted) return;
-    if (_subjectController.text.trim().isEmpty || _messageController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Subject aur message zaroori hain')),
-      );
-      return;
-    }
+    if (!_formKey.currentState!.validate()) return;
     setState(() => _isSaving = true);
     try {
       await FeedbackService().submitFeedback(
@@ -58,11 +54,11 @@ class _SubmitFeedbackScreenState extends State<SubmitFeedbackScreen> {
           ],
         ),
       );
-    } on DioException catch (e) {
+    } catch (e) {
       if (!mounted) return;
       setState(() => _isSaving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed: ${e.response?.data ?? e.message}')),
+        SnackBar(content: Text(InputValidators.apiError(e))),
       );
     }
   }
@@ -81,8 +77,10 @@ class _SubmitFeedbackScreenState extends State<SubmitFeedbackScreen> {
       appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Submit Feedback')),
       body: Padding(
         padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Form(
+          key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: ListView(
           children: [
             const Text('Category', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
@@ -102,16 +100,19 @@ class _SubmitFeedbackScreenState extends State<SubmitFeedbackScreen> {
             const SizedBox(height: 20),
             const Text('Subject', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
-            TextField(
+            TextFormField(
               controller: _subjectController,
+              textInputAction: TextInputAction.next,
+              validator: (value) => InputValidators.requiredText(value, min: 3, max: 180),
               maxLength: 180,
               decoration: const InputDecoration(hintText: 'Brief summary'),
             ),
             const SizedBox(height: 16),
             const Text('Message', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
-            TextField(
+            TextFormField(
               controller: _messageController,
+              validator: (value) => InputValidators.requiredText(value, min: 3, max: 5000),
               maxLength: 5000,
               maxLines: 6,
               decoration: const InputDecoration(hintText: 'Describe your feedback...'),
@@ -119,6 +120,7 @@ class _SubmitFeedbackScreenState extends State<SubmitFeedbackScreen> {
             const SizedBox(height: 24),
             AppButton(label: 'Submit', isLoading: _isSaving, onPressed: _submitted ? null : _submit),
           ],
+          ),
         ),
       ),
     );

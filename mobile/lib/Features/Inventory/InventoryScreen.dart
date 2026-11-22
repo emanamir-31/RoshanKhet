@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppCard.dart';
 import '../../Core/Widgets/AppLoader.dart';
@@ -33,7 +34,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
       setState(() { _items = data; _isLoading = false; });
     } catch (e) {
       if (!mounted) return;
-      setState(() { _error = e.toString(); _isLoading = false; });
+      setState(() { _error = InputValidators.apiError(e); _isLoading = false; });
     }
   }
 

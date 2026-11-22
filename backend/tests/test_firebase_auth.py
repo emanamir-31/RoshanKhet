@@ -22,6 +22,13 @@ def claims(uid="firebase-uid", email="farmer@example.com", verified=True):
     return {"uid": uid, "email": email, "email_verified": verified, "phone_number": "+923001234567"}
 
 
+def onboard_payload(**overrides):
+    data = {"full_name": "Farmer", "role": "FARMER", "phone": "03001234567",
+            "city": "Lahore", "district": "Lahore", "province": "Punjab", "country": "Pakistan"}
+    data.update(overrides)
+    return data
+
+
 def bearer(token="valid-token"):
     client = APIClient()
     client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
@@ -33,14 +40,14 @@ def bearer(token="valid-token"):
 def test_onboard_and_authenticate_with_valid_firebase_token(verify, app):
     verify.return_value = claims()
     client = bearer()
-    result = client.post("/api/accounts/onboard/", {"full_name": "Farmer", "role": "FARMER"}, format="json")
+    result = client.post("/api/accounts/onboard/", onboard_payload(), format="json")
     assert result.status_code == 201
     user = User.objects.get(firebase_uid="firebase-uid")
     assert user.email == "farmer@example.com" and not user.has_usable_password()
     assert client.get("/api/accounts/me/").status_code == 200
 
 
-@pytest.mark.parametrize("phone", ["03001234567", "+92 300 1234567"])
+@pytest.mark.parametrize("phone", ["03001234567", "+923001234567"])
 def test_onboard_normalizes_pakistani_mobile(phone):
     from unittest.mock import patch
 
@@ -49,7 +56,7 @@ def test_onboard_normalizes_pakistani_mobile(phone):
     ):
         result = bearer().post(
             "/api/accounts/onboard/",
-            {"full_name": "  علی خان  ", "phone": phone},
+            onboard_payload(full_name="  علی خان  ", phone=phone),
             format="json",
         )
     assert result.status_code == 201
@@ -61,6 +68,7 @@ def test_onboard_normalizes_pakistani_mobile(phone):
     [
         {"full_name": "   "},
         {"full_name": "Farmer", "phone": "0300123456"},
+        {"full_name": "Farmer", "phone": "0300 1234567"},
         {"full_name": "Farmer", "phone": "+92 400 1234567"},
     ],
 )
@@ -68,7 +76,7 @@ def test_onboard_rejects_blank_name_and_malformed_pakistani_mobile(payload):
     with patch("common.authentication._firebase_app", return_value=object()), patch(
         "common.authentication.auth.verify_id_token", return_value=claims()
     ):
-        result = bearer().post("/api/accounts/onboard/", payload, format="json")
+        result = bearer().post("/api/accounts/onboard/", onboard_payload(**payload), format="json")
     assert result.status_code == 400
 
 
@@ -147,9 +155,9 @@ def test_unknown_user_must_onboard_and_suspended_user_is_rejected(verify, app):
 @patch("common.authentication.auth.verify_id_token")
 def test_onboarding_blocks_role_escalation_and_identity_conflicts(verify, app):
     verify.return_value = claims()
-    assert bearer().post("/api/accounts/onboard/", {"full_name": "Hacker", "role": "ADMIN"}).status_code == 400
+    assert bearer().post("/api/accounts/onboard/", onboard_payload(full_name="Hacker", role="ADMIN")).status_code == 400
     User.objects.create_user(email="farmer@example.com", firebase_uid="different-uid", full_name="Existing")
-    assert bearer().post("/api/accounts/onboard/", {"full_name": "Hacker", "role": "FARMER"}).status_code == 409
+    assert bearer().post("/api/accounts/onboard/", onboard_payload(full_name="Hacker")).status_code == 409
 
 
 def test_unauthenticated_and_malformed_headers_are_rejected():

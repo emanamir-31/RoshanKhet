@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/prototype_widgets.dart';
 import '../../Core/Network/ProfileService.dart';
@@ -29,6 +30,7 @@ class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
   }
 
   Future<void> _loadData() async {
+    if (!mounted) return;
     setState(() => _isLoading = true);
     try {
       final results = await Future.wait([
@@ -36,6 +38,7 @@ class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
         ActivityService().getActivity(),
         MarketplaceService().getListings(),
       ]);
+      if (!mounted) return;
       setState(() {
         _userName = (results[0] as Map<String, dynamic>)['full_name'] ?? '';
         _activity = results[1] as Map<String, dynamic>;
@@ -43,7 +46,9 @@ class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
         _isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(InputValidators.apiError(e)), action: SnackBarAction(label: 'Retry', onPressed: _loadData)));
     }
   }
 

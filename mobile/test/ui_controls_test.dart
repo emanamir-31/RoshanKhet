@@ -17,6 +17,8 @@ import 'package:roshan_khet/Features/Buyer/CartScreen.dart';
 import 'package:roshan_khet/Features/Buyer/CheckoutScreen.dart';
 import 'package:roshan_khet/Features/Buyer/PaymentResultScreen.dart';
 import 'package:roshan_khet/Features/Profile/SettingsScreen.dart';
+import 'package:roshan_khet/Features/Profile/ProfileScreen.dart';
+import 'package:roshan_khet/Core/Routing/RouteNames.dart';
 import 'package:roshan_khet/Features/Profile/HelpSupportScreen.dart';
 import 'package:roshan_khet/Features/Mandi/PriceAlertSheet.dart';
 
@@ -88,6 +90,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       MaterialApp(
+        routes: {RouteNames.login: (_) => const Scaffold(body: Text('Login page'))},
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
@@ -113,6 +116,43 @@ void main() {
     }
   }
 
+  testWidgets('logout confirms, awaits once and clears navigation history', (tester) async {
+    final pending = Completer<void>();
+    var calls = 0;
+    await mount(tester, ProfileScreen(signOut: () { calls++; return pending.future; }));
+    await tester.tap(find.text('Logout'));
+    await tester.pumpAndSettle();
+    expect(calls, 0);
+    await tester.tap(find.widgetWithText(TextButton, 'Logout'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(calls, 1);
+    expect(tester.widget<ListTile>(find.widgetWithText(ListTile, 'Logout')).onTap, isNull);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text('Login page'), findsNothing);
+    pending.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Login page'), findsOneWidget);
+    expect(Navigator.of(tester.element(find.text('Login page'))).canPop(), isFalse);
+  });
+
+  testWidgets('logout cancel and failure keep the profile usable', (tester) async {
+    var calls = 0;
+    await mount(tester, ProfileScreen(signOut: () async { calls++; throw StateError('secret'); }));
+    await tester.tap(find.text('Logout'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(calls, 0);
+    await tester.tap(find.text('Logout'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Logout'));
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+    expect(find.text('Could not sign out. Please try again.'), findsOneWidget);
+    expect(find.textContaining('secret'), findsNothing);
+  });
+
   test(
     'validation boundaries: whitespace, symbols, email, phone, negatives, decimals, maximums',
     () {
@@ -136,7 +176,7 @@ void main() {
       for (final value in ['abc', '123', '-123456789', '+${'1' * 16}']) {
         expect(InputValidators.phone(value), isNotNull);
       }
-      expect(InputValidators.phone('+92 300 1234567'), isNull);
+      expect(InputValidators.phone('+92 300 1234567'), isNotNull);
       for (final value in ['0312345678', '+92 312345678', '+92 4001234567']) {
         expect(
           InputValidators.phone(value, pakistaniMobileOnly: true),
@@ -149,10 +189,10 @@ void main() {
       );
       expect(
         InputValidators.phone('+92 300 1234567', pakistaniMobileOnly: true),
-        isNull,
+        isNotNull,
       );
       expect(
-        InputValidators.normalizePakistaniMobile('0300 1234567'),
+        InputValidators.normalizePakistaniMobile('03001234567'),
         '+923001234567',
       );
       for (final value in [
@@ -166,7 +206,7 @@ void main() {
       ]) {
         expect(InputValidators.decimal(value), isNotNull);
       }
-      for (final value in ['1', '0.01', '9999999999.99']) {
+      for (final value in ['1', '0.01', '1000000000']) {
         expect(InputValidators.decimal(value), isNull);
       }
       expect(InputValidators.decimal('0', allowZero: true), isNull);
@@ -189,9 +229,10 @@ void main() {
     await tester.pumpAndSettle();
     await tap(tester, 'Create Account');
     expect(find.text('This field is required'), findsOneWidget);
-    expect(find.text('Enter a phone number'), findsOneWidget);
+    expect(find.text('Enter a Pakistani mobile: 03XXXXXXXXX or +923XXXXXXXXX'), findsOneWidget);
     expect(find.text('Enter a valid email address'), findsOneWidget);
-    expect(find.text('Min 6 characters'), findsOneWidget);
+    expect(find.text('Use 8+ characters with uppercase, lowercase and a digit; no spaces'), findsOneWidget);
+    expect(find.text('Passwords must match'), findsOneWidget);
   });
   testWidgets(
     'reset validates email, sends once, loading disables and errors allow retry',
@@ -230,7 +271,7 @@ void main() {
     (tester) async {
       await mount(tester, const CreateListingScreen());
       final fields = find.byType(TextFormField);
-      for (var i = 0; i < 9; i++) {
+      for (var i = 0; i < 7; i++) {
         await tester.enterText(fields.at(i), '   ');
       }
       await tap(tester, 'Create Listing');
@@ -243,12 +284,24 @@ void main() {
         '2.50',
         'kg',
         'Lahore',
-        'Lahore',
-        'Punjab',
       ];
       for (var i = 0; i < values.length; i++) {
         await tester.enterText(fields.at(i), values[i]);
       }
+      final province = find.byType(DropdownButtonFormField<String>).at(1);
+      await tester.ensureVisible(province);
+      await tester.tap(province);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Punjab').last);
+      await tester.pumpAndSettle();
+      final district = find.byType(DropdownButtonFormField<String>).at(2);
+      await tester.ensureVisible(district);
+      await tester.tap(district);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Lahore').last);
+      await tester.tap(find.text('Lahore').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(fields.last, 'Lahore');
       await tester.enterText(fields.at(3), '-1');
       await tap(tester, 'Create Listing');
       expect(requests, isEmpty);

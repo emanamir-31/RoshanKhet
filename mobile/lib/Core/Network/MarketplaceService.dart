@@ -60,7 +60,7 @@ class MarketplaceService {
 
     for (final image in images) {
       final formData = FormData.fromMap({
-        'image': await MultipartFile.fromFile(image.path, filename: image.name),
+        'image': MultipartFile.fromBytes(await image.readAsBytes(), filename: image.name),
       });
       await _dio.post(
         'marketplace/listings/$publicId/images/',

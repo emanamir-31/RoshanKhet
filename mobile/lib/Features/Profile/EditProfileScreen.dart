@@ -1,6 +1,6 @@
 import '../../Core/Validation/input_validators.dart';
+import '../../Core/Widgets/pakistan_location_fields.dart';
 import 'package:flutter/material.dart';
-import 'package:dio/dio.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
 import '../../Core/Network/ProfileService.dart';
@@ -39,18 +39,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     try {
       await ProfileService().updateProfile({
         'full_name': _nameController.text.trim(),
-        'phone': _phoneController.text.trim(),
+        'phone': InputValidators.normalizePakistaniMobile(_phoneController.text),
+        'country': 'Pakistan',
         'city': _cityController.text.trim(),
         'district': _districtController.text.trim(),
         'province': _provinceController.text.trim(),
       });
       if (!mounted) return;
       Navigator.of(context).pop(true);
-    } on DioException catch (e) {
+    } catch (e) {
       if (!mounted) return;
       setState(() => _isSaving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed: ${e.response?.data ?? e.message}')),
+        SnackBar(content: Text(InputValidators.apiError(e))),
       );
     }
   }
@@ -77,13 +78,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         padding: const EdgeInsets.all(20),
         child: Form(
           key: _formKey,
+      autovalidateMode: AutovalidateMode.onUserInteraction,
           child: ListView(
             children: [
               _field('Full Name', _nameController),
               _field('Phone', _phoneController),
-              _field('City', _cityController),
-              _field('District', _districtController),
-              _field('Province', _provinceController),
+              PakistanLocationFields(province: _provinceController, district: _districtController, city: _cityController, enabled: !_isSaving),
               const SizedBox(height: 20),
               AppButton(
                 label: 'Save Changes',
@@ -117,9 +117,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ? TextInputType.phone
                 : TextInputType.text,
             validator: controller == _nameController
-                ? (value) => InputValidators.requiredText(value, max: 150)
+                ? (value) => InputValidators.fullName(value)
                 : controller == _phoneController
-                ? (value) => InputValidators.phone(value, required: false)
+                ? (value) => InputValidators.phone(value)
                 : (value) => InputValidators.optionalText(value, max: 100),
           ),
         ],

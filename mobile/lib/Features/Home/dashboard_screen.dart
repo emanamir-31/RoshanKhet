@@ -1,6 +1,7 @@
 import '../../Core/Network/WeatherController.dart';
 import 'WeatherCard.dart';
 import 'package:flutter/material.dart';
+import '../../Core/Validation/input_validators.dart';
 
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Routing/RouteNames.dart';
@@ -53,6 +54,7 @@ class DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObs
   }
 
   Future<void> _loadData() async {
+    if (!mounted) return;
     setState(() => _isLoading = true);
     try {
       final results = await Future.wait([
@@ -70,6 +72,7 @@ class DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObs
     } catch (e) {
       if (!mounted) return;
       setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(InputValidators.apiError(e)), action: SnackBarAction(label: 'Retry', onPressed: _loadData)));
     }
   }
 

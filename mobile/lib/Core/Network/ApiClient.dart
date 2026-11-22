@@ -29,14 +29,28 @@ class ApiClient {
 
     dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {
+        options.headers.remove('Authorization');
         final user = FirebaseAuth.instance.currentUser;
         if (user != null) {
-          final token = await user.getIdToken();
-          options.headers['Authorization'] = 'Bearer $token';
+          try {
+            final token = await user.getIdToken();
+            if (FirebaseAuth.instance.currentUser?.uid != user.uid) {
+              handler.reject(DioException(requestOptions: options, type: DioExceptionType.cancel));
+              return;
+            }
+            if (token != null) options.headers['Authorization'] = 'Bearer $token';
+          } catch (error) {
+            handler.reject(DioException(requestOptions: options, error: error));
+            return;
+          }
         }
         handler.next(options);
       },
     ));
+  }
+
+  void clearSession() {
+    dio.options.headers.remove('Authorization');
   }
 
   Future<bool> isServerAvailable() async {
@@ -53,7 +67,8 @@ class ApiClient {
         'health/',
         queryParameters: {'check': DateTime.now().millisecondsSinceEpoch},
       );
-      return response.statusCode == 200 && response.data?['status'] == 'ok';
+      final data = response.data;
+      return response.statusCode == 200 && data is Map && data['status'] == 'ok';
     } on DioException {
       return false;
     }

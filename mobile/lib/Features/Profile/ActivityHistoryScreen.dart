@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppLoader.dart';
+import '../../Core/Widgets/AppErrorState.dart';
+import '../../Core/Validation/input_validators.dart';
 import '../../Core/Widgets/AppEmptyState.dart';
 import '../../Core/Network/ActivityService.dart';
 
@@ -14,15 +16,23 @@ class ActivityHistoryScreen extends StatefulWidget {
 class _ActivityHistoryScreenState extends State<ActivityHistoryScreen> {
   Map<String, dynamic>? _activity;
   bool _isLoading = true;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    ActivityService().getActivity().then((data) {
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (!mounted) return;
+    setState(() { _isLoading = true; _error = null; });
+    try {
+      final data = await ActivityService().getActivity();
       if (mounted) setState(() { _activity = data; _isLoading = false; });
-    }).catchError((_) {
-      if (mounted) setState(() => _isLoading = false);
-    });
+    } catch (error) {
+      if (mounted) setState(() { _error = InputValidators.apiError(error); _isLoading = false; });
+    }
   }
 
   @override
@@ -41,7 +51,9 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Activity History')),
-      body: all.isEmpty
+      body: _error != null
+          ? AppErrorState(message: _error!, onRetry: _load)
+          : all.isEmpty
           ? const AppEmptyState(icon: Icons.history, title: 'No activity yet')
           : ListView.separated(
         padding: const EdgeInsets.all(16),

@@ -32,6 +32,8 @@ class OnboardView(views.APIView):
         serializer = OnboardSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         profile = serializer.validated_data
+        if User.objects.filter(phone=profile["phone"]).exclude(firebase_uid=firebase_uid).exists():
+            return response.Response({"phone": ["This phone number is already in use."]}, status=status.HTTP_400_BAD_REQUEST)
         created = False
         try:
             with transaction.atomic():

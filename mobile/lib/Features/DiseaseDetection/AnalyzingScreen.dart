@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../../Core/Validation/input_validators.dart';
 
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Network/DiseaseService.dart';
@@ -97,7 +98,7 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = error.toString();
+        _error = InputValidators.apiError(error);
       });
     }
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Network/MandiService.dart';
 import '../../Core/Widgets/AppCard.dart';
@@ -17,7 +18,7 @@ class _MandiMarketDetailScreenState extends State<MandiMarketDetailScreen> {
   @override void initState() { super.initState(); _load(); }
   Future<void> _load() async {
     try { final data=await MandiService().getMarketHistory(widget.market['public_id']); if(mounted)setState(() => _data=data); }
-    catch(e) { if(mounted)setState(() => _error=e.toString()); }
+    catch(e) { if(mounted)setState(() => _error=InputValidators.apiError(e)); }
   }
   String money(dynamic value) => 'PKR $value';
   @override Widget build(BuildContext context) {

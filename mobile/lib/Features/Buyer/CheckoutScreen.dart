@@ -1,6 +1,5 @@
 import '../../Core/Validation/input_validators.dart';
 import 'package:flutter/material.dart';
-import 'package:dio/dio.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
 import '../../Core/Network/OrderService.dart';
@@ -49,6 +48,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           padding: const EdgeInsets.all(20),
           child: Form(
             key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -81,7 +81,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('${i.product['title']} x${i.quantity}', style: const TextStyle(fontSize: 13)),
+                      Expanded(child: Text('${i.product['title']} x${i.quantity}', style: const TextStyle(fontSize: 13))),
                       Text('PKR ${_toNum(i.product['price']) * i.quantity}', style: const TextStyle(fontSize: 13)),
                     ],
                   ),
@@ -118,6 +118,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     setState(() => _isProcessing = true);
     final items = List<CartItem>.of(CartStore.instance.items);
     if (items.isEmpty) { setState(() => _isProcessing = false); return; }
+    if (items.any((item) => item.quantity <= 0 || item.quantity > 1000000 || _toNum(item.product['price']) <= 0 || item.product['public_id'] == null)) {
+      setState(() => _isProcessing = false);
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Your cart contains an invalid item. Remove it and try again.')));
+      return;
+    }
     final paymentMethod = _paymentMethod;
 
     try {
@@ -127,7 +132,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           listingId: item.product['public_id'],
           quantity: item.quantity.toString(),
           deliveryAddress: _addressController.text.trim(),
-          contactPhone: _phoneController.text.trim(),
+          contactPhone: InputValidators.normalizePakistaniMobile(_phoneController.text)!,
         );
         lastOrderId = order['public_id']?.toString();
         if (lastOrderId == null) throw StateError('Missing order identifier');
@@ -155,7 +160,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       if (!mounted) return;
       setState(() => _isProcessing = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Order failed: ${e is DioException ? e.response?.data ?? e.message : e}')),
+        SnackBar(content: Text(e is StateError ? 'Your order may have been created. Check My Orders before retrying.' : InputValidators.apiError(e))),
       );
     }
   }

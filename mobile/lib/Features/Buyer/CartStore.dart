@@ -17,7 +17,7 @@ class CartStore extends ChangeNotifier {
       (i) => i.product['public_id'] == product['public_id'],
     );
     if (existing.isNotEmpty) {
-      existing.first.quantity++;
+      if (existing.first.quantity < 1000000) existing.first.quantity++;
     } else {
       items.add(CartItem(product: product));
     }
@@ -25,7 +25,7 @@ class CartStore extends ChangeNotifier {
   }
 
   void increase(CartItem item) {
-    item.quantity++;
+    if (item.quantity < 1000000) item.quantity++;
     notifyListeners();
   }
 

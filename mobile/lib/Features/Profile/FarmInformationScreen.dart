@@ -1,9 +1,10 @@
 import '../../Core/Validation/input_validators.dart';
+import '../../Core/Widgets/pakistan_location_fields.dart';
 import 'package:flutter/material.dart';
-import 'package:dio/dio.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
 import '../../Core/Widgets/AppLoader.dart';
+import '../../Core/Widgets/AppErrorState.dart';
 import '../../Core/Network/FarmService.dart';
 
 class FarmInformationScreen extends StatefulWidget {
@@ -17,6 +18,7 @@ class _FarmInformationScreenState extends State<FarmInformationScreen> {
   final _formKey = GlobalKey<FormState>();
   List<dynamic> _farms = [];
   bool _isLoading = true;
+  String? _loadError;
   bool _showForm = false;
 
   final _nameController = TextEditingController();
@@ -34,6 +36,8 @@ class _FarmInformationScreenState extends State<FarmInformationScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
+    setState(() { _isLoading = true; _loadError = null; });
     try {
       final data = await FarmService().getFarms();
       if (!mounted) return;
@@ -44,7 +48,7 @@ class _FarmInformationScreenState extends State<FarmInformationScreen> {
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _isLoading = false);
+      setState(() { _isLoading = false; _loadError = InputValidators.apiError(e); });
     }
   }
 
@@ -67,11 +71,11 @@ class _FarmInformationScreenState extends State<FarmInformationScreen> {
         _isSaving = false;
         _showForm = false;
       });
-    } on DioException catch (e) {
+    } catch (e) {
       if (!mounted) return;
       setState(() => _isSaving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed: ${e.response?.data ?? e.message}')),
+        SnackBar(content: Text(InputValidators.apiError(e))),
       );
     }
   }
@@ -96,6 +100,8 @@ class _FarmInformationScreenState extends State<FarmInformationScreen> {
       ),
       body: _isLoading
           ? const AppLoader()
+          : _loadError != null
+          ? AppErrorState(message: _loadError!, onRetry: _load)
           : Padding(
               padding: const EdgeInsets.all(20),
               child: _showForm ? _buildForm() : _buildList(),
@@ -129,6 +135,7 @@ class _FarmInformationScreenState extends State<FarmInformationScreen> {
   Widget _buildForm() {
     return Form(
       key: _formKey,
+      autovalidateMode: AutovalidateMode.onUserInteraction,
       child: ListView(
         children: [
           _field('Farm Name', _nameController),
@@ -152,9 +159,7 @@ class _FarmInformationScreenState extends State<FarmInformationScreen> {
             onChanged: (v) => setState(() => _areaUnit = v!),
           ),
           const SizedBox(height: 16),
-          _field('City', _cityController),
-          _field('District', _districtController),
-          _field('Province', _provinceController),
+          PakistanLocationFields(province: _provinceController, district: _districtController, city: _cityController, enabled: !_isSaving),
           const SizedBox(height: 20),
           AppButton(
             label: 'Save Farm',
@@ -188,7 +193,7 @@ class _FarmInformationScreenState extends State<FarmInformationScreen> {
                 ? 13
                 : (controller == _nameController ? 150 : 100),
             validator: controller == _areaController
-                ? (value) => InputValidators.decimal(value)
+                ? (value) => InputValidators.decimal(value, max: 1000000)
                 : controller == _nameController ||
                       controller == _districtController ||
                       controller == _provinceController
