@@ -67,8 +67,6 @@ CLASS_MAPPING = {
 SEED = 42
 IMG_SIZE = (224, 224)
 BATCH_SIZE = 32
-TARGET_PRECISION = 0.95
-MIN_PREDICTIONS = 10
 
 
 def seed_everything(seed=SEED):
@@ -334,42 +332,6 @@ def callbacks(checkpoint_dir, log_dir, prefix):
     ]
 
 
-def compute_thresholds(model, val_ds, class_names):
-    ys, probs = [], []
-    for images, labels in val_ds:
-        p = model.predict(images, verbose=0)
-        ys.extend(labels.numpy())
-        probs.extend(p)
-    y_true = np.asarray(ys)
-    probabilities = np.asarray(probs)
-    y_pred = np.argmax(probabilities, axis=1)
-    confidence = np.max(probabilities, axis=1)
-
-    thresholds = {}
-    rows = []
-    for class_idx, class_name in enumerate(class_names):
-        best_threshold = None
-        best_count = 0
-        achieved_precision = None
-        for threshold in np.arange(0.70, 0.991, 0.01):
-            mask = (y_pred == class_idx) & (confidence >= threshold)
-            count = int(mask.sum())
-            if count < MIN_PREDICTIONS:
-                continue
-            precision = float((y_true[mask] == class_idx).mean())
-            if precision >= TARGET_PRECISION:
-                best_threshold = round(float(threshold), 2)
-                best_count = count
-                achieved_precision = precision
-                break
-        thresholds[class_name] = best_threshold
-        rows.append({
-            "class": class_name, "threshold": best_threshold,
-            "predictions": best_count, "precision": achieved_precision,
-        })
-    return thresholds, pd.DataFrame(rows)
-
-
 def evaluate_model(model, test_ds, class_names, eval_dir):
     eval_dir.mkdir(parents=True, exist_ok=True)
     loss, acc = model.evaluate(test_ds, verbose=1)
@@ -400,7 +362,7 @@ def export_tflite(model, tflite_dir):
     converter = tf.lite.TFLiteConverter.from_keras_model(model)
     converter.optimizations = [tf.lite.Optimize.DEFAULT]
     optimized = converter.convert()
-    optimized_path = tflite_dir / "roshan_khet_disease_optimized.tflite"
+    optimized_path = tflite_dir / "roshan_khet_mobilenetv3.tflite"
     optimized_path.write_bytes(optimized)
 
     return float_path, optimized_path
@@ -491,59 +453,28 @@ def main():
         callbacks=callbacks(out / "checkpoints", out / "logs", "finetune"),
     )
 
-    final_model_path = out / "models" / "roshan_khet_disease_mobilenetv3.keras"
+    final_model_path = out / "models" / "roshan_khet_mobilenetv3.keras"
     model.save(final_model_path)
 
     test_loss, test_accuracy = evaluate_model(
         model, test_ds, classes, out / "evaluation"
     )
 
-    thresholds, threshold_df = compute_thresholds(model, val_ds, classes)
-    threshold_df.to_csv(out / "evaluation" / "class_thresholds.csv", index=False)
-
-    decision_config = {
-        "target_precision": TARGET_PRECISION,
-        "minimum_validation_predictions": MIN_PREDICTIONS,
-        "class_thresholds": thresholds,
-        "unsupported_high_confidence_classes": [
-            c for c, t in thresholds.items() if t is None
-        ],
-    }
-    (out / "config" / "disease_decision_config.json").write_text(
-        json.dumps(decision_config, indent=2), encoding="utf-8"
-    )
-
     float_path, optimized_path = export_tflite(model, out / "tflite")
-
-    manifest = {
-        "model": optimized_path.name,
-        "input_width": 224,
-        "input_height": 224,
-        "input_channels": 3,
-        "input_dtype": "float32",
-        "num_classes": len(classes),
-        "classes": classes,
-        "decision_thresholds": thresholds,
-        "keras_test_accuracy": test_accuracy,
-        "keras_test_loss": test_loss,
-        "model_version": "1.0.0",
-        "architecture": "MobileNetV3Large",
-        "include_preprocessing": True,
-    }
-    (out / "tflite" / "deployment_manifest.json").write_text(
-        json.dumps(manifest, indent=2), encoding="utf-8"
-    )
-
     deployment = out / "deployment"
-    for p in [
-        final_model_path,
-        optimized_path,
-        float_path,
-        out / "config" / "class_mapping.json",
-        out / "config" / "disease_decision_config.json",
-        out / "tflite" / "deployment_manifest.json",
-    ]:
-        shutil.copy2(p, deployment / p.name)
+    metadata = {
+        "architecture": "MobileNetV3Large",
+        "input_size": [224, 224, 3],
+        "num_classes": len(classes),
+        "experimental_test_accuracy": test_accuracy,
+        "test_loss": test_loss,
+        "test_images": len(test_df),
+        "independent_test_benchmark": False,
+    }
+    (deployment / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+    (deployment / "class_names.json").write_text(json.dumps(classes, indent=2), encoding="utf-8")
+    for path in (final_model_path, optimized_path):
+        shutil.copy2(path, deployment / path.name)
 
     zip_base = shutil.make_archive(str(out / "RoshanKhet_disease_deployment"), "zip", deployment)
 
@@ -555,7 +486,7 @@ def main():
     print("TFLite       :", optimized_path)
     print("Deployment   :", zip_base)
     print("\nDo not accept this run automatically. Compare its held-out test performance")
-    print("with the previous notebook run (~0.8092 test accuracy).")
+    print("with the deployed candidate using the same independent evaluation split.")
 
 
 if __name__ == "__main__":

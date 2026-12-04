@@ -1,6 +1,7 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'scan_image.dart';
 
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
@@ -10,9 +11,13 @@ class ImagePreviewScreen extends StatelessWidget {
   const ImagePreviewScreen({
     super.key,
     required this.imagePath,
+    this.imageBytes,
+    this.imageName,
     required this.captureSource,
   });
   final String imagePath;
+  final Uint8List? imageBytes;
+  final String? imageName;
   final String captureSource;
 
   @override
@@ -31,8 +36,9 @@ class ImagePreviewScreen extends StatelessWidget {
             Expanded(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(18),
-                child: Image.file(
-                  File(imagePath),
+                child: ScanImage(
+                  imagePath: imagePath,
+                  bytes: imageBytes,
                   fit: BoxFit.cover,
                   width: double.infinity,
                 ),
@@ -57,6 +63,8 @@ class ImagePreviewScreen extends StatelessWidget {
                       MaterialPageRoute(
                         builder: (_) => AnalyzingScreen(
                           imagePath: imagePath,
+                          imageBytes: imageBytes,
+                          imageName: imageName,
                           captureSource: captureSource,
                         ),
                       ),

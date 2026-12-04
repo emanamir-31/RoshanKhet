@@ -40,6 +40,11 @@ class OnboardSerializer(serializers.Serializer):
     district = serializers.CharField(max_length=100)
     province = serializers.CharField(max_length=100)
     country = serializers.CharField(max_length=100, default="Pakistan")
+    farm_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    farm_size = serializers.DecimalField(
+        max_digits=12, decimal_places=2, min_value=0.01, max_value=1000000,
+        required=False,
+    )
 
     def validate_full_name(self, value):
         return validate_name(value)
@@ -48,4 +53,7 @@ class OnboardSerializer(serializers.Serializer):
         return validate_mobile(value)
 
     def validate(self, data):
-        return validate_location(data, required=True)
+        validate_location(data, required=True)
+        if data.get("farm_size") is not None and not data.get("farm_name", "").strip():
+            raise serializers.ValidationError({"farm_name": "Enter a farm name when providing a farm size."})
+        return data

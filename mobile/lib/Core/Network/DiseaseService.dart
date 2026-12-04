@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:image_picker/image_picker.dart';
 
 import 'package:dio/dio.dart';
 import 'package:crypto/crypto.dart';
@@ -14,10 +14,15 @@ class DiseaseService {
     required String imagePath,
     required String captureSource,
     String? cropId,
+    Uint8List? imageBytes,
+    String? imageName,
   }) async {
-    final file = File(imagePath);
-    final filename = Uri.file(imagePath).pathSegments.last;
-    final bytes = await file.readAsBytes();
+    final file = XFile(imagePath);
+    final filename = (imageName ?? file.name)
+        .replaceAll('\\', '/')
+        .split('/')
+        .last;
+    final bytes = imageBytes ?? await file.readAsBytes();
     if (kDebugMode) {
       debugPrint(
         'Disease upload: filename=$filename bytes=${bytes.length} '

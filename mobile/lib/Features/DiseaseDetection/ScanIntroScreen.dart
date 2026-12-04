@@ -12,11 +12,15 @@ class ScanIntroScreen extends StatelessWidget {
     try {
       final picker = ImagePicker();
       final picked = await picker.pickImage(source: source, imageQuality: 85);
-      if (picked != null && context.mounted) {
+      if (picked == null) return;
+      final bytes = await picked.readAsBytes();
+      if (context.mounted) {
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => ImagePreviewScreen(
               imagePath: picked.path,
+              imageBytes: bytes,
+              imageName: picked.name,
               captureSource: source == ImageSource.camera
                   ? 'CAMERA'
                   : 'GALLERY',

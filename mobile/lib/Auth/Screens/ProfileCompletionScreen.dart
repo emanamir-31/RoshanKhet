@@ -3,7 +3,6 @@ import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
 import '../../Core/Routing/RouteNames.dart';
 import '../../Core/Network/ProfileService.dart';
-import '../../Core/Network/FarmService.dart';
 import '../../Core/Network/DeviceTokenService.dart';
 import '../../Core/Validation/input_validators.dart';
 import '../../Core/Widgets/pakistan_location_fields.dart';
@@ -30,7 +29,6 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
       ? widget.role.toLowerCase() : null;
   bool _isSaving = false;
   bool _profileSaved = false;
-  bool _farmSaved = false;
 
   @override
   void dispose() {
@@ -44,21 +42,42 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
     if (_isSaving || !_formKey.currentState!.validate()) return;
     setState(() => _isSaving = true);
     try {
+      var roleToContinue = _role!;
       if (!_profileSaved) {
-        await ProfileService().onboard(
+        final savedProfile = await ProfileService().onboard(
           fullName: _name.text.trim(), role: _role!,
           phone: InputValidators.normalizePakistaniMobile(_phone.text)!,
           city: _city.text.trim(), district: _district.text,
           province: _province.text, country: 'Pakistan',
+          farmName: _farmName.text,
+          farmSize: _farmSize.text,
         );
         _profileSaved = true;
-      }
-      if (_role == 'farmer' && _farmSize.text.trim().isNotEmpty && !_farmSaved) {
-        await FarmService().createFarm(
-          name: _farmName.text.trim(), area: _farmSize.text.trim(), areaUnit: 'ACRE',
-          city: _city.text.trim(), district: _district.text, province: _province.text,
-        );
-        _farmSaved = true;
+        final savedRole = (savedProfile['role'] as String?)?.toLowerCase();
+        if (savedRole != null && savedRole.isNotEmpty) {
+          roleToContinue = savedRole!;
+          if (roleToContinue != _role) {
+            if (roleToContinue == 'farmer' || roleToContinue == 'buyer') {
+              setState(() => _role = roleToContinue);
+            }
+            await showDialog<void>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: const Text('Using your existing account role'),
+                content: Text(
+                  'This account is registered as ${roleToContinue[0].toUpperCase()}${roleToContinue.substring(1)}. '
+                  'Your existing role is kept, so we’ll continue to the matching home screen.',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Continue'),
+                  ),
+                ],
+              ),
+            );
+          }
+        }
       }
       // Registration may have run before Django onboarding existed; retry now.
       try {
@@ -66,7 +85,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
       } catch (_) { /* Optional notification setup must not block onboarding. */ }
       if (!mounted) return;
       Navigator.of(context).pushNamedAndRemoveUntil(
-        _role == 'buyer' ? RouteNames.buyerHome : RouteNames.dashboard, (_) => false,
+        roleToContinue == 'buyer' ? RouteNames.buyerHome : RouteNames.dashboard, (_) => false,
       );
     } catch (error) {
       if (!mounted) return;

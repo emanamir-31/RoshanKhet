@@ -9,7 +9,7 @@ Use Python 3.11 or 3.12 for training:
 .\.venv-ml\Scripts\python.exe train_local.py --download-kaggle --dataset-root dataset --output training_output
 ```
 
-The final training run must keep near-duplicate cleaning enabled. Compare its held-out result with the currently deployed model's recorded Keras test accuracy of `0.8091872930526733`. Do not deploy a materially worse result without investigation.
+The deployed candidate is the supplied MobileNetV3 export, not an output from this local trainer. Its metadata reports experimental accuracy of 0.874818 and explicitly marks the benchmark as non-independent. Future training must keep near-duplicate cleaning enabled and compare candidates on the same independent evaluation split. The trainer exports the current class_names.json / metadata.json deployment format.
 
 Production inference does not require TensorFlow. The Django backend uses `ai-edge-litert` and the artifacts under `backend/models/disease/`.
 

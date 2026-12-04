@@ -1,0 +1,14 @@
+{
+    "architecture": "MobileNetV3Large",
+    "input_size": [
+        224,
+        224,
+        3
+    ],
+    "num_classes": 15,
+    "best_epoch": 2,
+    "validation_accuracy": 0.877,
+    "experimental_test_accuracy": 0.874818,
+    "test_images": 1374,
+    "independent_test_benchmark": false
+}

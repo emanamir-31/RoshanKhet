@@ -62,6 +62,29 @@ class OnboardView(views.APIView):
                 user.email_verified = bool(claims.get("email_verified"))
                 user.last_seen = timezone.now()
                 user.save()
+
+                # Farm details are part of farmer onboarding. Create them here,
+                # under the verified account, instead of making registration
+                # depend on a separate farmer-only API request from the client.
+                farm_size = profile.get("farm_size")
+                farm_name = profile.get("farm_name", "").strip()
+                if (
+                    user.role == User.Role.FARMER
+                    and farm_size is not None
+                    and farm_name
+                    and not user.farms.exists()
+                ):
+                    from apps.farms.models import Farm
+
+                    Farm.objects.create(
+                        owner=user,
+                        name=farm_name,
+                        area=farm_size,
+                        area_unit=Farm.AreaUnit.ACRE,
+                        city=user.city,
+                        district=user.district,
+                        province=user.province,
+                    )
         except IntegrityError as exc:
             raise AccountConflict() from exc
 

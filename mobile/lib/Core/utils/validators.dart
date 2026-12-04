@@ -154,7 +154,20 @@ class InputValidators {
         if (messages.isNotEmpty) return messages.take(5).join('\n');
       }
       if (error.response?.statusCode == 401) return 'Please sign in again.';
-      if (error.response?.statusCode == 403) return 'You do not have permission for this action.';
+      if (error.response?.statusCode == 403) {
+        final data = error.response?.data;
+        final envelope = data is Map ? data['error'] : null;
+        final details = envelope is Map ? envelope['details'] : null;
+        final detail = details is Map ? details['detail'] : null;
+        final message = envelope is Map ? envelope['message'] : null;
+        final reason = detail is String ? detail : message;
+        final endpoint = error.requestOptions.path;
+        if (reason is String && reason.isNotEmpty &&
+            reason != 'You do not have permission to perform this action.') {
+          return reason;
+        }
+        return 'Not allowed by the server ($endpoint). Check that you are signed in with the correct account role.';
+      }
       if (error.response?.statusCode == 429) return 'Too many requests. Please try again later.';
       if (error.response == null) return 'Check your connection and try again.';
     }

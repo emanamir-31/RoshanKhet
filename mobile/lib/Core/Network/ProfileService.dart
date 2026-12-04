@@ -3,7 +3,7 @@ import 'ApiClient.dart';
 class ProfileService {
   final _dio = ApiClient().dio;
 
-  Future<void> onboard({
+  Future<Map<String, dynamic>> onboard({
     required String fullName,
     required String role,
     required String phone,
@@ -11,8 +11,10 @@ class ProfileService {
     required String district,
     required String province,
     String country = 'Pakistan',
+    String? farmName,
+    String? farmSize,
   }) async {
-    await _dio.post('accounts/onboard/', data: {
+    final response = await _dio.post('accounts/onboard/', data: {
       'full_name': fullName,
       'role': role.toUpperCase(),
       'phone': phone,
@@ -20,7 +22,10 @@ class ProfileService {
       'district': district,
       'province': province,
       'country': country,
+      if (farmName != null && farmName.trim().isNotEmpty) 'farm_name': farmName.trim(),
+      if (farmSize != null && farmSize.trim().isNotEmpty) 'farm_size': farmSize.trim(),
     });
+    return Map<String, dynamic>.from(response.data as Map);
   }
 
   Future<Map<String, dynamic>> getMe() async {

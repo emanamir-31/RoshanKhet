@@ -11,10 +11,14 @@ class AnalyzingScreen extends StatefulWidget {
   const AnalyzingScreen({
     super.key,
     required this.imagePath,
+    this.imageBytes,
+    this.imageName,
     required this.captureSource,
     this.service,
   });
   final String imagePath;
+  final Uint8List? imageBytes;
+  final String? imageName;
   final String captureSource;
   final DiseaseService? service;
 
@@ -49,14 +53,24 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
     final status = error.response?.statusCode;
     final data = error.response?.data;
     if (status == 401) return 'Your session has expired. Please sign in again.';
-    if (status == 422) return _messageFromResponse(data, 'This image could not be analyzed. Please choose a clear wheat image.');
-    if (status == 503 && data is Map && data['code'] == 'disease_configuration_error') {
+    if (status == 422)
+      return _messageFromResponse(
+        data,
+        'This image could not be analyzed. Please choose a clear wheat image.',
+      );
+    if (status == 503 &&
+        data is Map &&
+        data['code'] == 'disease_configuration_error') {
       return 'The disease model is temporarily unavailable. Please try again later.';
     }
-    if (error.type == DioExceptionType.connectionError || error.type == DioExceptionType.connectionTimeout) {
+    if (error.type == DioExceptionType.connectionError ||
+        error.type == DioExceptionType.connectionTimeout) {
       return 'RoshanKhet server is unavailable. Check your connection and try again.';
     }
-    return _messageFromResponse(data, 'The server could not complete the analysis. Please try again.');
+    return _messageFromResponse(
+      data,
+      'The server could not complete the analysis. Please try again.',
+    );
   }
 
   @override
@@ -73,6 +87,8 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
     try {
       final result = await (widget.service ?? DiseaseService()).analyze(
         imagePath: widget.imagePath,
+        imageBytes: widget.imageBytes,
+        imageName: widget.imageName,
         captureSource: widget.captureSource,
       );
       if (!mounted) return;
@@ -80,13 +96,17 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
         MaterialPageRoute(
           builder: (_) => DiagnosisResultScreen(
             imagePath: widget.imagePath,
+            imageBytes: widget.imageBytes,
+            imageName: widget.imageName,
             result: result,
           ),
         ),
       );
     } on DioException catch (error) {
       if (kDebugMode) {
-        debugPrint('Disease request failed: status=${error.response?.statusCode} body=${error.response?.data} error=$error');
+        debugPrint(
+          'Disease request failed: status=${error.response?.statusCode} body=${error.response?.data} error=$error',
+        );
       }
       if (!mounted) return;
       setState(() {

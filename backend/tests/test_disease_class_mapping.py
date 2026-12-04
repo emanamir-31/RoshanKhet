@@ -21,7 +21,7 @@ from apps.recommendations.models import Disease
 
 
 pytestmark = pytest.mark.django_db
-MANIFEST = Path(__file__).resolve().parents[1] / "models" / "disease" / "deployment_manifest.json"
+CLASS_NAMES = Path(__file__).resolve().parents[1] / "models" / "disease" / "class_names.json"
 
 
 @pytest.fixture(autouse=True)
@@ -30,14 +30,14 @@ def catalog():
 
 
 def test_every_deployed_model_class_resolves_to_an_active_reference():
-    classes = json.loads(MANIFEST.read_text(encoding="utf-8"))["classes"]
+    classes = json.loads(CLASS_NAMES.read_text(encoding="utf-8"))
     resolved = {label: resolve_disease_reference(disease_code_for_model_label(label)) for label in classes}
     assert len(resolved) == 15
     assert all(record.is_active and record.crop_type == "Wheat" for record in resolved.values())
 
 
-def test_manifest_class_order_matches_training_export_order():
-    classes = json.loads(MANIFEST.read_text(encoding="utf-8"))["classes"]
+def test_class_names_match_candidate_export_order():
+    classes = json.loads(CLASS_NAMES.read_text(encoding="utf-8"))
     assert classes == [
         "Aphid", "Black Rust", "Blast", "Brown Rust", "Common Root Rot",
         "Fusarium Head Blight", "Healthy", "Leaf Blight", "Mildew", "Mite",

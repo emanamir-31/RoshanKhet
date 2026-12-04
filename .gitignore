@@ -31,7 +31,9 @@ __pycache__/
 .Python
 .python-version
 .venv/
+.venv-*/
 venv/
+venv-*/
 env/
 ENV/
 pip-wheel-metadata/
@@ -44,6 +46,7 @@ htmlcov/
 .coverage.*
 coverage.xml
 .pytest_cache/
+.pytest_cache_*/
 .mypy_cache/
 .ruff_cache/
 .tox/

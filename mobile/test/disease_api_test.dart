@@ -70,6 +70,7 @@ void main() {
         isTrue,
       );
       expect(form.files.single.key, 'image');
+      expect(form.files.single.value.filename, 'roshan-khet-disease-test.jpg');
       final associatedForm = requests.last.data as FormData;
       expect(
         associatedForm.fields.any(

@@ -45,9 +45,11 @@ def parse_args():
     source.add_argument("--test-csv", type=Path, help="CSV containing path and class_name/actual_class columns")
     source.add_argument("--test-dir", type=Path, help="Directory containing one subdirectory per class")
     parser.add_argument("--data-root", type=Path, help="Base for relative image paths in --test-csv")
-    parser.add_argument("--model", type=Path, default=BACKEND_ROOT / "models/disease/roshan_khet_disease_optimized.tflite")
-    parser.add_argument("--manifest", type=Path, default=BACKEND_ROOT / "models/disease/deployment_manifest.json")
-    parser.add_argument("--decision-config", type=Path, default=BACKEND_ROOT / "models/disease/disease_decision_config.json")
+    parser.add_argument("--model", type=Path, default=BACKEND_ROOT / "models/disease/roshan_khet_mobilenetv3.tflite")
+    parser.add_argument("--class-names", type=Path, default=BACKEND_ROOT / "models/disease/class_names.json")
+    parser.add_argument("--metadata", type=Path, default=BACKEND_ROOT / "models/disease/metadata.json")
+    parser.add_argument("--min-confidence", type=float, default=0.50)
+    parser.add_argument("--min-margin", type=float, default=0.10)
     parser.add_argument("--output-dir", type=Path, default=REPO_ROOT / "docs")
     parser.add_argument("--allow-empty", action="store_true", help="Write blocked/header-only artifacts when no split is available")
     return parser.parse_args()
@@ -224,7 +226,7 @@ def write_report(path, rows, classes, sweep, source_description, current_confide
             "```powershell\n"
             "python tools/disease_training/validate_model.py --test-csv <path-to-test.csv> --data-root <image-root>\n"
             "```\n\n"
-            "Alternatively, use `--test-dir <directory>` where each immediate subdirectory is a manifest class.\n\n"
+            "Alternatively, use `--test-dir <directory>` where each immediate subdirectory is a exported class.\n\n"
             "This evaluator validates only the closed-set wheat disease classifier. It does not validate "
             "non-wheat or out-of-distribution rejection.\n",
             encoding="utf-8",
@@ -247,9 +249,10 @@ def write_report(path, rows, classes, sweep, source_description, current_confide
 
     lines = [
         "# Disease validation report", "",
-        f"**Source:** `{source_description}`  ",
-        f"**Images evaluated:** {total}  ",
-        "**Scope:** closed-set classification of the 15 manifest classes. This does not validate non-wheat rejection.", "",
+        f"**Source:** `{source_description}`", "",
+        f"**Images evaluated:** {total}", "",
+        "**Benchmark status:** experimental data supplied with the candidate; not an independent benchmark.", "",
+        "**Scope:** closed-set classification of the 15 exported classes. This does not validate non-wheat rejection.", "",
         "## Overall results", "",
         "| Metric | Result |", "|---|---:|",
         f"| Overall argmax accuracy | {format_percent(overall_accuracy)} |",
@@ -297,11 +300,9 @@ def write_report(path, rows, classes, sweep, source_description, current_confide
 
 def main():
     args = parse_args()
-    manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
-    decision = json.loads(args.decision_config.read_text(encoding="utf-8"))
-    classes = list(manifest["classes"])
-    current_confidence = float(decision.get("min_confidence", 0.50))
-    current_margin = float(decision.get("min_margin", 0.10))
+    classes = json.loads(args.class_names.read_text(encoding="utf-8"))
+    current_confidence = args.min_confidence
+    current_margin = args.min_margin
 
     source_kind = "csv" if args.test_csv else "dir" if args.test_dir else None
     source_path = args.test_csv or args.test_dir
@@ -322,7 +323,7 @@ def main():
     else:
         source_path = source_path.resolve()
         predictor = TFLiteDiseasePredictor(
-            args.model, args.manifest, args.decision_config,
+            args.model, args.class_names, args.metadata,
             min_confidence=current_confidence, min_margin=current_margin,
         )
         records = (

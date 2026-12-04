@@ -11,7 +11,7 @@ from django.core.exceptions import ImproperlyConfigured
 from PIL import Image, ImageOps
 
 from .prediction import PredictionResult
-from .class_mapping import CLASS_CODES, disease_code_for_model_label
+from .class_mapping import disease_code_for_model_label
 
 logger = logging.getLogger(__name__)
 
@@ -19,47 +19,41 @@ logger = logging.getLogger(__name__)
 class TFLiteDiseasePredictor:
     """Thread-safe MobileNetV3 LiteRT provider for the trained wheat model."""
 
-    def __init__(self, model_path, manifest_path, decision_config_path, *, min_confidence=None, min_margin=None):
+    def __init__(self, model_path, class_names_path, metadata_path, *, min_confidence=0.50, min_margin=0.10):
         try:
             from ai_edge_litert.interpreter import Interpreter
         except ImportError as exc:
             raise ImproperlyConfigured("ai-edge-litert is required for TFLite disease inference.") from exc
         self.model_path = Path(model_path)
-        self.manifest_path = Path(manifest_path)
-        self.decision_config_path = Path(decision_config_path)
-        for path in (self.model_path, self.manifest_path, self.decision_config_path):
+        self.class_names_path = Path(class_names_path)
+        self.metadata_path = Path(metadata_path)
+        for path in (self.model_path, self.class_names_path, self.metadata_path):
             if not path.is_file():
                 raise ImproperlyConfigured(f"Disease model artifact is missing: {path}")
-        self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
-        self.decision = json.loads(self.decision_config_path.read_text(encoding="utf-8"))
-        self.classes = list(self.manifest["classes"])
-        if len(self.classes) != int(self.manifest.get("num_classes", -1)) or len(set(self.classes)) != len(self.classes):
-            raise ImproperlyConfigured("Disease model manifest has an invalid class list.")
-        self.min_confidence = float(
-            self.decision.get("min_confidence", 0.50) if min_confidence is None else min_confidence
-        )
-        self.min_margin = float(
-            self.decision.get("min_margin", 0.10) if min_margin is None else min_margin
-        )
+        self.classes = json.loads(self.class_names_path.read_text(encoding="utf-8"))
+        self.metadata = json.loads(self.metadata_path.read_text(encoding="utf-8"))
+        if (not isinstance(self.classes, list) or len(self.classes) < 3
+                or not all(isinstance(label, str) and label.strip() for label in self.classes)
+                or len(set(self.classes)) != len(self.classes)
+                or len(self.classes) != self.metadata.get("num_classes")):
+            raise ImproperlyConfigured("Disease class_names.json has an invalid class list.")
+        self.input_size = self.metadata.get("input_size")
+        if self.input_size != [224, 224, 3] or self.metadata.get("architecture") != "MobileNetV3Large":
+            raise ImproperlyConfigured("Unsupported disease model metadata; expected MobileNetV3Large RGB 224x224.")
+        self.min_confidence = float(min_confidence)
+        self.min_margin = float(min_margin)
         if not 0.0 <= self.min_confidence <= 1.0 or not 0.0 <= self.min_margin <= 1.0:
             raise ImproperlyConfigured("Disease decision thresholds must be between 0 and 1.")
         for model_class in self.classes:
             disease_code_for_model_label(model_class)
-        expected_hash = self.manifest.get("sha256")
-        if expected_hash:
-            actual_hash = hashlib.sha256(self.model_path.read_bytes()).hexdigest()
-            if actual_hash.lower() != expected_hash.lower():
-                raise ImproperlyConfigured("Disease model checksum does not match deployment_manifest.json.")
+        # Identify the actual deployed weights, even when the export has no version.
+        self.model_sha256 = hashlib.sha256(self.model_path.read_bytes()).hexdigest()
+        self.model_version = "mobilenetv3-" + self.model_sha256[:12]
         self.interpreter = Interpreter(model_path=str(self.model_path))
         self.interpreter.allocate_tensors()
         self.input_info = self.interpreter.get_input_details()[0]
         self.output_info = self.interpreter.get_output_details()[0]
-        expected_input_shape = [
-            1,
-            int(self.manifest["input_height"]),
-            int(self.manifest["input_width"]),
-            int(self.manifest["input_channels"]),
-        ]
+        expected_input_shape = [1, *self.input_size]
         if list(map(int, self.input_info["shape"])) != expected_input_shape:
             raise ImproperlyConfigured(f"Unexpected disease model input shape: {self.input_info['shape']}")
         if self.input_info["dtype"] != np.float32:
@@ -73,11 +67,10 @@ class TFLiteDiseasePredictor:
         if tuple(self.output_info.get("quantization", (0.0, 0))) != (0.0, 0):
             raise ImproperlyConfigured("The float32 disease model unexpectedly declares quantized output parameters.")
         self._lock = Lock()
-        self.model_version = self.manifest.get("model_version", "unknown")
         logger.info(
-            "disease_model_loaded path=%s bytes=%s manifest=%s classes=%s version=%s min_confidence=%.3f min_margin=%.3f",
+            "disease_model_loaded path=%s bytes=%s metadata=%s classes=%s version=%s min_confidence=%.3f min_margin=%.3f",
             self.model_path.resolve(), self.model_path.stat().st_size,
-            self.manifest_path.resolve(), len(self.classes), self.model_version,
+            self.metadata_path.resolve(), len(self.classes), self.model_version,
             self.min_confidence, self.min_margin,
         )
 
@@ -88,7 +81,10 @@ class TFLiteDiseasePredictor:
             if hasattr(image, "seek"):
                 image.seek(0)
             with Image.open(image) as opened:
-                rgb = ImageOps.exif_transpose(opened).convert("RGB").resize((224, 224), Image.Resampling.BILINEAR)
+                rgb = ImageOps.exif_transpose(opened).convert("RGB").resize(
+                    (self.input_size[1], self.input_size[0]),
+                    Image.Resampling.BILINEAR,
+                )
                 sample = np.asarray(rgb, dtype=np.float32)
         finally:
             if position is not None and hasattr(image, "seek"):
@@ -137,7 +133,7 @@ class TFLiteDiseasePredictor:
             predicted_disease_code=disease_code_for_model_label(predicted_name),
             predicted_disease_name=predicted_name,
             confidence=confidence,
-            severity="LOW" if predicted_name == "Healthy" else "MODERATE",
+            severity="",
             rejection_code="" if accepted else "LOW_CONFIDENCE",
             rejection_reason=reason,
             decision_threshold=self.min_confidence,

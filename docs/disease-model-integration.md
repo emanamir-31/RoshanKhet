@@ -1,56 +1,50 @@
 # Disease model integration
 
-RoshanKhet now uses the existing `/api/disease-detection/analyze/` endpoint for real local LiteRT inference. No parallel prediction endpoint was added.
+The previous disease model, deployment manifest, and calibration configuration have been replaced by the supplied MobileNetV3Large candidate. The runtime reads the supplied export directly.
 
-## Deployed artifact
+## Artifacts
 
-- Architecture: MobileNetV3Large with embedded preprocessing
-- Input: RGB `224 × 224`, `float32`
-- Classes: 15
-- Recorded held-out Keras accuracy: `0.8091872930526733`
-- Model version: `1.0.0`
-- Model SHA-256: `b4ad9c4af0a5d53aea4fa2b08da623ed8138056bb628140327fcf6204e38cc1d`
+All five supplied files are in `backend/models/disease/`:
 
-The provider performs RGB conversion, bilinear resize, and `float32` conversion only. It does not divide by 255 or apply another MobileNet preprocessing function because preprocessing is embedded in the trained model.
+- `roshan_khet_mobilenetv3.tflite`: runtime inference weights.
+- `class_names.json`: authoritative order of the 15 output classes.
+- `metadata.json`: architecture, dimensions, class count, and experimental training metrics.
+- `roshan_khet_mobilenetv3.keras`: original Keras export retained for training/reference; it is not loaded by the API.
+- `tflite_test_results.csv`: supplied evaluation records; it is not read during requests.
 
-## Production configuration
+The provider validates the class list, disease reference mapping, architecture, input/output dimensions, and float32 tensor types before serving predictions. Model versions are derived from the deployed TFLite SHA-256; this candidate is `mobilenetv3-c2de49a91d8e`.
 
-Install `backend/requirements.txt`, apply migrations, and seed the 15 supported disease references:
+## Configuration
 
-```powershell
-python manage.py migrate --settings=config.settings.production
-python manage.py seed_initial_data --settings=config.settings.production
-```
-
-Production defaults to `AI_INFERENCE_PROVIDER=tflite`. Paths can be overridden with:
+Install `backend/requirements.txt` and run migrations. Development and production use local LiteRT inference by default.
 
 ```text
-DISEASE_MODEL_PATH=models/disease/roshan_khet_disease_optimized.tflite
-DISEASE_MODEL_MANIFEST_PATH=models/disease/deployment_manifest.json
-DISEASE_DECISION_CONFIG_PATH=models/disease/disease_decision_config.json
+AI_INFERENCE_PROVIDER=tflite
+DISEASE_MODEL_PATH=models/disease/roshan_khet_mobilenetv3.tflite
+DISEASE_CLASS_NAMES_PATH=models/disease/class_names.json
+DISEASE_MODEL_METADATA_PATH=models/disease/metadata.json
+DISEASE_MIN_CONFIDENCE=0.50
+DISEASE_MIN_MARGIN=0.10
 ```
 
-Production settings reject the mock provider. Development settings default to the deterministic mock so the established test suite remains isolated; use `AI_INFERENCE_PROVIDER=tflite` locally for real-model testing.
+The old manifest and decision-config settings have been removed. Confidence and margin are application policies, not calibrated claims from the new export. No old per-class calibration is used.
 
-## Runtime flow
+## Request flow
 
-1. Flutter selects camera/gallery image and an owned crop.
-2. Flutter sends multipart `crop`, `capture_source`, and `image` fields.
-3. Django validates ownership and the image.
-4. A cached, thread-safe LiteRT interpreter performs inference.
-5. Class-specific thresholds determine accepted or uncertain status.
-6. Uncertain responses include the top three predictions.
-7. The scan and decision metadata are stored in PostgreSQL.
-8. Flutter renders the API response and loads history from Django.
+The mobile client uploads an image to `/api/disease-detection/analyze/`. The provider applies EXIF orientation, converts to RGB, resizes with bilinear interpolation to 224 by 224, and passes float32 pixels in the 0 to 255 range. Normalization is embedded in the supplied network. Its softmax output is read once, mapped in the exact exported class order, and returned with the top three alternatives.
 
-Model predictions are decision support. The seeded recommendation catalog avoids prescribing chemical products or dosages and directs uncertain or actionable cases to qualified local agricultural guidance.
+The API stores the actual prediction, confidence, model version, and classification decision for history. Existing image quality checks, crop relevance validation, ownership, and recommendation catalog remain part of the application flow. A closed-set classifier cannot establish wheat relevance; without a separate positive wheat validation, the API returns an uncertain result rather than a diagnosis.
 
-## Validation completed
+The camera/gallery flow reads the selected image as bytes and preserves the original filename through preview, upload, and results. Browser blob URLs are not treated as filesystem paths. When wheat verification is unavailable, the result screen explains that service limitation and withholds diagnoses and recommendations. Users are not asked to retake an image to resolve a missing validator. Disease severity is left blank because this model has no severity output.
 
-- The bundled optimized model was loaded and executed through LiteRT.
-- Five provider/API tests passed, covering preprocessing, decision thresholds, configuration failures, concurrent inference, multipart upload, persistence, and history.
-- The complete backend suite passed with 137 tests and 4 explicitly skipped PostgreSQL-only tests.
-- The complete Flutter suite passed with 25 tests, including the disease API multipart contract.
-- Django's production system check passed while validating the real model, manifest, checksum, tensor shape, and class map.
+## Evaluation
 
-Deployment acceptance still requires representative field photographs on physical Android/iOS devices and review of recommendations and model outcomes by a qualified agricultural specialist. The recorded 80.9% accuracy comes from the supplied training manifest; this integration did not independently reproduce training because the source dataset was not included.
+The supplied metadata reports experimental accuracy of 0.874818 on 1,374 images and `independent_test_benchmark=false`. This must not be described as an independent field benchmark.
+
+Reproduce the application preprocessing and inference path with:
+
+```powershell
+.\.venv-ml\Scripts\python.exe tools/disease_training/validate_model.py --test-csv backend/models/disease/tflite_test_results.csv
+```
+
+The CSV refers to local dataset images outside the repository. Restore those images or pass an alternative labeled split when running elsewhere. Results and threshold sweeps are recorded in `docs/disease-validation-report.md` and its companion CSV files. Small differences from supplied export metrics can arise from image decoding and resize implementations.

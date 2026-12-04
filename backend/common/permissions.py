@@ -7,7 +7,13 @@ class IsSuperAdmin(BasePermission):
     def has_permission(self, request, view):
         return bool(request.user.is_authenticated and (request.user.role == "SUPER_ADMIN" or request.user.is_superuser))
 class IsFarmer(BasePermission):
-    def has_permission(self, request, view): return bool(request.user.is_authenticated and request.user.role == "FARMER")
+    def has_permission(self, request, view):
+        if not request.user.is_authenticated:
+            return False
+        if str(request.user.role).upper() == "FARMER":
+            return True
+        self.message = f"Farmer role required. This account has role {request.user.role}."
+        return False
 class IsBuyer(BasePermission):
     def has_permission(self,request,view): return bool(request.user.is_authenticated and request.user.role=="BUYER")
 class IsExpert(BasePermission):

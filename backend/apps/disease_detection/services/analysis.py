@@ -17,7 +17,7 @@ def analyze(*,farmer,image,capture_source,crop=None,latitude=None,longitude=None
             result,
             accepted=False,
             rejection_code="WHEAT_VALIDATION_UNAVAILABLE",
-            rejection_reason="Wheat relevance could not be verified. Please take a clear close-up photo of the affected wheat leaf.",
+            rejection_reason="Wheat verification is currently unavailable. A diagnosis cannot be provided until this service is available.",
         )
     disease=None
     if screening.accepted and result.accepted:

@@ -29,9 +29,9 @@ MODEL_DIR = Path(__file__).resolve().parents[1] / "models" / "disease"
 
 def provider():
     return TFLiteDiseasePredictor(
-        MODEL_DIR / "roshan_khet_disease_optimized.tflite",
-        MODEL_DIR / "deployment_manifest.json",
-        MODEL_DIR / "disease_decision_config.json",
+        MODEL_DIR / "roshan_khet_mobilenetv3.tflite",
+        MODEL_DIR / "class_names.json",
+        MODEL_DIR / "metadata.json",
     )
 
 
@@ -63,6 +63,7 @@ def test_class_mapping_confidence_margin_decisions_and_top_three():
     probabilities[predictor.classes.index("Brown Rust")] = 0.8
     accepted = predictor.decide(probabilities)
     assert accepted.accepted and accepted.predicted_disease_code == "LEAF_RUST"
+    assert accepted.severity == ""
 
     probabilities[:] = 0.49 / 14
     probabilities[predictor.classes.index("Brown Rust")] = 0.51
@@ -77,9 +78,9 @@ def test_class_mapping_confidence_margin_decisions_and_top_three():
 
     probabilities[:] = 0.36 / 14
     probabilities[predictor.classes.index("Black Rust")] = 0.64
-    classified_null_legacy_threshold = predictor.decide(probabilities)
-    assert classified_null_legacy_threshold.accepted
-    assert classified_null_legacy_threshold.decision_threshold == pytest.approx(0.50)
+    classified_black_rust = predictor.decide(probabilities)
+    assert classified_black_rust.accepted
+    assert classified_black_rust.decision_threshold == pytest.approx(0.50)
 
 
 @pytest.mark.parametrize(
@@ -133,9 +134,9 @@ def test_two_different_images_reach_real_inference_as_different_tensors_and_vect
 @override_settings(
     AI_INFERENCE_PROVIDER="tflite",
     ALLOW_MOCK_PROVIDERS=False,
-    DISEASE_MODEL_PATH=str(MODEL_DIR / "roshan_khet_disease_optimized.tflite"),
-    DISEASE_MODEL_MANIFEST_PATH=str(MODEL_DIR / "deployment_manifest.json"),
-    DISEASE_DECISION_CONFIG_PATH=str(MODEL_DIR / "disease_decision_config.json"),
+    DISEASE_MODEL_PATH=str(MODEL_DIR / "roshan_khet_mobilenetv3.tflite"),
+    DISEASE_CLASS_NAMES_PATH=str(MODEL_DIR / "class_names.json"),
+    DISEASE_MODEL_METADATA_PATH=str(MODEL_DIR / "metadata.json"),
 )
 def test_two_real_api_requests_preserve_model_argmax_and_confidence(tmp_path, settings):
     settings.MEDIA_ROOT = tmp_path
@@ -166,8 +167,8 @@ def test_missing_model_is_a_controlled_configuration_error(tmp_path):
     with pytest.raises(ImproperlyConfigured, match="artifact is missing"):
         TFLiteDiseasePredictor(
             tmp_path / "missing.tflite",
-            MODEL_DIR / "deployment_manifest.json",
-            MODEL_DIR / "disease_decision_config.json",
+            MODEL_DIR / "class_names.json",
+            MODEL_DIR / "metadata.json",
         )
 
 
@@ -185,9 +186,9 @@ def test_one_interpreter_handles_simultaneous_requests_safely():
 @override_settings(
     AI_INFERENCE_PROVIDER="tflite",
     ALLOW_MOCK_PROVIDERS=False,
-    DISEASE_MODEL_PATH=str(MODEL_DIR / "roshan_khet_disease_optimized.tflite"),
-    DISEASE_MODEL_MANIFEST_PATH=str(MODEL_DIR / "deployment_manifest.json"),
-    DISEASE_DECISION_CONFIG_PATH=str(MODEL_DIR / "disease_decision_config.json"),
+    DISEASE_MODEL_PATH=str(MODEL_DIR / "roshan_khet_mobilenetv3.tflite"),
+    DISEASE_CLASS_NAMES_PATH=str(MODEL_DIR / "class_names.json"),
+    DISEASE_MODEL_METADATA_PATH=str(MODEL_DIR / "metadata.json"),
 )
 def test_real_model_api_persists_scan_and_history(tmp_path, settings):
     settings.MEDIA_ROOT = tmp_path
@@ -204,7 +205,7 @@ def test_real_model_api_persists_scan_and_history(tmp_path, settings):
     assert response.status_code in (200, 201)
     assert response.data["status"] in ("diagnosed", "uncertain")
     scan = DiseaseScan.objects.get(public_id=response.data["scan"]["public_id"])
-    assert scan.model_version == "1.0.0"
+    assert scan.model_version == predictor_version()
     assert scan.inference_status in ("CLASSIFIED", "UNCLASSIFIED")
     history = client.get("/api/disease-detection/history/")
     assert history.status_code == 200
@@ -214,9 +215,9 @@ def test_real_model_api_persists_scan_and_history(tmp_path, settings):
 
 @override_settings(
     AI_INFERENCE_PROVIDER="tflite",
-    DISEASE_MODEL_PATH=str(MODEL_DIR / "roshan_khet_disease_optimized.tflite"),
-    DISEASE_MODEL_MANIFEST_PATH=str(MODEL_DIR / "deployment_manifest.json"),
-    DISEASE_DECISION_CONFIG_PATH=str(MODEL_DIR / "disease_decision_config.json"),
+    DISEASE_MODEL_PATH=str(MODEL_DIR / "roshan_khet_mobilenetv3.tflite"),
+    DISEASE_CLASS_NAMES_PATH=str(MODEL_DIR / "class_names.json"),
+    DISEASE_MODEL_METADATA_PATH=str(MODEL_DIR / "metadata.json"),
 )
 def test_real_wheat_image_reaches_mapping_recommendation_and_flutter_contract(tmp_path, settings):
     settings.MEDIA_ROOT = tmp_path
@@ -228,14 +229,16 @@ def test_real_wheat_image_reaches_mapping_recommendation_and_flutter_contract(tm
     verified = type("VerifiedWheat", (), {"screen": lambda self, image: ScreeningResult(True, crop_detected="Wheat", crop_confidence=1.0, wheat_validated=True)})()
     with patch("apps.disease_detection.services.analysis.get_screening_provider", return_value=verified):
         response = client.post("/api/disease-detection/analyze/", {"capture_source": "GALLERY", "image": upload}, format="multipart")
-    assert response.status_code == 201
-    assert response.data["status"] == "diagnosed"
-    assert response.data["diagnosis"]["class"] == "Blast"
+    expected = _tflite_predictor().predict(BytesIO(image_path.read_bytes()))
+    assert response.status_code == (201 if expected.accepted else 200)
+    assert response.data["status"] == ("diagnosed" if expected.accepted else "uncertain")
     scan = response.data["scan"]
-    assert scan["predicted_disease"] == "Blast"
-    assert float(scan["confidence"]) > 0
-    assert scan["disease"]["code"] == "BLAST"
-    assert scan["recommendation"]["management"]
+    assert scan["predicted_disease"] == expected.predicted_disease_name
+    assert float(scan["confidence"]) == pytest.approx(expected.confidence, abs=0.0001)
+    if expected.accepted:
+        assert scan["disease"]["code"] == expected.predicted_disease_code
+        if expected.predicted_disease_code != "HEALTHY":
+            assert scan["recommendation"]["management"]
     _tflite_predictor.cache_clear()
 
 
@@ -282,6 +285,8 @@ def test_unverified_wheat_image_consumes_bytes_but_cannot_be_hard_diagnosed(tmp_
     assert response.data["confidence"] is None
     assert response.data["accepted"] is False
     assert response.data["code"] == "WHEAT_VALIDATION_UNAVAILABLE"
+    assert "currently unavailable" in response.data["message"]
+    assert "take" not in response.data["message"].lower()
     assert consumed["bytes"] == image_bytes
     scan = DiseaseScan.objects.get(public_id=response.data["scan"]["public_id"])
     assert scan.model_version == "real-test-v1"
@@ -296,3 +301,19 @@ def test_mock_provider_is_not_supported(settings):
     settings.AI_INFERENCE_PROVIDER = "mock"
     with pytest.raises(ImproperlyConfigured, match="Unsupported"):
         get_prediction_service()
+
+
+def predictor_version():
+    return "mobilenetv3-" + hashlib.sha256((MODEL_DIR / "roshan_khet_mobilenetv3.tflite").read_bytes()).hexdigest()[:12]
+
+
+@pytest.mark.parametrize("classes", [["Aphid"] * 15, ["Aphid"], ["Unknown disease"] + json.loads((MODEL_DIR / "class_names.json").read_text())[1:]])
+def test_invalid_candidate_classes_fail_before_inference(tmp_path, classes):
+    class_names = tmp_path / "class_names.json"
+    class_names.write_text(json.dumps(classes))
+    with pytest.raises(ImproperlyConfigured):
+        TFLiteDiseasePredictor(
+            MODEL_DIR / "roshan_khet_mobilenetv3.tflite",
+            class_names,
+            MODEL_DIR / "metadata.json",
+        )

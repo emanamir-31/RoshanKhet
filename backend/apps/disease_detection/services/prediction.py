@@ -9,7 +9,7 @@ class PredictionResult:
     confidence: float | None
     crop_detected: str = "Wheat"
     crop_confidence: float | None = None
-    severity: str = "MODERATE"
+    severity: str = ""
     rejection_code: str = ""
     rejection_reason: str = ""
     decision_threshold: float | None = None

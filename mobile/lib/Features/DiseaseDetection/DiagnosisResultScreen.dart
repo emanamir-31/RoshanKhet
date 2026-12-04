@@ -1,6 +1,7 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'scan_image.dart';
 
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
@@ -10,9 +11,13 @@ class DiagnosisResultScreen extends StatelessWidget {
   const DiagnosisResultScreen({
     super.key,
     required this.imagePath,
+    this.imageBytes,
+    this.imageName,
     required this.result,
   });
   final String imagePath;
+  final Uint8List? imageBytes;
+  final String? imageName;
   final Map<String, dynamic> result;
 
   @override
@@ -23,6 +28,8 @@ class DiagnosisResultScreen extends StatelessWidget {
     // a disease name is sourced only from the accepted diagnosis object.
     final diagnosed = status == 'diagnosed' || status == 'classified';
     final invalidImage = status == 'invalid_image';
+    final verificationUnavailable =
+        result['code'] == 'WHEAT_VALIDATION_UNAVAILABLE';
     final uncertain = !diagnosed && !invalidImage;
     final diagnosis = Map<String, dynamic>.from(
       result['diagnosis'] as Map? ?? const {},
@@ -53,8 +60,9 @@ class DiagnosisResultScreen extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(16),
-                child: Image.file(
-                  File(imagePath),
+                child: ScanImage(
+                  imagePath: imagePath,
+                  bytes: imageBytes,
                   height: 200,
                   width: double.infinity,
                   fit: BoxFit.cover,
@@ -68,6 +76,8 @@ class DiagnosisResultScreen extends StatelessWidget {
                     Text(
                       invalidImage
                           ? 'Invalid or Non-Wheat Image'
+                          : verificationUnavailable
+                          ? 'Wheat verification unavailable'
                           : uncertain
                           ? 'Unable to Identify Disease'
                           : (diagnosisName ?? 'Diagnosis unavailable'),
@@ -81,6 +91,8 @@ class DiagnosisResultScreen extends StatelessWidget {
                       result['message']?.toString() ??
                           (diagnosed
                               ? 'The backend classified this image with a clear leading result.'
+                              : verificationUnavailable
+                              ? 'Wheat verification is currently unavailable. A diagnosis cannot be provided until this service is available.'
                               : invalidImage
                               ? "This image doesn't appear suitable for wheat disease detection. Please take a clear photo of the wheat plant or affected leaf."
                               : "We couldn't confidently identify the wheat condition. Please take another clear close-up photo of the affected area."),
@@ -130,7 +142,9 @@ class DiagnosisResultScreen extends StatelessWidget {
               ],
               const SizedBox(height: 18),
               AppButton(
-                label: diagnosed ? 'Done' : 'Try Again',
+                label: diagnosed || verificationUnavailable
+                    ? 'Done'
+                    : 'Try Again',
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ],
