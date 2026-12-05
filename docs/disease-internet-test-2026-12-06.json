@@ -1,0 +1,669 @@
+{
+  "model": "mobilenetv3-c2de49a91d8e",
+  "min_confidence": 0.5,
+  "min_margin": 0.1,
+  "results": [
+    {
+      "id": 1,
+      "expected": "Yellow Rust",
+      "source": "PNW stripe rust",
+      "page": "https://pnwhandbooks.org/node/3710/print",
+      "url": "https://pnwhandbooks.org/sites/pnwhandbooks/files/plant/images/wheat-triticum-aestivum-stripe-rust-yellow-rust/wheatstriperustcmo2013.jpg",
+      "caption": "Wheat plants with stripe rust.  Note the long yellow stripes on leaves that are characteristic of this disease. Photo by Cynthia M. Ocamb, 2013.",
+      "dimensions": [
+        1500,
+        1121
+      ],
+      "sha256": "af00dc8d5b2f49fa7f0eefa9784fa06c0f5d59d4e613ea058e1e4a310c971a12",
+      "file": "backend/media/manual-tests/internet-batch-2026-12-06/01.jpg",
+      "predicted": "Septoria",
+      "confidence": 0.3660224676132202,
+      "model_accepted": false,
+      "alternatives": [
+        {
+          "name": "Septoria",
+          "code": "SEPTORIA",
+          "confidence": 0.3660224676132202
+        },
+        {
+          "name": "Healthy",
+          "code": "HEALTHY",
+          "confidence": 0.3179769814014435
+        },
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.2098790854215622
+        }
+      ],
+      "model_correct": false,
+      "wheat_validated": true,
+      "screening_code": "",
+      "model_rejection_code": "LOW_CONFIDENCE",
+      "workflow": "UNCERTAIN: LOW_CONFIDENCE",
+      "seconds": 4.2,
+      "upload_valid": true,
+      "upload_workflow": "UNCERTAIN: LOW_CONFIDENCE"
+    },
+    {
+      "id": 2,
+      "expected": "Yellow Rust",
+      "source": "PNW stripe rust",
+      "page": "https://pnwhandbooks.org/node/3710/print",
+      "url": "https://pnwhandbooks.org/sites/pnwhandbooks/files/plant/images/wheat-triticum-aestivum-stripe-rust-yellow-rust/wheatstriperustheadcmo2013.jpg",
+      "caption": "Wheat heads showing symptoms of stripe rust. Photo by Cynthia M. Ocamb, 2013.",
+      "dimensions": [
+        840,
+        1125
+      ],
+      "sha256": "0ca32e4cfba9f19ec2442ae8073789c83747975abf73ff666ecadd23356baf42",
+      "file": "backend/media/manual-tests/internet-batch-2026-12-06/02.jpg",
+      "predicted": "Brown Rust",
+      "confidence": 0.29666993021965027,
+      "model_accepted": false,
+      "alternatives": [
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.29666993021965027
+        },
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.18139539659023285
+        },
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.1148328110575676
+        }
+      ],
+      "model_correct": false,
+      "wheat_validated": true,
+      "screening_code": "",
+      "model_rejection_code": "LOW_CONFIDENCE",
+      "workflow": "UNCERTAIN: LOW_CONFIDENCE",
+      "seconds": 4.38,
+      "upload_valid": true,
+      "upload_workflow": "UNCERTAIN: LOW_CONFIDENCE"
+    },
+    {
+      "id": 3,
+      "expected": "Yellow Rust",
+      "source": "PNW stripe rust",
+      "page": "https://pnwhandbooks.org/node/3710/print",
+      "url": "https://pnwhandbooks.org/sites/pnwhandbooks/files/plant/images/wheat-triticum-aestivum-stripe-rust-yellow-rust/wheatstriperusthead.jpg",
+      "caption": "Head infection with stripe rust. Photo by Bob Powelson (care of M. Putnam).",
+      "dimensions": [
+        500,
+        192
+      ],
+      "sha256": "cd72a86c6cfc7897e40fea6351304e7d1a7b18065cccaee56893c7da4d900423",
+      "file": "backend/media/manual-tests/internet-batch-2026-12-06/03.jpg",
+      "predicted": "Common Root Rot",
+      "confidence": 0.3892548084259033,
+      "model_accepted": false,
+      "alternatives": [
+        {
+          "name": "Common Root Rot",
+          "code": "COMMON_ROOT_ROT",
+          "confidence": 0.3892548084259033
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.27523818612098694
+        },
+        {
+          "name": "Smut",
+          "code": "SMUT",
+          "confidence": 0.18497727811336517
+        }
+      ],
+      "model_correct": false,
+      "wheat_validated": true,
+      "screening_code": "",
+      "model_rejection_code": "LOW_CONFIDENCE",
+      "workflow": "UNCERTAIN: LOW_CONFIDENCE",
+      "seconds": 4.45,
+      "upload_valid": true,
+      "upload_workflow": "UNCERTAIN: LOW_CONFIDENCE"
+    },
+    {
+      "id": 4,
+      "expected": "Septoria",
+      "source": "PNW Septoria",
+      "page": "https://pnwhandbooks.org/plantdisease/host-disease/wheat-triticum-aestivum-septoria-tritici-blotch",
+      "url": "https://pnwhandbooks.org/sites/pnwhandbooks/files/plant/images/wheat-triticum-aestivum-septoria-leaf-blotch-and-glume-blotch/176.jpg",
+      "caption": "Image related to Wheat (Triticum aestivum)-Septoria Leaf Blotch and Glume Blotch",
+      "dimensions": [
+        504,
+        320
+      ],
+      "sha256": "25e83b84f720d4599275e2ef3c4686706434e98d21373010848e1eb57f2203fc",
+      "file": "backend/media/manual-tests/internet-batch-2026-12-06/04.jpg",
+      "predicted": "Tan spot",
+      "confidence": 0.5896090269088745,
+      "model_accepted": true,
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.5896090269088745
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.39049118757247925
+        },
+        {
+          "name": "Mite",
+          "code": "MITE",
+          "confidence": 0.006770882289856672
+        }
+      ],
+      "model_correct": false,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "model_rejection_code": "",
+      "workflow": "BLOCKED: WHEAT_VALIDATION_UNCERTAIN",
+      "seconds": 4.75,
+      "upload_valid": true,
+      "upload_workflow": "BLOCKED: WHEAT_VALIDATION_UNCERTAIN"
+    },
+    {
+      "id": 5,
+      "expected": "Septoria",
+      "source": "PNW Septoria",
+      "page": "https://pnwhandbooks.org/plantdisease/host-disease/wheat-triticum-aestivum-septoria-tritici-blotch",
+      "url": "https://pnwhandbooks.org/sites/pnwhandbooks/files/plant/images/wheat-triticum-aestivum-septoria-tritici-blotch/wheatseptoriaheadpowelsonbox160-012.jpg",
+      "caption": "",
+      "dimensions": [
+        1951,
+        3136
+      ],
+      "sha256": "94ee0a4829f51732ee30869c4e19db800a3602a4bd5f44bec9f8b9eb587487b6",
+      "file": "backend/media/manual-tests/internet-batch-2026-12-06/05.jpg",
+      "predicted": "Tan spot",
+      "confidence": 0.4058675169944763,
+      "model_accepted": false,
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.4058675169944763
+        },
+        {
+          "name": "Smut",
+          "code": "SMUT",
+          "confidence": 0.3202306628227234
+        },
+        {
+          "name": "Common Root Rot",
+          "code": "COMMON_ROOT_ROT",
+          "confidence": 0.1284824162721634
+        }
+      ],
+      "model_correct": false,
+      "wheat_validated": true,
+      "screening_code": "",
+      "model_rejection_code": "LOW_CONFIDENCE",
+      "workflow": "UNCERTAIN: LOW_CONFIDENCE",
+      "seconds": 7.52,
+      "upload_valid": false,
+      "upload_workflow": "UPLOAD REJECTED",
+      "upload_error": "[ErrorDetail(string='Image must be no larger than 5 MB.', code='invalid')]"
+    },
+    {
+      "id": 6,
+      "expected": "Mildew",
+      "source": "PNW powdery mildew",
+      "page": "https://pnwhandbooks.org/node/3702/print",
+      "url": "https://pnwhandbooks.org/sites/pnwhandbooks/files/plant/images/wheat-triticum-aestivum-powdery-mildew/175.jpg",
+      "caption": "Image related to Wheat (Triticum aestivum)-Powdery Mildew",
+      "dimensions": [
+        504,
+        331
+      ],
+      "sha256": "0908a6c7a604ba475843ccbc6f49fbccfda55189940c9aa95e6ad57bb9c00dd7",
+      "file": "backend/media/manual-tests/internet-batch-2026-12-06/06.jpg",
+      "predicted": "Tan spot",
+      "confidence": 0.8020555377006531,
+      "model_accepted": true,
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.8020555377006531
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.10463659465312958
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.038064513355493546
+        }
+      ],
+      "model_correct": false,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "model_rejection_code": "",
+      "workflow": "BLOCKED: WHEAT_VALIDATION_UNCERTAIN",
+      "seconds": 6.92,
+      "upload_valid": true,
+      "upload_workflow": "BLOCKED: WHEAT_VALIDATION_UNCERTAIN"
+    },
+    {
+      "id": 7,
+      "expected": "Mildew",
+      "source": "PNW powdery mildew",
+      "page": "https://pnwhandbooks.org/node/3702/print",
+      "url": "https://pnwhandbooks.org/sites/pnwhandbooks/files/plant/images/wheat-triticum-aestivum-powdery-mildew/wheatpowderymildewpowelsonbox160-009.jpg",
+      "caption": "",
+      "dimensions": [
+        3111,
+        2047
+      ],
+      "sha256": "0049d916e9746db6c2c2d2f102f8d81df04157903a737052c396d848a2fe0a69",
+      "file": "backend/media/manual-tests/internet-batch-2026-12-06/07.jpg",
+      "predicted": "Septoria",
+      "confidence": 0.9949710369110107,
+      "model_accepted": true,
+      "alternatives": [
+        {
+          "name": "Septoria",
+          "code": "SEPTORIA",
+          "confidence": 0.9949710369110107
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.0017496689688414335
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.0011444531846791506
+        }
+      ],
+      "model_correct": false,
+      "wheat_validated": true,
+      "screening_code": "",
+      "model_rejection_code": "",
+      "workflow": "WRONG DIAGNOSIS",
+      "seconds": 7.02,
+      "upload_valid": false,
+      "upload_workflow": "UPLOAD REJECTED",
+      "upload_error": "[ErrorDetail(string='Image must be no larger than 5 MB.', code='invalid')]"
+    },
+    {
+      "id": 8,
+      "expected": "Mildew",
+      "source": "PNW powdery mildew",
+      "page": "https://pnwhandbooks.org/node/3702/print",
+      "url": "https://pnwhandbooks.org/sites/pnwhandbooks/files/plant/images/wheat-triticum-aestivum-powdery-mildew/wheatpowderymildewhammbox160-011.jpg",
+      "caption": "",
+      "dimensions": [
+        1389,
+        1952
+      ],
+      "sha256": "d79cd1034865f35cf2205fdaf0e8a3c91911443d0720c27e5210331a2030d5c8",
+      "file": "backend/media/manual-tests/internet-batch-2026-12-06/08.jpg",
+      "predicted": "Mildew",
+      "confidence": 0.4619555175304413,
+      "model_accepted": false,
+      "alternatives": [
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.4619555175304413
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.30688682198524475
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.09576202929019928
+        }
+      ],
+      "model_correct": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "model_rejection_code": "LOW_CONFIDENCE",
+      "workflow": "BLOCKED: WHEAT_VALIDATION_UNCERTAIN",
+      "seconds": 6.17,
+      "upload_valid": true,
+      "upload_workflow": "BLOCKED: WHEAT_VALIDATION_UNCERTAIN"
+    },
+    {
+      "id": 9,
+      "expected": "Fusarium Head Blight",
+      "source": "LSU scab1jpg",
+      "page": "https://www.lsuagcenter.com/topics/crops/wheatoats/small-grains-breeding-and-performance-data/disease-and-insect-pictures",
+      "url": "https://www.lsuagcenter.com/~/media/system/9/3/3/a/933a17ea1f68258ab7f826ba3611f083/scab1jpg.jpg",
+      "caption": "scab1jpg",
+      "dimensions": [
+        1990,
+        1370
+      ],
+      "sha256": "c57ed38e316bf4c59b4144203bc3ac5cdfa00f0954d06ed034158778cda5bc6c",
+      "file": "backend/media/manual-tests/internet-batch-2026-12-06/09.jpg",
+      "predicted": "Septoria",
+      "confidence": 0.43552514910697937,
+      "model_accepted": false,
+      "alternatives": [
+        {
+          "name": "Septoria",
+          "code": "SEPTORIA",
+          "confidence": 0.43552514910697937
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.22419632971286774
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.15286655724048615
+        }
+      ],
+      "model_correct": false,
+      "wheat_validated": true,
+      "screening_code": "",
+      "model_rejection_code": "LOW_CONFIDENCE",
+      "workflow": "UNCERTAIN: LOW_CONFIDENCE",
+      "seconds": 6.73,
+      "upload_valid": true,
+      "upload_workflow": "UNCERTAIN: LOW_CONFIDENCE"
+    },
+    {
+      "id": 10,
+      "expected": "Fusarium Head Blight",
+      "source": "LSU scab2jpg",
+      "page": "https://www.lsuagcenter.com/topics/crops/wheatoats/small-grains-breeding-and-performance-data/disease-and-insect-pictures",
+      "url": "https://www.lsuagcenter.com/~/media/system/9/3/3/a/933a17ea1f68258ab7f826ba3611f083/scab2jpg.jpg",
+      "caption": "scab2jpg",
+      "dimensions": [
+        1280,
+        960
+      ],
+      "sha256": "15ac5068c540710265ace75313ef2e7e8c32b4272bffaba90cf00ba785a15311",
+      "file": "backend/media/manual-tests/internet-batch-2026-12-06/10.jpg",
+      "predicted": "Blast",
+      "confidence": 0.9065942764282227,
+      "model_accepted": true,
+      "alternatives": [
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.9065942764282227
+        },
+        {
+          "name": "Aphid",
+          "code": "APHID",
+          "confidence": 0.04022730141878128
+        },
+        {
+          "name": "Fusarium Head Blight",
+          "code": "FUSARIUM_HEAD_BLIGHT",
+          "confidence": 0.017771001905202866
+        }
+      ],
+      "model_correct": false,
+      "wheat_validated": true,
+      "screening_code": "",
+      "model_rejection_code": "",
+      "workflow": "WRONG DIAGNOSIS",
+      "seconds": 3.62,
+      "upload_valid": true,
+      "upload_workflow": "WRONG DIAGNOSIS",
+      "reference_available": true,
+      "recommendation_available": true
+    },
+    {
+      "id": 11,
+      "expected": "Fusarium Head Blight",
+      "source": "LSU scab3jpg",
+      "page": "https://www.lsuagcenter.com/topics/crops/wheatoats/small-grains-breeding-and-performance-data/disease-and-insect-pictures",
+      "url": "https://www.lsuagcenter.com/~/media/system/9/3/3/a/933a17ea1f68258ab7f826ba3611f083/scab3jpg.jpg",
+      "caption": "scab3jpg",
+      "dimensions": [
+        4608,
+        3072
+      ],
+      "sha256": "388acf8b7ec2ac2e54767a8e90fed7d5eea72146be6f659b6ccad91c2b8dcadf",
+      "file": "backend/media/manual-tests/internet-batch-2026-12-06/11.jpg",
+      "predicted": "Blast",
+      "confidence": 0.3207623362541199,
+      "model_accepted": false,
+      "alternatives": [
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.3207623362541199
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.28973859548568726
+        },
+        {
+          "name": "Mite",
+          "code": "MITE",
+          "confidence": 0.17327439785003662
+        }
+      ],
+      "model_correct": false,
+      "wheat_validated": true,
+      "screening_code": "",
+      "model_rejection_code": "LOW_CONFIDENCE",
+      "workflow": "UNCERTAIN: LOW_CONFIDENCE",
+      "seconds": 5.0,
+      "upload_valid": true,
+      "upload_workflow": "UNCERTAIN: LOW_CONFIDENCE"
+    },
+    {
+      "id": 12,
+      "expected": "Yellow Rust",
+      "source": "LSU strust1jpg",
+      "page": "https://www.lsuagcenter.com/topics/crops/wheatoats/small-grains-breeding-and-performance-data/disease-and-insect-pictures",
+      "url": "https://www.lsuagcenter.com/~/media/system/9/3/3/a/933a17ea1f68258ab7f826ba3611f083/strust1jpg.jpg",
+      "caption": "strust1jpg",
+      "dimensions": [
+        3264,
+        2448
+      ],
+      "sha256": "63262fc6d5990200e531202dfe27e8635bf27bc9377798198b0da47b7ea81c93",
+      "file": "backend/media/manual-tests/internet-batch-2026-12-06/12.jpg",
+      "predicted": "Yellow Rust",
+      "confidence": 0.7693596482276917,
+      "model_accepted": true,
+      "alternatives": [
+        {
+          "name": "Yellow Rust",
+          "code": "STRIPE_RUST",
+          "confidence": 0.7693596482276917
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.08799378573894501
+        },
+        {
+          "name": "Septoria",
+          "code": "SEPTORIA",
+          "confidence": 0.05893666297197342
+        }
+      ],
+      "model_correct": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "model_rejection_code": "",
+      "workflow": "CORRECT DIAGNOSIS",
+      "seconds": 5.75,
+      "upload_valid": true,
+      "upload_workflow": "CORRECT DIAGNOSIS",
+      "reference_available": true,
+      "recommendation_available": true
+    },
+    {
+      "id": 13,
+      "expected": "Tan spot",
+      "source": "Kentucky tan spot",
+      "page": "https://ipm.mgcafe.uky.edu/content/tan-spot-wheat",
+      "url": "https://ipm.mgcafe.uky.edu/files/inline-images/wheat_tanspot.png?itok=-9RPvh00",
+      "caption": "Tan Spot on wheat",
+      "dimensions": [
+        219,
+        147
+      ],
+      "sha256": "215d9fd3332bcc54bfbb48b5ecdfe4c24db530aed27d848604327e395b53f883",
+      "file": "backend/media/manual-tests/internet-batch-2026-12-06/13.jpg",
+      "predicted": "Tan spot",
+      "confidence": 0.6746575832366943,
+      "model_accepted": true,
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.6746575832366943
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.19125090539455414
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.11323236674070358
+        }
+      ],
+      "model_correct": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "model_rejection_code": "",
+      "workflow": "BLOCKED: WHEAT_VALIDATION_UNCERTAIN",
+      "seconds": 3.62,
+      "upload_valid": true,
+      "upload_workflow": "BLOCKED: WHEAT_VALIDATION_UNCERTAIN"
+    },
+    {
+      "id": 14,
+      "expected": "Black Rust",
+      "source": "USDA stem rust",
+      "page": "https://www.ars.usda.gov/oc/images/photos/nov07/d939-1/",
+      "url": "https://www.ars.usda.gov/ARSUserFiles/oc/graphics/photos/nov07/d939-1.jpg",
+      "caption": "Close-up of stem rust on wheat. Cereal Disease Lab.",
+      "dimensions": [
+        640,
+        592
+      ],
+      "sha256": "11eefc5cad75503b6224aee936cee89dce2e72e9e203695e079a14cb57bff410",
+      "file": "backend/media/manual-tests/internet-batch-2026-12-06/14.jpg",
+      "predicted": "Black Rust",
+      "confidence": 0.9614874720573425,
+      "model_accepted": true,
+      "alternatives": [
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.9614874720573425
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.02827816642820835
+        },
+        {
+          "name": "Smut",
+          "code": "SMUT",
+          "confidence": 0.005593863315880299
+        }
+      ],
+      "model_correct": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "model_rejection_code": "",
+      "workflow": "CORRECT DIAGNOSIS",
+      "seconds": 5.88,
+      "upload_valid": true,
+      "upload_workflow": "CORRECT DIAGNOSIS",
+      "reference_available": true,
+      "recommendation_available": true
+    },
+    {
+      "id": 15,
+      "expected": "Yellow Rust",
+      "source": "USDA stripe rust (previous example)",
+      "page": "https://www.ars.usda.gov/oc/images/photos/feb13/d517-1/",
+      "url": "https://www.ars.usda.gov/ARSUserFiles/oc/graphics/photos/feb13/d517-1.jpg",
+      "caption": "Stripe rust on wheat. Yue Jin / USDA ARS.",
+      "dimensions": [
+        640,
+        480
+      ],
+      "sha256": "d8996ded423f5a4770372f28f1c919c1efe672ff9767211a410af2828b9933c5",
+      "file": "backend/media/manual-tests/internet-batch-2026-12-06/15.jpg",
+      "predicted": "Brown Rust",
+      "confidence": 0.5929585099220276,
+      "model_accepted": true,
+      "alternatives": [
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.5929585099220276
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.19350244104862213
+        },
+        {
+          "name": "Septoria",
+          "code": "SEPTORIA",
+          "confidence": 0.086715929210186
+        }
+      ],
+      "model_correct": false,
+      "wheat_validated": true,
+      "screening_code": "",
+      "model_rejection_code": "",
+      "workflow": "WRONG DIAGNOSIS",
+      "seconds": 4.83,
+      "upload_valid": true,
+      "upload_workflow": "WRONG DIAGNOSIS",
+      "reference_available": true,
+      "recommendation_available": true
+    }
+  ],
+  "upload_limit_mb": 5,
+  "summary": {
+    "images": 15,
+    "new_images": 14,
+    "previous_example_retested": 1,
+    "raw_top1_correct": 4,
+    "raw_top1_correct_percent": 26.7,
+    "upload_workflow_counts": {
+      "UNCERTAIN: LOW_CONFIDENCE": 5,
+      "BLOCKED: WHEAT_VALIDATION_UNCERTAIN": 4,
+      "UPLOAD REJECTED": 2,
+      "WRONG DIAGNOSIS": 2,
+      "CORRECT DIAGNOSIS": 2
+    }
+  },
+  "scope": "Service-level test of deployed TFLite predictor and live Gemini wheat screening, plus production upload validator and accepted disease reference lookup. Not a browser/app UI or authenticated HTTP end-to-end test. Raw model predictions on blocked uploads are diagnostic-only and would not be displayed by the app.",
+  "limitations": [
+    "Small purposive internet sample covering six classes; not representative accuracy or an independent benchmark. Training-data overlap unknown.",
+    "All photos are diseased wheat according to source captions/pages; no healthy or non-wheat controls.",
+    "Two original files exceed the configured 5 MB upload limit. Raw model results retained for diagnostic comparison; originals would be rejected before inference.",
+    "No retraining, threshold changes, or application database writes performed."
+  ]
+}

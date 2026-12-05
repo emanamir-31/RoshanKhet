@@ -20,29 +20,41 @@ class DiagnosisResultScreen extends StatelessWidget {
   final String? imageName;
   final Map<String, dynamic> result;
 
+  Map<String, dynamic> _map(dynamic value) => value is Map
+      ? Map<String, dynamic>.fromEntries(
+          value.entries
+              .where((entry) => entry.key is String)
+              .map((entry) => MapEntry(entry.key as String, entry.value)),
+        )
+      : {};
+
   @override
   Widget build(BuildContext context) {
-    final scan = Map<String, dynamic>.from(result['scan'] as Map? ?? const {});
+    final scan = _map(result['scan']);
     final status = result['status']?.toString().toLowerCase();
     // Uppercase legacy values remain readable for old cached/API fixtures, but
     // a disease name is sourced only from the accepted diagnosis object.
-    final diagnosed = status == 'diagnosed' || status == 'classified';
     final invalidImage = status == 'invalid_image';
     final verificationUnavailable =
         result['code'] == 'WHEAT_VALIDATION_UNAVAILABLE';
-    final uncertain = !diagnosed && !invalidImage;
-    final diagnosis = Map<String, dynamic>.from(
-      result['diagnosis'] as Map? ?? const {},
-    );
+    final diagnosis = _map(result['diagnosis']);
     final diagnosisName =
         diagnosis['class']?.toString() ??
         (status == 'classified' && result['accepted'] == true
             ? scan['predicted_disease']?.toString()
             : null);
-    final recommendation = Map<String, dynamic>.from(
-      scan['recommendation'] as Map? ?? const {},
-    );
-    final alternatives = (result['debug_predictions'] ?? const []) as List;
+    final diagnosed =
+        (status == 'diagnosed' || status == 'classified') &&
+        result['accepted'] == true &&
+        scan['inference_status'] != 'UNCLASSIFIED' &&
+        diagnosisName != null &&
+        diagnosisName.trim().isNotEmpty;
+    final uncertain = !diagnosed && !invalidImage;
+    final recommendation = _map(scan['recommendation']);
+    final rawAlternatives = result['debug_predictions'];
+    final alternatives = rawAlternatives is List
+        ? rawAlternatives.whereType<Map>().toList()
+        : const <Map>[];
     final confidence = double.tryParse(
       (diagnosis['confidence'] ?? result['confidence'])?.toString() ?? '',
     );
@@ -88,21 +100,44 @@ class DiagnosisResultScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      result['message']?.toString() ??
-                          (diagnosed
-                              ? 'The backend classified this image with a clear leading result.'
-                              : verificationUnavailable
-                              ? 'Wheat verification is currently unavailable. A diagnosis cannot be provided until this service is available.'
-                              : invalidImage
-                              ? "This image doesn't appear suitable for wheat disease detection. Please take a clear photo of the wheat plant or affected leaf."
-                              : "We couldn't confidently identify the wheat condition. Please take another clear close-up photo of the affected area."),
+                      diagnosed
+                          ? 'AI-generated prediction. This result may be inaccurate and is not a confirmed diagnosis. Verify symptoms before making treatment decisions.'
+                          : result['message']?.toString() ??
+                                (verificationUnavailable
+                                    ? 'Wheat verification is currently unavailable. A diagnosis cannot be provided until this service is available.'
+                                    : invalidImage
+                                    ? "This image doesn't appear suitable for wheat disease detection. Please take a clear photo of the wheat plant or affected leaf."
+                                    : "We couldn't confidently identify the wheat condition. Please take another clear close-up photo of the affected area."),
                       style: const TextStyle(color: AppColors.textSecondary),
                     ),
-                    if (diagnosed && confidence != null)
+                    if (uncertain && !verificationUnavailable)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 8),
+                        child: Text(
+                          'Take another clear photo of the affected wheat area.',
+                          style: TextStyle(color: AppColors.textSecondary),
+                        ),
+                      ),
+                    if (diagnosed &&
+                        confidence != null &&
+                        confidence.isFinite &&
+                        confidence >= 0 &&
+                        confidence <= 1)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
                           'Confidence: ${(confidence * 100).toStringAsFixed(1)}%',
+                        ),
+                      ),
+                    if (diagnosed)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 4),
+                        child: Text(
+                          'A high confidence score does not guarantee correctness.',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
                   ],
@@ -120,7 +155,7 @@ class DiagnosisResultScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       ...alternatives.map((item) {
-                        final value = Map<String, dynamic>.from(item as Map);
+                        final value = _map(item);
                         final score =
                             double.tryParse(
                               value['confidence']?.toString() ?? '',

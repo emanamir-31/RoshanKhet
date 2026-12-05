@@ -6,6 +6,14 @@ import 'package:flutter/foundation.dart';
 
 import 'ApiClient.dart';
 
+class DiseaseImageException implements Exception {
+  const DiseaseImageException(this.message);
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 class DiseaseService {
   DiseaseService({Dio? dio}) : _dio = dio ?? ApiClient().dio;
   final Dio _dio;
@@ -22,7 +30,19 @@ class DiseaseService {
         .replaceAll('\\', '/')
         .split('/')
         .last;
-    final bytes = imageBytes ?? await file.readAsBytes();
+    late final Uint8List bytes;
+    try {
+      bytes = imageBytes ?? await file.readAsBytes();
+    } catch (_) {
+      throw const DiseaseImageException(
+        'The selected image could not be read. Please choose another photo.',
+      );
+    }
+    if (bytes.isEmpty) {
+      throw const DiseaseImageException(
+        'The selected image is empty. Please choose another photo.',
+      );
+    }
     if (kDebugMode) {
       debugPrint(
         'Disease upload: filename=$filename bytes=${bytes.length} '

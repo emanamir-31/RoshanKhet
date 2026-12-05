@@ -53,19 +53,26 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
     final status = error.response?.statusCode;
     final data = error.response?.data;
     if (status == 401) return 'Your session has expired. Please sign in again.';
-    if (status == 422)
+    if (status == 400) return InputValidators.apiError(error);
+    if (status == 422) {
       return _messageFromResponse(
         data,
         'This image could not be analyzed. Please choose a clear wheat image.',
       );
+    }
     if (status == 503 &&
         data is Map &&
         data['code'] == 'disease_configuration_error') {
       return 'The disease model is temporarily unavailable. Please try again later.';
     }
     if (error.type == DioExceptionType.connectionError ||
-        error.type == DioExceptionType.connectionTimeout) {
+        error.type == DioExceptionType.connectionTimeout ||
+        error.type == DioExceptionType.sendTimeout ||
+        error.type == DioExceptionType.receiveTimeout) {
       return 'RoshanKhet server is unavailable. Check your connection and try again.';
+    }
+    if (status != null && status >= 500) {
+      return 'The image could not be processed. Please try again later.';
     }
     return _messageFromResponse(
       data,
@@ -112,6 +119,18 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
       setState(() {
         _loading = false;
         _error = _messageForDioError(error);
+      });
+    } on DiseaseImageException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = error.message;
+      });
+    } on FormatException {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = 'The analysis response could not be read. Please try again.';
       });
     } catch (error) {
       if (kDebugMode) debugPrint('Disease response parsing failed: $error');

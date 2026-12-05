@@ -1,0 +1,5332 @@
+{
+  "date": "2026-12-06",
+  "model": "mobilenetv3-c2de49a91d8e",
+  "model_sha256": "c2de49a91d8eb79f9f2e096565541d98492b52f9a41fe75fc29cd474e20d6d3c",
+  "min_confidence": 0.5,
+  "min_margin": 0.1,
+  "wheat_provider": "gemini",
+  "wheat_model": "gemini-3.5-flash-lite",
+  "upload_limit_mb": 5,
+  "selection_sha256": "c9e432d601f832765e4066bca56d17064959174af7b00252ef733996b539cc3d",
+  "summary": {
+    "images": 100,
+    "source_pages": 50,
+    "classes_tested": 8,
+    "source_domains": {
+      "cropwatch.unl.edu": 95,
+      "uaex.uada.edu": 4,
+      "www.alberta.ca": 1
+    },
+    "raw_correct": 32,
+    "raw_accuracy": 0.32,
+    "top3_accuracy": 0.51,
+    "macro_recall_tested_classes": 0.44843750000000004,
+    "macro_f1_tested_classes": 0.4117822739873557,
+    "weighted_f1": 0.36000606290261467,
+    "model_threshold_accepted": 67,
+    "model_threshold_correct": 28,
+    "model_threshold_precision": 0.417910447761194,
+    "workflow_counts": {
+      "CORRECT_PREDICTION": 18,
+      "WHEAT_BLOCKED": 50,
+      "WRONG_PREDICTION": 16,
+      "LOW_CONFIDENCE_OR_MARGIN": 16
+    },
+    "workflow_returned": 34,
+    "workflow_returned_precision": 0.5294117647058824,
+    "wheat_verified": 50,
+    "wheat_uncertain": 48,
+    "wheat_unavailable": 2,
+    "wheat_negative": 0,
+    "high_confidence_wrong_90": 6,
+    "wrong_healthy_predictions": 4,
+    "all_protected_files_unchanged": true,
+    "protected_files_checked": 32
+  },
+  "per_class": [
+    {
+      "label": "Aphid",
+      "support": 0,
+      "predicted": 1,
+      "correct": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": 0.0
+    },
+    {
+      "label": "Black Rust",
+      "support": 4,
+      "predicted": 6,
+      "correct": 3,
+      "precision": 0.5,
+      "recall": 0.75,
+      "f1": 0.6
+    },
+    {
+      "label": "Blast",
+      "support": 0,
+      "predicted": 8,
+      "correct": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": 0.0
+    },
+    {
+      "label": "Brown Rust",
+      "support": 20,
+      "predicted": 18,
+      "correct": 7,
+      "precision": 0.3888888888888889,
+      "recall": 0.35,
+      "f1": 0.3684210526315789
+    },
+    {
+      "label": "Common Root Rot",
+      "support": 0,
+      "predicted": 0,
+      "correct": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "label": "Fusarium Head Blight",
+      "support": 20,
+      "predicted": 9,
+      "correct": 9,
+      "precision": 1.0,
+      "recall": 0.45,
+      "f1": 0.6206896551724138
+    },
+    {
+      "label": "Healthy",
+      "support": 0,
+      "predicted": 4,
+      "correct": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": 0.0
+    },
+    {
+      "label": "Leaf Blight",
+      "support": 0,
+      "predicted": 5,
+      "correct": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": 0.0
+    },
+    {
+      "label": "Mildew",
+      "support": 10,
+      "predicted": 3,
+      "correct": 3,
+      "precision": 1.0,
+      "recall": 0.3,
+      "f1": 0.46153846153846156
+    },
+    {
+      "label": "Mite",
+      "support": 0,
+      "predicted": 0,
+      "correct": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "label": "Septoria",
+      "support": 16,
+      "predicted": 5,
+      "correct": 3,
+      "precision": 0.6,
+      "recall": 0.1875,
+      "f1": 0.2857142857142857
+    },
+    {
+      "label": "Smut",
+      "support": 5,
+      "predicted": 5,
+      "correct": 4,
+      "precision": 0.8,
+      "recall": 0.8,
+      "f1": 0.8
+    },
+    {
+      "label": "Stem fly",
+      "support": 0,
+      "predicted": 1,
+      "correct": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": 0.0
+    },
+    {
+      "label": "Tan spot",
+      "support": 4,
+      "predicted": 34,
+      "correct": 3,
+      "precision": 0.08823529411764706,
+      "recall": 0.75,
+      "f1": 0.15789473684210525
+    },
+    {
+      "label": "Yellow Rust",
+      "support": 21,
+      "predicted": 1,
+      "correct": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    }
+  ],
+  "confusion_matrix": [
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      3,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      7,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      2,
+      0,
+      0,
+      8,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      8,
+      1,
+      0,
+      9,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      0,
+      0,
+      0,
+      0,
+      7,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      3,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      3,
+      0,
+      0,
+      7,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      0
+    ],
+    [
+      1,
+      1,
+      0,
+      6,
+      0,
+      0,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      9,
+      0
+    ]
+  ],
+  "class_order": [
+    "Aphid",
+    "Black Rust",
+    "Blast",
+    "Brown Rust",
+    "Common Root Rot",
+    "Fusarium Head Blight",
+    "Healthy",
+    "Leaf Blight",
+    "Mildew",
+    "Mite",
+    "Septoria",
+    "Smut",
+    "Stem fly",
+    "Tan spot",
+    "Yellow Rust"
+  ],
+  "scope": "100 new source-labeled internet images, not the local test dataset. Direct production services plus upload validation/reference resolution; not app-screen/login/HTTP or persistence testing.",
+  "limitations": [
+    "Purposive sample from eight classes with unequal counts; seven classes including Healthy have no positive examples.",
+    "95 images come from Nebraska CropWatch. This is not representative of Pakistani farms or all internet photos.",
+    "Expected labels are publisher captions, not independently confirmed laboratory diagnoses.",
+    "Exact/perceptual/feature duplicate checks and local-dataset pHash screening reduce overlap but cannot prove complete independence.",
+    "No non-wheat controls: wheat-verifier specificity and false-acceptance rate cannot be estimated.",
+    "Raw model predictions retained on wheat-blocked images are diagnostic-only and would not be displayed in the app."
+  ],
+  "selection_exclusions": [
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/uuid%253Db15fe941-5cb6-483a-8154-7632dbb43d4c%2526groupId%253D1841%2526t%253D1337356764700?itok=kZubLaCI",
+      "page": "https://cropwatch.unl.edu/wheat-disease-update-increased-levels-leaf-rust/",
+      "reason": "HTTPError",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/uuid%253D173d8954-a6ff-40bb-b470-73fbc17cb0d8%2526groupId%253D1841%2526t%253D1368025871086?itok=1Nxw2wNU",
+      "page": "https://cropwatch.unl.edu/stripe-rust-confirmed-wheat-southeast-nebraska-unl-cropwatch-may-8-2013/",
+      "reason": "HTTPError",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/884241-version%253D1.0%2526t%253D1248286350000.jpg?itok=RN5ZPX6X",
+      "page": "https://cropwatch.unl.edu/managing-wheat-diseases-higher-yields/",
+      "reason": "Visual/source review: distant field, composite, or ambiguous/mixed symptom context",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2021-0430-wheat-disease-figure-3.JPG?itok=2jJsmMB-",
+      "page": "https://cropwatch.unl.edu/2021/scout-wheat-fields-early-disease-detection/",
+      "reason": "Perceptual near match to existing local dataset",
+      "match": "curated_train.csv"
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/uuid%253D946d2dba-7b59-4ece-979f-07b5e0c495b3%2526groupId%253D1841%2526t%253D1368025535515?itok=aixp3WAZ",
+      "page": "https://cropwatch.unl.edu/stripe-rust-confirmed-wheat-southeast-nebraska-unl-cropwatch-may-8-2013/",
+      "reason": "HTTPError",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/Wheat-fall-leaf-rust-F2-500.jpg?itok=yzNUQb1y",
+      "page": "https://cropwatch.unl.edu/leaf-and-stripe-rust-fall-planted-wheat/",
+      "reason": "Visual/source review: distant field, composite, or ambiguous/mixed symptom context",
+      "match": null
+    },
+    {
+      "url": "https://uaex.uada.edu/yard-garden/images/diseases_image_library/row_crops/wheat_R33.jpg",
+      "page": "https://uaex.uada.edu/yard-garden/resource-library/diseases/wheat/",
+      "reason": "Perceptual near match to existing local dataset",
+      "match": "curated_train.csv"
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/uuid%253D867ad33b-01b6-4687-8776-62c16e04f046%2526groupId%253D1841%2526t%253D1304702645447?itok=soFwgTL7",
+      "page": "https://cropwatch.unl.edu/unl-cropwatch-may-6-2011-wheat-disease-update/",
+      "reason": "HTTPError",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/uuid%253D5484f388-cf44-4211-8ef1-2b3b4f2ae51f%2526groupId%253D1841%2526t%253D1368025535515?itok=tunkWk80",
+      "page": "https://cropwatch.unl.edu/stripe-rust-confirmed-wheat-southeast-nebraska-unl-cropwatch-may-8-2013/",
+      "reason": "HTTPError",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/uuid%253D0943b521-5ff5-47f3-88eb-f484645b21cc%2526groupId%253D1841%2526t%253D1368739226385?itok=pUYemTPG",
+      "page": "https://cropwatch.unl.edu/differentiating-3-rust-diseases-wheat-unl-cropwatch-may-16-2013/",
+      "reason": "HTTPError",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/885077-version%253D1.0%2526t%253D1248287020000.jpg?itok=af7wBI5S",
+      "page": "https://cropwatch.unl.edu/preparing-rust-diseases-winter-wheat/",
+      "reason": "Perceptual duplicate / previous batch",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/Figure-5-wheat-disease-2020-06-02.JPG?itok=VbVcs2RN",
+      "page": "https://cropwatch.unl.edu/2020/wheat-disease-update-june-2/",
+      "reason": "Perceptual near match to existing local dataset",
+      "match": "curated_test.csv"
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/uuid%253D8df10664-2093-4690-bd72-aeebd5529c9e%2526groupId%253D1841%2526t%253D1304702645447?itok=qhpTp41c",
+      "page": "https://cropwatch.unl.edu/unl-cropwatch-may-6-2011-wheat-disease-update/",
+      "reason": "HTTPError",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/uuid%253D22c67ca0-b08f-4222-ae37-7a0064a6f808%2526groupId%253D1841%2526t%253D1304704803742?itok=sahn22XI",
+      "page": "https://cropwatch.unl.edu/unl-cropwatch-may-6-2011-wheat-disease-update/",
+      "reason": "HTTPError",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/stem%2520rust.jpg?itok=iCMfGwTc",
+      "page": "https://cropwatch.unl.edu/2017/wheat-update-leaf-rust-confirmed-stripe-rust-widespread-low-levels/",
+      "reason": "Perceptual near match to existing local dataset",
+      "match": "curated_val.csv"
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/uuid%253D886b333b-b964-4948-926b-97e0e52ca297%2526groupId%253D1841%2526t%253D1368739226385?itok=oEb9uMII",
+      "page": "https://cropwatch.unl.edu/differentiating-3-rust-diseases-wheat-unl-cropwatch-may-16-2013/",
+      "reason": "HTTPError",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-disease-F2.png?itok=L54cxyYg",
+      "page": "https://cropwatch.unl.edu/2019/levels-wheat-diseases-low-likely-increase/",
+      "reason": "Visual/source review: distant field, composite, or ambiguous/mixed symptom context",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-tan-spot.jpg?itok=KB18vpf-",
+      "page": "https://cropwatch.unl.edu/2017/risk-factors-and-management-recommendations-wheat-diseases-nebraska/",
+      "reason": "Perceptual near match to existing local dataset",
+      "match": "curated_train.csv"
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-powdery-mildew.jpg?itok=cbvE8Q7H",
+      "page": "https://cropwatch.unl.edu/2018/its-time-scout-wheat-diseases",
+      "reason": "Visual/source review: distant field, composite, or ambiguous/mixed symptom context",
+      "match": null
+    },
+    {
+      "url": "https://extensionpubs.unl.edu/publication/g429/2012/html/graphics/g12429-4.jpg",
+      "page": "https://extensionpubs.unl.edu/publication/g429/2012/html/view",
+      "reason": "Visual/source review: distant field, composite, or ambiguous/mixed symptom context",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/uuid%253D42797128-a86f-4385-8e4c-d3133563d0db%2526groupId%253D1841%2526t%253D1368738550867?itok=wvoXKuP_",
+      "page": "https://cropwatch.unl.edu/differentiating-3-rust-diseases-wheat-unl-cropwatch-may-16-2013/",
+      "reason": "HTTPError",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/uuid%253D387fa303-1915-4c4b-b8f9-b9bc3353e029%2526groupId%253D1841%2526t%253D1337355863988?itok=lqu4Pzx0",
+      "page": "https://cropwatch.unl.edu/wheat-disease-update-increased-levels-leaf-rust/",
+      "reason": "HTTPError",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-fusarium-head-blight.jpg?itok=BfSHSqy-",
+      "page": "https://cropwatch.unl.edu/2016/wheat-disease-update-1/",
+      "reason": "Visual/source review: distant field, composite, or ambiguous/mixed symptom context",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/Wheat-loose-smut-sw-F2.jpg?itok=cO6fRzlX",
+      "page": "https://cropwatch.unl.edu/2016/head-diseases-barley-yellow-dwarf-wheat",
+      "reason": "Perceptual near match to existing local dataset",
+      "match": "curated_train.csv"
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2023-06-30-wheat-disease-final-figure-4.jpg?itok=vCBc0d4a",
+      "page": "https://cropwatch.unl.edu/2023/wheat-disease-update-overview-2023-growing-season/",
+      "reason": "Perceptual near match to existing local dataset",
+      "match": "curated_train.csv"
+    },
+    {
+      "url": "https://www.alberta.ca/system/files/styles/responsive_1040/private/custom_downloaded_images/af-fhb-figure-3-infected-wheat.png?itok=WyMdrnAh",
+      "page": "https://www.alberta.ca/fusarium-head-blight-overview",
+      "reason": "Visual/source review: distant field, composite, or ambiguous/mixed symptom context",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/Wheat-powdery-mildew-4-22-F1.jpg?itok=kY6AxFOp",
+      "page": "https://cropwatch.unl.edu/2016/after-rains-some-wheat-diseases-increasing/",
+      "reason": "Perceptual near match to existing local dataset",
+      "match": "curated_val.csv"
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2021-06-18-wheat-disease-update-Figure-5.JPG?itok=xYvKboOe",
+      "page": "https://cropwatch.unl.edu/2021/wheat-disease-update-2/",
+      "reason": "Mixed disease / abiotic symptom context",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2024-04-29-fusarium-head-blight-wheat-figure-2.jpg?itok=BRfqsbWH",
+      "page": "https://cropwatch.unl.edu/2024/uncommon-wheat-disease-nebraska-panhandle-2023/",
+      "reason": "Visual/source review: distant field, composite, or ambiguous/mixed symptom context",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2021-05-21-wheat-disease-update-figure-4.JPG?itok=B5iNmw8a",
+      "page": "https://cropwatch.unl.edu/2021/wheat-disease-update-0/",
+      "reason": "Perceptual near match to existing local dataset",
+      "match": "curated_test.csv"
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/Wheat-diseases-F8-9.jpg?itok=pFQCqmTA",
+      "page": "https://cropwatch.unl.edu/2019/wheat-diseases6-21-19/",
+      "reason": "Visual/source review: distant field, composite, or ambiguous/mixed symptom context",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2026-11-20-wheat-leaf-rust-update-figure-1.jpg?itok=Nfk0DkQN",
+      "page": "https://cropwatch.unl.edu/leaf-rust-observed-fall-planted-wheat/",
+      "reason": "Visual/source review: distant field, composite, or ambiguous/mixed symptom context",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2020-05-15-Figure-4-wheat-disease.jpg?itok=eEa-tFF8",
+      "page": "https://cropwatch.unl.edu/2020/wheat-diseases-developing-scout-fields-early-detection/",
+      "reason": "Visual/source review: distant field, composite, or ambiguous/mixed symptom context",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-tan-spot-F3.jpg?itok=8O_bYxSo",
+      "page": "https://cropwatch.unl.edu/2019/stripe-rust-confirmed-nebraska-wheat/",
+      "reason": "Perceptual near match to existing local dataset",
+      "match": "curated_train.csv"
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-leaf-spot-3-24-f6.jpg?itok=AGRs6OFz",
+      "page": "https://cropwatch.unl.edu/2017/start-scouting-wheat-diseases",
+      "reason": "Perceptual near match to existing local dataset",
+      "match": "curated_train.csv"
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-tan-spot-SW-F4-3-2016.jpg?itok=6q3GwBtt",
+      "page": "https://cropwatch.unl.edu/2016/wheat-rust-kansas-start-scouting-nebraska-fields/",
+      "reason": "Perceptual near match to existing local dataset",
+      "match": "curated_train.csv"
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2026-11-20-wheat-leaf-rust-update-figure-6.jpg?itok=tjAr4j7T",
+      "page": "https://cropwatch.unl.edu/leaf-rust-observed-fall-planted-wheat/",
+      "reason": "Visual/source review: distant field, composite, or ambiguous/mixed symptom context",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-septoria-leaf-blotch.jpg?itok=anXEfgru",
+      "page": "https://cropwatch.unl.edu/2017/wheat-disease-update-eastern-nebraska/",
+      "reason": "Mixed disease / abiotic symptom context",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2026-11-20-wheat-leaf-rust-update-figure-7.jpg?itok=GVHHggHZ",
+      "page": "https://cropwatch.unl.edu/leaf-rust-observed-fall-planted-wheat/",
+      "reason": "Visual/source review: distant field, composite, or ambiguous/mixed symptom context",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-septoria-leaf-blotch-SW-F5-3-2016.jpg?itok=uVqQUDoZ",
+      "page": "https://cropwatch.unl.edu/2016/wheat-rust-kansas-start-scouting-nebraska-fields/",
+      "reason": "Perceptual near match to existing local dataset",
+      "match": "curated_train.csv"
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2021-06-18-wheat-disease-update-Figure-2.JPG?itok=9oFpFL2b",
+      "page": "https://cropwatch.unl.edu/2021/wheat-disease-update-2/",
+      "reason": "Visual/source review: distant field, composite, or ambiguous/mixed symptom context",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2023-06-30-wheat-disease-final-figure-2.jpg?itok=H0L34kRw",
+      "page": "https://cropwatch.unl.edu/2023/wheat-disease-update-overview-2023-growing-season/",
+      "reason": "Perceptual near match to existing local dataset",
+      "match": "curated_test.csv"
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-head-fusarium.jpg?itok=BK6F_D1M",
+      "page": "https://cropwatch.unl.edu/2019/why-did-fusarium-head-blight-develop-my-wheat-field-after-i-sprayed-flowering/",
+      "reason": "Perceptual near match to existing local dataset",
+      "match": "curated_test.csv"
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/Wheat-fields-SWegulo.jpg?itok=Df60u8yv",
+      "page": "https://cropwatch.unl.edu/2019/wheat-diseases6-21-19/",
+      "reason": "Visual/source review: composite field photo",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2023-06-16-wheat-disease-update-figure-2.jpg?itok=bA41mZNm",
+      "page": "https://cropwatch.unl.edu/2023/update-rust-diseases-wheat-june-16-2023/",
+      "reason": "Perceptual duplicate / previous batch",
+      "match": null
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wh-dis-fusarium-F4.JPG?itok=dlR8fM33",
+      "page": "https://cropwatch.unl.edu/2019/wheat-update-diseases-are-increasing/",
+      "reason": "Perceptual near match to existing local dataset",
+      "match": "curated_train.csv"
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2020-06-11-Figure-1-wheat-disease.JPG?itok=ux92mLia",
+      "page": "https://cropwatch.unl.edu/2020/wheat-disease-update-june-10/",
+      "reason": "Perceptual near match to existing local dataset",
+      "match": "curated_train.csv"
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2021-06-04-wheat-update-Figure-2.JPG?itok=sxvY6IzI",
+      "page": "https://cropwatch.unl.edu/2021/wheat-disease-update-stripe-rust-leaf-rust-and-fusarium-head-blight/",
+      "reason": "Perceptual near match to existing local dataset",
+      "match": "curated_train.csv"
+    },
+    {
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/Figure-2-wheat-disease-2020-06-02.JPG?itok=8qNSMc8l",
+      "page": "https://cropwatch.unl.edu/2020/wheat-disease-update-june-2/",
+      "reason": "Perceptual near match to existing local dataset",
+      "match": "curated_train.csv"
+    }
+  ],
+  "results": [
+    {
+      "page": "https://cropwatch.unl.edu/update-rust-diseases-wheat/",
+      "label": "Black Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/883747-version%253D1.0%2526t%253D1248285950000.jpg?itok=210J__eb",
+      "dimensions": [
+        720,
+        658
+      ],
+      "format": "JPEG",
+      "phash": "c405ed5417b528ef",
+      "sha256": "7d9f792d8d6dde7c47199ad2650933d6b8f3b73d079199aa0f07a516ede0f4db",
+      "bytes": 118754,
+      "id": 1,
+      "predicted": "Black Rust",
+      "confidence": 0.932827889919281,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.932827889919281
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.05749178305268288
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.00837885681539774
+        }
+      ],
+      "margin": 0.8753361068665981,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "CORRECT_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 2.5,
+      "source_label_evidence": "Figure 1. Stem rust on stems of an experimental line in a Uniform Eastern Soft Red",
+      "cached_photo": "3c40346cbe759f603086.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/update-rust-diseases-wheat/",
+      "label": "Brown Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/883768-version%253D1.0%2526t%253D1248285966000.jpg?itok=_z21TxjM",
+      "dimensions": [
+        720,
+        541
+      ],
+      "format": "JPEG",
+      "phash": "97131df9c8116fc2",
+      "sha256": "7895f2e6aa770b7efd8dd62b8942f5d9c91d3a0ecbb8220e56b73fb40e81afef",
+      "bytes": 72360,
+      "id": 2,
+      "predicted": "Tan spot",
+      "confidence": 0.5969274044036865,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.5969274044036865
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.26961418986320496
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.06438417732715607
+        }
+      ],
+      "margin": 0.32731321454048157,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 3.422,
+      "source_label_evidence": "Figure 6. Leaf rust on a wheat flag leaf.",
+      "cached_photo": "d26b0d590ea20f89f1a7.img"
+    },
+    {
+      "page": "https://uaex.uada.edu/yard-garden/resource-library/diseases/wheat/",
+      "label": "Mildew",
+      "url": "https://uaex.uada.edu/yard-garden/images/diseases_image_library/row_crops/wheat_R34.jpg",
+      "dimensions": [
+        350,
+        263
+      ],
+      "format": "JPEG",
+      "phash": "d5fb686a44023dae",
+      "sha256": "581af0fe4c104e854ff365213a6e5e433e7578de6cb7ffb04d883b3e4a47b1fc",
+      "bytes": 13592,
+      "id": 3,
+      "predicted": "Tan spot",
+      "confidence": 0.6194242238998413,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.6194242238998413
+        },
+        {
+          "name": "Mite",
+          "code": "MITE",
+          "confidence": 0.19892220199108124
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.11528155207633972
+        }
+      ],
+      "margin": 0.42050202190876007,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.265,
+      "source_label_evidence": "Powdery Mildew image",
+      "cached_photo": "7fae56a915f7e5118980.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/wheat-disease-update-0/",
+      "label": "Septoria",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-septoria-400.jpg?itok=Frzq1CmJ",
+      "dimensions": [
+        720,
+        342
+      ],
+      "format": "JPEG",
+      "phash": "a5116c61f80f979e",
+      "sha256": "04343d96c25a1bab88eaaf53d8e026fc96a4a6a90e30290d4ef31c0b428245c4",
+      "bytes": 37069,
+      "id": 4,
+      "predicted": "Tan spot",
+      "confidence": 0.7227783203125,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.7227783203125
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.17669673264026642
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.050378426909446716
+        }
+      ],
+      "margin": 0.5460815876722336,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.5,
+      "source_label_evidence": "Septoria Tritici blight on wheat",
+      "cached_photo": "e0ef584927a15ed86b37.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/stripe-rust-found-leaf-rust-widespread-nebraska-wheat/",
+      "label": "Smut",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/884858-version%253D1.0%2526t%253D1248286844000.jpg?itok=SvciffGO",
+      "dimensions": [
+        720,
+        866
+      ],
+      "format": "JPEG",
+      "phash": "e4ef9b7000fa3e03",
+      "sha256": "1da74266748d190f8f9069be90f8229b978754b2c10755141ce51b2f3aca6ec6",
+      "bytes": 127513,
+      "id": 5,
+      "predicted": "Smut",
+      "confidence": 0.9714975357055664,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Smut",
+          "code": "SMUT",
+          "confidence": 0.9714975357055664
+        },
+        {
+          "name": "Stem fly",
+          "code": "STEM_FLY",
+          "confidence": 0.022098802030086517
+        },
+        {
+          "name": "Mite",
+          "code": "MITE",
+          "confidence": 0.003935962449759245
+        }
+      ],
+      "margin": 0.9493987336754799,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "CORRECT_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 4.266,
+      "source_label_evidence": "Photo of loose smut in a field",
+      "cached_photo": "db0e200d4d823e6531cb.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/stripe-rust-found-leaf-rust-widespread-nebraska-wheat/",
+      "label": "Tan spot",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/884862-version%253D1.0%2526t%253D1248286847000.jpg?itok=IhQdpRTY",
+      "dimensions": [
+        720,
+        482
+      ],
+      "format": "JPEG",
+      "phash": "989e21c11fd2873f",
+      "sha256": "bebf896577deb5fb81a320afd259182ceabdd1823f9f0a2f7ca2382d604c1e03",
+      "bytes": 85567,
+      "id": 6,
+      "predicted": "Tan spot",
+      "confidence": 0.7968624830245972,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.7968624830245972
+        },
+        {
+          "name": "Healthy",
+          "code": "HEALTHY",
+          "confidence": 0.07037854939699173
+        },
+        {
+          "name": "Septoria",
+          "code": "SEPTORIA",
+          "confidence": 0.03677607700228691
+        }
+      ],
+      "margin": 0.7264839336276054,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "CORRECT_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 4.203,
+      "source_label_evidence": "Photo of tan spot on a leaf",
+      "cached_photo": "97bb8a10765026b9a761.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/update-rust-diseases-wheat/",
+      "label": "Black Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/883751-version%253D1.0%2526t%253D1248285952000.jpg?itok=SBB-fUYs",
+      "dimensions": [
+        720,
+        1075
+      ],
+      "format": "JPEG",
+      "phash": "ec392ba480643ddf",
+      "sha256": "21b58f9e947fba46d57aacc55cd2d6cdc3f7f98d759d8462349dfadb04c33f2b",
+      "bytes": 108796,
+      "id": 7,
+      "predicted": "Brown Rust",
+      "confidence": 0.5993736982345581,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.5993736982345581
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.32980722188949585
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.06604517996311188
+        }
+      ],
+      "margin": 0.26956647634506226,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "WRONG_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 4.516,
+      "source_label_evidence": "Figure 2. Stem rust on a flag leaf of an experimental line in a Uniform Eastern",
+      "cached_photo": "e47ad8d36c20f6ac3f68.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/leaf-and-stripe-rust-fall-planted-wheat/",
+      "label": "Brown Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/Wheat-fall-leaf-rust-F1-350rv.jpg?itok=Y_uZip8N",
+      "dimensions": [
+        720,
+        928
+      ],
+      "format": "JPEG",
+      "phash": "f7289a2a0735d8e6",
+      "sha256": "e985a862a22368f40701abf6877abb790d23de82f6230cacf264eae94031d545",
+      "bytes": 169094,
+      "id": 8,
+      "predicted": "Healthy",
+      "confidence": 0.9834457039833069,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Healthy",
+          "code": "HEALTHY",
+          "confidence": 0.9834457039833069
+        },
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.00476428447291255
+        },
+        {
+          "name": "Septoria",
+          "code": "SEPTORIA",
+          "confidence": 0.00442355964332819
+        }
+      ],
+      "margin": 0.9786814195103943,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.234,
+      "source_label_evidence": "Fall wheat field with leaf rust",
+      "cached_photo": "14adb81e5fbb126c09c7.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/leaf-rust-intensifies-southeast-nebraska-wheat-fields/",
+      "label": "Septoria",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2026-06-05-wheat-disease-update-figure-8.jpg?itok=1TbX0E3j",
+      "dimensions": [
+        720,
+        336
+      ],
+      "format": "JPEG",
+      "phash": "94b47acfa5ab5844",
+      "sha256": "7513dcbdd43590e626184281722174bfbaab000c4cd75f46cc695845b68986c8",
+      "bytes": 78990,
+      "id": 9,
+      "predicted": "Septoria",
+      "confidence": 0.5050022006034851,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Septoria",
+          "code": "SEPTORIA",
+          "confidence": 0.5050022006034851
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.2029343694448471
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.2009364664554596
+        }
+      ],
+      "margin": 0.302067831158638,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.406,
+      "source_label_evidence": "Figure 8. A fungal leaf spot disease (Septoria tritici blotch) in a state variety trial in",
+      "cached_photo": "07103569672cffdb5431.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2023/after-harvest-wheat-disease-management-strategies-reducing-losses-2024/",
+      "label": "Smut",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2023-07-14-wheat-disease-management-figure-7.jpg?itok=duLYnvcr",
+      "dimensions": [
+        720,
+        540
+      ],
+      "format": "JPEG",
+      "phash": "dad325a6b825ca35",
+      "sha256": "2ba235d3042f2e55df33e4ddf7010132ab89327830e25bf7dfa9e9bb78455883",
+      "bytes": 130131,
+      "id": 10,
+      "predicted": "Smut",
+      "confidence": 0.9405450820922852,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Smut",
+          "code": "SMUT",
+          "confidence": 0.9405450820922852
+        },
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.019835615530610085
+        },
+        {
+          "name": "Stem fly",
+          "code": "STEM_FLY",
+          "confidence": 0.009015176445245743
+        }
+      ],
+      "margin": 0.9207094665616751,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "CORRECT_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 4.438,
+      "source_label_evidence": "Loose smut",
+      "cached_photo": "40cec8ac6a6ff46a6d05.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/managing-wheat-diseases-higher-yields/",
+      "label": "Tan spot",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/884236-version%253D1.0%2526t%253D1248286348000.jpg?itok=kHlYUzlA",
+      "dimensions": [
+        720,
+        374
+      ],
+      "format": "JPEG",
+      "phash": "9dc06b341b8dc7e2",
+      "sha256": "c131aa918da6cc38c27683b00d6e8433b0e59235299808f8c5c84faf8cdc4245",
+      "bytes": 81078,
+      "id": 11,
+      "predicted": "Tan spot",
+      "confidence": 0.9641304612159729,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.9641304612159729
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.024364465847611427
+        },
+        {
+          "name": "Septoria",
+          "code": "SEPTORIA",
+          "confidence": 0.002467901911586523
+        }
+      ],
+      "margin": 0.9397659953683615,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.203,
+      "source_label_evidence": "Figure 2. Tan spot on a wheat leaf.",
+      "cached_photo": "5f2cafbaa4c537c552c4.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/preparing-rust-diseases-winter-wheat/",
+      "label": "Black Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/885082-version%253D1.0%2526t%253D1248287024000.jpg?itok=ww2VfOgv",
+      "dimensions": [
+        720,
+        540
+      ],
+      "format": "JPEG",
+      "phash": "be37683cc1e89552",
+      "sha256": "03234c814f8d83cb8190ab30df6ea88131bb436ece560d4cedcb5fc1dd9653d4",
+      "bytes": 125437,
+      "id": 12,
+      "predicted": "Black Rust",
+      "confidence": 0.6968803405761719,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.6968803405761719
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.15938444435596466
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.05241052061319351
+        }
+      ],
+      "margin": 0.5374958962202072,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.453,
+      "source_label_evidence": "Figure 2. Stem rust.",
+      "cached_photo": "18262276a9d2e1033935.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/wheat-disease-update-0/",
+      "label": "Fusarium Head Blight",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-fusarium-head-blight-F3-200.jpg?itok=yfhIpCSr",
+      "dimensions": [
+        720,
+        832
+      ],
+      "format": "JPEG",
+      "phash": "86a7782337c832dd",
+      "sha256": "19900e365a7d7011bfc24ccc151adf68f78c336bc21f718a3feddb0f309f8d9f",
+      "bytes": 86056,
+      "id": 13,
+      "predicted": "Fusarium Head Blight",
+      "confidence": 0.9702700972557068,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Fusarium Head Blight",
+          "code": "FUSARIUM_HEAD_BLIGHT",
+          "confidence": 0.9702700972557068
+        },
+        {
+          "name": "Smut",
+          "code": "SMUT",
+          "confidence": 0.014204024337232113
+        },
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.013421680778265
+        }
+      ],
+      "margin": 0.9560660729184747,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "CORRECT_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 4.438,
+      "source_label_evidence": "fusarium head blight",
+      "cached_photo": "2f236a5ca441c1ff5c81.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2021/scout-wheat-fields-early-disease-detection/",
+      "label": "Mildew",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2021-0430-wheat-disease-figure-2.JPG?itok=LUl292R6",
+      "dimensions": [
+        720,
+        480
+      ],
+      "format": "JPEG",
+      "phash": "982860c3277fb91f",
+      "sha256": "28f5593ef09a85b34ef3d8a1a97e75cc837da4d25ddd036405819c6986ace624",
+      "bytes": 70194,
+      "id": 14,
+      "predicted": "Tan spot",
+      "confidence": 0.5208774209022522,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.5208774209022522
+        },
+        {
+          "name": "Healthy",
+          "code": "HEALTHY",
+          "confidence": 0.20619794726371765
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.11858531832695007
+        }
+      ],
+      "margin": 0.31467947363853455,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 3.906,
+      "source_label_evidence": "Figure 2. Powdery mildew on stems in the lower canopy in research plots at Havelock Farm",
+      "cached_photo": "aa21a341060dcbb537cc.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/leaf-rust-emerges-wheat-variety-tour-days-kick-across-nebraska/",
+      "label": "Septoria",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2025-06-06-wheat-disease-update-figure-4.jpg?itok=HHJl2xmt",
+      "dimensions": [
+        720,
+        1543
+      ],
+      "format": "JPEG",
+      "phash": "8d91530e09594ff7",
+      "sha256": "819f929bdeca9c8f1d806341d93a44de7ad056441ceca77c9f56013df43eaff2",
+      "bytes": 330869,
+      "id": 15,
+      "predicted": "Brown Rust",
+      "confidence": 0.26543721556663513,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.26543721556663513
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.1632142812013626
+        },
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.1320185363292694
+        }
+      ],
+      "margin": 0.10222293436527252,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "LOW_CONFIDENCE_OR_MARGIN",
+      "seconds": 4.765,
+      "source_label_evidence": "Figure 4. Septoria tritici blotch in a grower\u2019s field in Harlan County on June 2. (Stephen",
+      "cached_photo": "5c3a8bfb6894a75cf7ef.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/wheat-disease-update-fusarium-head-blight-confirmed/",
+      "label": "Fusarium Head Blight",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-fusarium-F1L%2529.jpg?itok=XHB2FCGL",
+      "dimensions": [
+        720,
+        1290
+      ],
+      "format": "JPEG",
+      "phash": "c1da2bf0aa916ec3",
+      "sha256": "ce186533f7b42152daaf35e321d5b624742f6825331d1a3c48426545c2acafdb",
+      "bytes": 93549,
+      "id": 16,
+      "predicted": "Fusarium Head Blight",
+      "confidence": 0.30006253719329834,
+      "correct": true,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Fusarium Head Blight",
+          "code": "FUSARIUM_HEAD_BLIGHT",
+          "confidence": 0.30006253719329834
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.2882083058357239
+        },
+        {
+          "name": "Aphid",
+          "code": "APHID",
+          "confidence": 0.22597827017307281
+        }
+      ],
+      "margin": 0.011854231357574463,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "LOW_CONFIDENCE_OR_MARGIN",
+      "seconds": 4.094,
+      "source_label_evidence": "Fusarium head blight in wheat",
+      "cached_photo": "8ffb73bc0dc37931c1f8.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2020/wheat-disease-update-june-2/",
+      "label": "Mildew",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/Figure-4-wheat-disease-2020-06-02.JPG?itok=VjnoIO1W",
+      "dimensions": [
+        720,
+        480
+      ],
+      "format": "JPEG",
+      "phash": "974602d6cd1f1e9a",
+      "sha256": "3156809ae3f6e06bb67a6a7098d9084587d93b30cb2cfb91898d2b65c6e0dd63",
+      "bytes": 44630,
+      "id": 17,
+      "predicted": "Mildew",
+      "confidence": 0.9948222637176514,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.9948222637176514
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.0032919798977673054
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.0013655662769451737
+        }
+      ],
+      "margin": 0.9915302838198841,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.031,
+      "source_label_evidence": "powdery mildew",
+      "cached_photo": "9c8bb13690e089bb8cd7.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/first-signs-stripe-rust-detected-southeast-nebraska-wheat-fields/",
+      "label": "Septoria",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2025-05-23-wheat-update-figure-4.jpg?itok=JXBRa9iM",
+      "dimensions": [
+        720,
+        1543
+      ],
+      "format": "JPEG",
+      "phash": "d939b6669149f40b",
+      "sha256": "97f402eb3daf50e0736c535deed86aa2a89fa412dad71978ab765c1ba6b0d500",
+      "bytes": 472682,
+      "id": 18,
+      "predicted": "Healthy",
+      "confidence": 0.7127765417098999,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Healthy",
+          "code": "HEALTHY",
+          "confidence": 0.7127765417098999
+        },
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.1486055999994278
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.07992055267095566
+        }
+      ],
+      "margin": 0.5641709417104721,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "WRONG_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 4.781,
+      "source_label_evidence": "Figure 4. Septoria tritici blotch in a grower\u2019s wheat field in Jefferson County on May 22.",
+      "cached_photo": "e472f1ab9566ab938fd1.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/preparing-rust-diseases-winter-wheat/",
+      "label": "Yellow Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/885086-version%253D1.0%2526t%253D1248287027000.jpg?itok=oAVVE7sc",
+      "dimensions": [
+        720,
+        540
+      ],
+      "format": "JPEG",
+      "phash": "9361779f829ebc20",
+      "sha256": "cac336bfd774d8a4372f12763dc55d34da09f2fd7c1a6727faf0778c6dee1a8f",
+      "bytes": 86991,
+      "id": 19,
+      "predicted": "Tan spot",
+      "confidence": 0.38924872875213623,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.38924872875213623
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.30151060223579407
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.20970939099788666
+        }
+      ],
+      "margin": 0.08773812651634216,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 3.719,
+      "source_label_evidence": "Figure 3. Stripe rust. (IANR Photo credit: Tamra Jackson)",
+      "cached_photo": "5fe60eaa29f0f116e866.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2016/stripe-stem-and-leaf-rust-fall-planted-wheat",
+      "label": "Black Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-stem-rust-on-leaf-Nov-16.jpg?itok=iBGJH6i-",
+      "dimensions": [
+        720,
+        477
+      ],
+      "format": "JPEG",
+      "phash": "90e1736fa34709a7",
+      "sha256": "2dbc010667c920991ae159db1485ecdc4257c7a2c4ebd85160377febd7671b0f",
+      "bytes": 19211,
+      "id": 20,
+      "predicted": "Black Rust",
+      "confidence": 0.8569299578666687,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.8569299578666687
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.06390117853879929
+        },
+        {
+          "name": "Stem fly",
+          "code": "STEM_FLY",
+          "confidence": 0.02928682044148445
+        }
+      ],
+      "margin": 0.7930287793278694,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.359,
+      "source_label_evidence": "Figure 4. Stem rust on a wheat leaf in a grower\u2019s field in Webster County on",
+      "cached_photo": "8b213a9758a0f55ab97a.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/stripe-rust-found-leaf-rust-widespread-nebraska-wheat/",
+      "label": "Brown Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/884850-version%253D1.0%2526t%253D1248286839000.jpg?itok=klF7yG0U",
+      "dimensions": [
+        720,
+        481
+      ],
+      "format": "JPEG",
+      "phash": "88e4e4a4d43cf58f",
+      "sha256": "116a6dcaa8453b0dd7823c6d7bb53bbfb3fa0f891a8ba99e794e755dd5c63507",
+      "bytes": 112227,
+      "id": 21,
+      "predicted": "Brown Rust",
+      "confidence": 0.36454644799232483,
+      "correct": true,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.36454644799232483
+        },
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.14969870448112488
+        },
+        {
+          "name": "Stem fly",
+          "code": "STEM_FLY",
+          "confidence": 0.12316189706325531
+        }
+      ],
+      "margin": 0.21484774351119995,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "LOW_CONFIDENCE_OR_MARGIN",
+      "seconds": 4.313,
+      "source_label_evidence": "Photo of leaf rust in a field",
+      "cached_photo": "2ca5ceac364eb0f23a5f.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/wheat-disease-update-fusarium-head-blight-confirmed/",
+      "label": "Fusarium Head Blight",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/fusarium-head-blight-F1b.jpg?itok=TWrd_j_p",
+      "dimensions": [
+        720,
+        1290
+      ],
+      "format": "JPEG",
+      "phash": "dcb519e2a9e3a815",
+      "sha256": "eea00a2985e2a6edc03891ceee4ced124732e2a336d8be427e3aced3da92d66d",
+      "bytes": 110996,
+      "id": 22,
+      "predicted": "Brown Rust",
+      "confidence": 0.3586598336696625,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.3586598336696625
+        },
+        {
+          "name": "Fusarium Head Blight",
+          "code": "FUSARIUM_HEAD_BLIGHT",
+          "confidence": 0.3170589804649353
+        },
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.09772307425737381
+        }
+      ],
+      "margin": 0.04160085320472717,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "LOW_CONFIDENCE_OR_MARGIN",
+      "seconds": 4.516,
+      "source_label_evidence": "Fusarium head blight in wheat",
+      "cached_photo": "86de03ea3b5621be92b0.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2020/wheat-diseases-developing-scout-fields-early-detection/",
+      "label": "Mildew",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2020-05-15-Figure-2-wheat-disease.JPG?itok=YSeKiIyv",
+      "dimensions": [
+        720,
+        480
+      ],
+      "format": "JPEG",
+      "phash": "92887e4f55c555aa",
+      "sha256": "2e01e4fec8209706222a7d31196391992daee2c7861fb31830a6560c624132cf",
+      "bytes": 80949,
+      "id": 23,
+      "predicted": "Mildew",
+      "confidence": 0.5542916059494019,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.5542916059494019
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.1500580757856369
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.11557788401842117
+        }
+      ],
+      "margin": 0.40423353016376495,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.078,
+      "source_label_evidence": "Powdery mildew",
+      "cached_photo": "d126ddfb5c75203296bf.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2022/wheat-disease-update-may-19/",
+      "label": "Septoria",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2022-5-20-wheat-disease-update-figure-4.JPG?itok=eVq1Ejx3",
+      "dimensions": [
+        720,
+        1082
+      ],
+      "format": "JPEG",
+      "phash": "8974a3ba804677eb",
+      "sha256": "093df9b1bb37ff01d29bd976e452e02da0131209edc9d4ac3732747a151c214e",
+      "bytes": 117353,
+      "id": 24,
+      "predicted": "Tan spot",
+      "confidence": 0.38961923122406006,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.38961923122406006
+        },
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.3598087430000305
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.11794610321521759
+        }
+      ],
+      "margin": 0.02981048822402954,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.484,
+      "source_label_evidence": "Septoria tritici blotch",
+      "cached_photo": "7f533dd475141d1f1fcb.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2020/wheat-disease-update-stripe-rust-confirmed-nebraska/",
+      "label": "Smut",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2020-05-28-wheat-disease-Figure-6.JPG?itok=lVARyQU9",
+      "dimensions": [
+        720,
+        1080
+      ],
+      "format": "JPEG",
+      "phash": "9e915d8ee23119e3",
+      "sha256": "9b161ac4fd9785bee2aad03e1986593b8e5b190d822385ea63d6f549b94a92ab",
+      "bytes": 81899,
+      "id": 25,
+      "predicted": "Smut",
+      "confidence": 0.9977846741676331,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Smut",
+          "code": "SMUT",
+          "confidence": 0.9977846741676331
+        },
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.0007505151443183422
+        },
+        {
+          "name": "Aphid",
+          "code": "APHID",
+          "confidence": 0.00046704805572517216
+        }
+      ],
+      "margin": 0.9970341590233147,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "CORRECT_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 5.0,
+      "source_label_evidence": "Loose smut",
+      "cached_photo": "2798ee98d33fcc9201a2.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/stripe-rust-found-leaf-rust-widespread-nebraska-wheat/",
+      "label": "Yellow Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/884842-version%253D1.0%2526t%253D1248286833000.jpg?itok=nmcZqq2E",
+      "dimensions": [
+        720,
+        483
+      ],
+      "format": "JPEG",
+      "phash": "9e1f3ac6843662f2",
+      "sha256": "953283bfc6d24f8dffba1503467f306bb7797cc0d723df8854cd4a9a6a89f13a",
+      "bytes": 85717,
+      "id": 26,
+      "predicted": "Tan spot",
+      "confidence": 0.4681459069252014,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.4681459069252014
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.20499853789806366
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.19799675047397614
+        }
+      ],
+      "margin": 0.26314736902713776,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.078,
+      "source_label_evidence": "Photo of Stripe rust on a leaf of wheat",
+      "cached_photo": "52b1fc646315cb7a83d5.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/southeast-nebraska-wheat-surveys-find-leaf-rust-fusarium-head-blight/",
+      "label": "Fusarium Head Blight",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2026-06-12-wheat-disease-update-figure-5.jpg?itok=gjpbNXEb",
+      "dimensions": [
+        720,
+        333
+      ],
+      "format": "JPEG",
+      "phash": "8598b3c2e49d6fc1",
+      "sha256": "6c7beff798174c634d600d37b890be8f4d3f00e9c7b2d300e8a07c77f51b1282",
+      "bytes": 135773,
+      "id": 27,
+      "predicted": "Smut",
+      "confidence": 0.6935496926307678,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Smut",
+          "code": "SMUT",
+          "confidence": 0.6935496926307678
+        },
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.1204809620976448
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.06355279684066772
+        }
+      ],
+      "margin": 0.573068730533123,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "WRONG_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 3.954,
+      "source_label_evidence": "Figure 5. Fusarium head blight in a Jefferson County grower\u2019s field on June 10.",
+      "cached_photo": "ac6f5e35f871a3454594.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2021/wheat-disease-update-2/",
+      "label": "Septoria",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2021-06-18-wheat-disease-update-Figure-4.JPG?itok=73C2DrM9",
+      "dimensions": [
+        720,
+        479
+      ],
+      "format": "JPEG",
+      "phash": "aae999c19950f78a",
+      "sha256": "0a7bf85bf24e781e32f4ca2b47ae02e84fca92e8faeb219c527a3d520f64790d",
+      "bytes": 139630,
+      "id": 28,
+      "predicted": "Black Rust",
+      "confidence": 0.8148208856582642,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.8148208856582642
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.06049250066280365
+        },
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.03597116097807884
+        }
+      ],
+      "margin": 0.7543283849954605,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "WRONG_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 3.921,
+      "source_label_evidence": "Figure 4. Drought stress in a state variety trial in Banner County on June 16.",
+      "cached_photo": "b36bb6ea8acfdb40338d.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2020/wheat-disease-update-barley-yellow-dwarf-and-fungal-leaf-spots-increasing/",
+      "label": "Smut",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/Figure-4-wheat-disease-update-5-20-20.JPG?itok=UPft6bFA",
+      "dimensions": [
+        720,
+        1080
+      ],
+      "format": "JPEG",
+      "phash": "f262fda99dcb1041",
+      "sha256": "6e0ac18a6d464f74e320afa72fd3332303235b2830f5416e552d1b9ecf1a7d09",
+      "bytes": 75089,
+      "id": 29,
+      "predicted": "Stem fly",
+      "confidence": 0.9591420888900757,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Stem fly",
+          "code": "STEM_FLY",
+          "confidence": 0.9591420888900757
+        },
+        {
+          "name": "Smut",
+          "code": "SMUT",
+          "confidence": 0.022823572158813477
+        },
+        {
+          "name": "Aphid",
+          "code": "APHID",
+          "confidence": 0.01764458417892456
+        }
+      ],
+      "margin": 0.9363185167312622,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNAVAILABLE",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.641,
+      "source_label_evidence": "Loose smut",
+      "cached_photo": "186d906adb1eaa7707f2.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/stripe-rust-found-leaf-rust-widespread-nebraska-wheat/",
+      "label": "Yellow Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/884846-version%253D1.0%2526t%253D1248286836000.jpg?itok=FKII9heV",
+      "dimensions": [
+        720,
+        481
+      ],
+      "format": "JPEG",
+      "phash": "d6a91e69d4913761",
+      "sha256": "578270140ca6f2ef73e7990bdb51393a2b8c24a0b4558b4cc48b0cb8ca172dda",
+      "bytes": 86113,
+      "id": 30,
+      "predicted": "Tan spot",
+      "confidence": 0.5975558161735535,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.5975558161735535
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.23066602647304535
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.12314612418413162
+        }
+      ],
+      "margin": 0.3668897897005081,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 3.891,
+      "source_label_evidence": "Photo of wheat leaf showing severe stripe rust",
+      "cached_photo": "60756f0b5db774b9cf92.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2021/track-stripe-and-leaf-rust-winter-wheat-across-nebraska/",
+      "label": "Brown Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2021-0430-rust-survey-Figure-2.JPG?itok=IwKsmB8-",
+      "dimensions": [
+        720,
+        540
+      ],
+      "format": "JPEG",
+      "phash": "a23d62524fd83877",
+      "sha256": "e87579e8084f26480cd8c31a46a5e30379f512386b9b0be851cfa6b6e947f1b1",
+      "bytes": 69260,
+      "id": 31,
+      "predicted": "Black Rust",
+      "confidence": 0.3286592960357666,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.3286592960357666
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.22963176667690277
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.15614284574985504
+        }
+      ],
+      "margin": 0.09902752935886383,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "LOW_CONFIDENCE_OR_MARGIN",
+      "seconds": 4.922,
+      "source_label_evidence": "Figure 2. Leaf rust. (Photo by Nathan Mueller)",
+      "cached_photo": "51507c9dc9d0b999f2e9.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2023/after-harvest-wheat-disease-management-strategies-reducing-losses-2024/",
+      "label": "Fusarium Head Blight",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2023-07-14-wheat-disease-management-figure-2.jpg?itok=eq6XSfAP",
+      "dimensions": [
+        720,
+        1082
+      ],
+      "format": "JPEG",
+      "phash": "8deb5b10a2b4f692",
+      "sha256": "137bc705667e9cd47aa8dc184dec69e171459a3abae367c173653b898ac9dcb8",
+      "bytes": 188696,
+      "id": 32,
+      "predicted": "Blast",
+      "confidence": 0.7106080055236816,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.7106080055236816
+        },
+        {
+          "name": "Fusarium Head Blight",
+          "code": "FUSARIUM_HEAD_BLIGHT",
+          "confidence": 0.20747078955173492
+        },
+        {
+          "name": "Smut",
+          "code": "SMUT",
+          "confidence": 0.03754245117306709
+        }
+      ],
+      "margin": 0.5031372159719467,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "WRONG_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 3.875,
+      "source_label_evidence": "Fusarium head blight",
+      "cached_photo": "68518ac9e6312b0ed9b4.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2021/wheat-disease-update/",
+      "label": "Septoria",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2021-0507-wheat-disease-figure-3.JPG?itok=JXo54M3k",
+      "dimensions": [
+        720,
+        1080
+      ],
+      "format": "JPEG",
+      "phash": "cfb03656e484fc25",
+      "sha256": "46ee15b854a31ba44193819f90c1ecd517206a0dfc3ee381ff4e3d7d7b23f96a",
+      "bytes": 88246,
+      "id": 33,
+      "predicted": "Tan spot",
+      "confidence": 0.48238900303840637,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.48238900303840637
+        },
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.19671247899532318
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.162631094455719
+        }
+      ],
+      "margin": 0.2856765240430832,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "LOW_CONFIDENCE_OR_MARGIN",
+      "seconds": 5.515,
+      "source_label_evidence": "Figure 3. A fungal leaf spot disease (Septoria) in advanced stages of development in a grower\u2019s",
+      "cached_photo": "e453bdb7b8dae17533ac.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2018/wheat-disease-update-1/",
+      "label": "Smut",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-loose-smut-F3.jpg?itok=xAxhvQja",
+      "dimensions": [
+        720,
+        1079
+      ],
+      "format": "JPEG",
+      "phash": "a4dae2a196c93b1d",
+      "sha256": "678294af10b4e3472cf6ea992c0dd1b72c1fd81e9f09a2c5429d4a98064bdfa8",
+      "bytes": 111094,
+      "id": 34,
+      "predicted": "Smut",
+      "confidence": 0.9677779078483582,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Smut",
+          "code": "SMUT",
+          "confidence": 0.9677779078483582
+        },
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.011531132273375988
+        },
+        {
+          "name": "Stem fly",
+          "code": "STEM_FLY",
+          "confidence": 0.00811395701020956
+        }
+      ],
+      "margin": 0.9562467755749822,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "CORRECT_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 4.828,
+      "source_label_evidence": "Figure 3. Loose smut in research plots at the Havelock Research Farm near Lincoln in Lancaster",
+      "cached_photo": "7b98fec0c6f51b0da3ca.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2017/wheat-disease-update-4-7/",
+      "label": "Mildew",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-pwdy-mildew-4-6-17.jpg?itok=PJxsGMnS",
+      "dimensions": [
+        720,
+        477
+      ],
+      "format": "JPEG",
+      "phash": "dc3473c2833d654b",
+      "sha256": "bb43c14b5910d7248fbc7cdd6daf34b54a0e5c68febcd0a1f4483789afe2cb86",
+      "bytes": 61400,
+      "id": 35,
+      "predicted": "Tan spot",
+      "confidence": 0.39461636543273926,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.39461636543273926
+        },
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.3561146855354309
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.10985155403614044
+        }
+      ],
+      "margin": 0.03850167989730835,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 5.282,
+      "source_label_evidence": "Figure 2: Powdery mildew in a research plot at the University of Nebraska-Lincoln Havelock Farm in",
+      "cached_photo": "129b7488d537e12706ff.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2021/scout-wheat-fields-early-disease-detection/",
+      "label": "Septoria",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2021-0430-wheat-disease-figure-4.JPG?itok=Uo3hW4NY",
+      "dimensions": [
+        720,
+        480
+      ],
+      "format": "JPEG",
+      "phash": "8c223d3ae45f2e2d",
+      "sha256": "7cbf0ae06dcf2b1c826627ae660f9f034f8fd1cedbcce9e220688cf667a44418",
+      "bytes": 25890,
+      "id": 36,
+      "predicted": "Brown Rust",
+      "confidence": 0.4364333152770996,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.4364333152770996
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.3684650659561157
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.14523160457611084
+        }
+      ],
+      "margin": 0.06796824932098389,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 1.547,
+      "source_label_evidence": "Figure 4. Septoria tritici blotch in the lower canopy in research plots at Havelock Farm on",
+      "cached_photo": "db3768f8d7a812f69aa7.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2016/stripe-rust-wheat/",
+      "label": "Yellow Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-stripe-rust-2.jpg?itok=Z-sTgZ8g",
+      "dimensions": [
+        720,
+        1160
+      ],
+      "format": "JPEG",
+      "phash": "ca4daaf10af40a5f",
+      "sha256": "75cbc0299eec880c92eecc228a9a249ebee87e19b5c54e8db7630d5714757963",
+      "bytes": 129465,
+      "id": 37,
+      "predicted": "Brown Rust",
+      "confidence": 0.37466755509376526,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.37466755509376526
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.36249804496765137
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.21137312054634094
+        }
+      ],
+      "margin": 0.012169510126113892,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.578,
+      "source_label_evidence": "Stripe rust in wheat",
+      "cached_photo": "a8e145d3e42347a08403.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2016/stripe-stem-and-leaf-rust-fall-planted-wheat",
+      "label": "Brown Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-leaf-rust-pustule-Nov-16.jpg?itok=xMyeiTVu",
+      "dimensions": [
+        720,
+        477
+      ],
+      "format": "JPEG",
+      "phash": "fd8332e8c9103aaf",
+      "sha256": "06ba9cb072f0b625e24929e04ad665ae3e1be36def2af3d8d928e74c14bc2951",
+      "bytes": 32704,
+      "id": 38,
+      "predicted": "Brown Rust",
+      "confidence": 0.8609942197799683,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.8609942197799683
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.039436157792806625
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.03436383605003357
+        }
+      ],
+      "margin": 0.8215580619871616,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 5.062,
+      "source_label_evidence": "Figure 3. A leaf rust pustule in a grower\u2019s field in Webster County on November 10",
+      "cached_photo": "fda53c90be1caf47d718.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2017/start-scouting-wheat-diseases",
+      "label": "Mildew",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-powdery-mildew-3-24-f7.jpg?itok=dkG-0CmB",
+      "dimensions": [
+        720,
+        540
+      ],
+      "format": "JPEG",
+      "phash": "954abcc0b1cb35ea",
+      "sha256": "c19c79756bb57cad90c2c2bf5352cdc7190b567cad9a5291a01a947d4d9abf66",
+      "bytes": 136997,
+      "id": 39,
+      "predicted": "Tan spot",
+      "confidence": 0.359925776720047,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.359925776720047
+        },
+        {
+          "name": "Aphid",
+          "code": "APHID",
+          "confidence": 0.1962965577840805
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.13266080617904663
+        }
+      ],
+      "margin": 0.1636292189359665,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 3.5,
+      "source_label_evidence": "Figure 7. Powdery mildew in the lower canopy of a young wheat crop",
+      "cached_photo": "1d0a7a8fb39aa99723e1.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2021/scout-wheat-fields-early-disease-detection/",
+      "label": "Septoria",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2021-0430-wheat-disease-figure-5.JPG?itok=xkzDIR5s",
+      "dimensions": [
+        720,
+        480
+      ],
+      "format": "JPEG",
+      "phash": "c5d32c7bd2492a27",
+      "sha256": "27864c4f0c18565a3fbacd0a86a51bf1833896bb0513e56a34b7efa1d7b283be",
+      "bytes": 40172,
+      "id": 40,
+      "predicted": "Septoria",
+      "confidence": 0.532352089881897,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Septoria",
+          "code": "SEPTORIA",
+          "confidence": 0.532352089881897
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.3051746189594269
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.10357645899057388
+        }
+      ],
+      "margin": 0.2271774709224701,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "CORRECT_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 4.5,
+      "source_label_evidence": "Figure 5. Septoria tritici blotch in the mid canopy in research plots at Havelock Farm on",
+      "cached_photo": "5db22c708c3751c8e157.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2023/wheat-disease-update-june-1-2023/",
+      "label": "Tan spot",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2023-06-02-wheat-disease-update-figure-3.jpg?itok=GvfI8doJ",
+      "dimensions": [
+        720,
+        336
+      ],
+      "format": "JPEG",
+      "phash": "90d76737e91cc825",
+      "sha256": "b7b95799a838cf9246d3603bcd5d62ae444869907015e73810b9b4b47a0e42ea",
+      "bytes": 150031,
+      "id": 41,
+      "predicted": "Tan spot",
+      "confidence": 0.7180299758911133,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.7180299758911133
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.25675514340400696
+        },
+        {
+          "name": "Common Root Rot",
+          "code": "COMMON_ROOT_ROT",
+          "confidence": 0.01806054636836052
+        }
+      ],
+      "margin": 0.4612748324871063,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 5.0,
+      "source_label_evidence": "Wheat residue with tan spot fruiting structures",
+      "cached_photo": "a491bd94e1c03bcc2d2e.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2016/stripe-rust-wheat/",
+      "label": "Yellow Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-stripe-rust-vertical-bh.jpg?itok=Sc2tojAj",
+      "dimensions": [
+        720,
+        1152
+      ],
+      "format": "JPEG",
+      "phash": "98d32181a3edbb4b",
+      "sha256": "7c6f951928e77f6c4e793f8263ab1e96c1e4cae95e155be42f9bb32e7d823db8",
+      "bytes": 105822,
+      "id": 42,
+      "predicted": "Brown Rust",
+      "confidence": 0.7949722409248352,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.7949722409248352
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.12441667169332504
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.0438540019094944
+        }
+      ],
+      "margin": 0.6705555692315102,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNAVAILABLE",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.407,
+      "source_label_evidence": "Stripe rust in wheat",
+      "cached_photo": "7c1bab8c58590f4be41d.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/managing-wheat-diseases-higher-yields/",
+      "label": "Brown Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/884232-version%253D1.0%2526t%253D1248286343000.jpg?itok=nuSsucC1",
+      "dimensions": [
+        720,
+        346
+      ],
+      "format": "JPEG",
+      "phash": "c60f04ddf8383dca",
+      "sha256": "78f578afb12a312029268feb085b0701626817741231e83871ed800272d73e70",
+      "bytes": 83672,
+      "id": 43,
+      "predicted": "Tan spot",
+      "confidence": 0.46721410751342773,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.46721410751342773
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.3822120726108551
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.11691287159919739
+        }
+      ],
+      "margin": 0.08500203490257263,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "LOW_CONFIDENCE_OR_MARGIN",
+      "seconds": 3.765,
+      "source_label_evidence": "Figure 1. Leaf rust on a wheat leaf.",
+      "cached_photo": "4bb2ee54c8b437484366.img"
+    },
+    {
+      "page": "https://www.alberta.ca/fusarium-head-blight-overview",
+      "label": "Fusarium Head Blight",
+      "url": "https://www.alberta.ca/system/files/styles/responsive_1040/private/custom_downloaded_images/af-fhb-figure-4-infected-wheat-head.png?itok=giMr5ZdI",
+      "dimensions": [
+        217,
+        328
+      ],
+      "format": "PNG",
+      "phash": "d2ce3d16d601e6a5",
+      "sha256": "2164df16cddf3d233137673b7ac56907fca80003b0eb7ecd5a3cc2d5fd4d679a",
+      "bytes": 105730,
+      "id": 44,
+      "predicted": "Fusarium Head Blight",
+      "confidence": 0.5815005898475647,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Fusarium Head Blight",
+          "code": "FUSARIUM_HEAD_BLIGHT",
+          "confidence": 0.5815005898475647
+        },
+        {
+          "name": "Aphid",
+          "code": "APHID",
+          "confidence": 0.1466529667377472
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.07075228542089462
+        }
+      ],
+      "margin": 0.4348476231098175,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "CORRECT_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 4.062,
+      "source_label_evidence": "Close-up of Fusarium Head Blight infected wheat head",
+      "cached_photo": "f81dca06b495d89eae43.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2016/wheat-disease-update/",
+      "label": "Mildew",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/Wheat-severe-powdery-mildew-F2.jpg?itok=eBbfnaqV",
+      "dimensions": [
+        720,
+        477
+      ],
+      "format": "JPEG",
+      "phash": "92f5b555747a405a",
+      "sha256": "c7f1815990095fbe8d84f90a14a6e62d26dc8270e6423f90506e014e0ec635f9",
+      "bytes": 101398,
+      "id": 45,
+      "predicted": "Tan spot",
+      "confidence": 0.40029746294021606,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.40029746294021606
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.2120169699192047
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.12644904851913452
+        }
+      ],
+      "margin": 0.18828049302101135,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.157,
+      "source_label_evidence": "Figure 3. Severe powdery mildew in a research plot at the ARDC near Mead on April",
+      "cached_photo": "2abe80e49bcbba405038.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2020/wheat-disease-update-june-10/",
+      "label": "Septoria",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2020-06-11-Figure-4-wheat-disease.JPG?itok=5mjxIXFe",
+      "dimensions": [
+        720,
+        480
+      ],
+      "format": "JPEG",
+      "phash": "840c3f78d8dc3e39",
+      "sha256": "ae045e5890cd9468cf7f4bde44f73bf39405cc78a4f513b5b76866220be1f446",
+      "bytes": 31260,
+      "id": 46,
+      "predicted": "Yellow Rust",
+      "confidence": 0.24639475345611572,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Yellow Rust",
+          "code": "STRIPE_RUST",
+          "confidence": 0.24639475345611572
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.20639021694660187
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.18164950609207153
+        }
+      ],
+      "margin": 0.040004536509513855,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.265,
+      "source_label_evidence": "Septoria tritici blotch",
+      "cached_photo": "b74e1d956288b5c89808.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2023/wheat-disease-update-june-1-2023/",
+      "label": "Tan spot",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2023-06-02-wheat-disease-update-figure-4.jpg?itok=LIM3cgPn",
+      "dimensions": [
+        720,
+        336
+      ],
+      "format": "JPEG",
+      "phash": "885fc8bfca6a1aa8",
+      "sha256": "5efae3593a3c42d10f12deed89f34850a1a301facdfad3ee07b847142a4484f0",
+      "bytes": 177746,
+      "id": 47,
+      "predicted": "Healthy",
+      "confidence": 0.8927037715911865,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Healthy",
+          "code": "HEALTHY",
+          "confidence": 0.8927037715911865
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.0801520124077797
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.014941670931875706
+        }
+      ],
+      "margin": 0.8125517591834068,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 5.0,
+      "source_label_evidence": "Tan spot lesions",
+      "cached_photo": "f0b63e05525980c61f56.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2016/stripe-stem-and-leaf-rust-fall-planted-wheat",
+      "label": "Yellow Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-stripe-rust-WebsterCnty-Nov-16-f2.jpg?itok=P7zpIqEo",
+      "dimensions": [
+        720,
+        477
+      ],
+      "format": "JPEG",
+      "phash": "d19c2d40a45876ff",
+      "sha256": "934d6c7eedc59d4a059b2c811d187e68fc9fb86f0cb94d3ce421593476384cf9",
+      "bytes": 67588,
+      "id": 48,
+      "predicted": "Tan spot",
+      "confidence": 0.5999591946601868,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.5999591946601868
+        },
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.14237923920154572
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.09816405177116394
+        }
+      ],
+      "margin": 0.45757995545864105,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 3.61,
+      "source_label_evidence": "Figure 2. A hot spot of stripe rust in a grower\u2019s field in Webster County on",
+      "cached_photo": "670b0343e1698eef3fef.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/wheat-disease-update-0/",
+      "label": "Brown Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-leaf-rust-F2-400.jpg?itok=8b8jZbUf",
+      "dimensions": [
+        720,
+        338
+      ],
+      "format": "JPEG",
+      "phash": "f42b6ed1f51108e5",
+      "sha256": "3e821287193602f9d46b229ca616bec6eef313362d81f8e8c45b7a1ddb83bcdf",
+      "bytes": 43418,
+      "id": 49,
+      "predicted": "Tan spot",
+      "confidence": 0.5154200792312622,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.5154200792312622
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.370970219373703
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.07078276574611664
+        }
+      ],
+      "margin": 0.1444498598575592,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.969,
+      "source_label_evidence": "leaf rust in wheat",
+      "cached_photo": "72b6586ede0fc8515c02.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/plant-disease/wheat/",
+      "label": "Fusarium Head Blight",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/4x3_379x284/public/media/image/fusarium-head-blight-2024.jpg?itok=WDgL_EU9",
+      "dimensions": [
+        379,
+        284
+      ],
+      "format": "JPEG",
+      "phash": "ccceb5f441147a74",
+      "sha256": "f11cff6a9b0b4b09227478219dce83fd4c39a6074c59aa96c951d770d30361ed",
+      "bytes": 43406,
+      "id": 50,
+      "predicted": "Fusarium Head Blight",
+      "confidence": 0.705376923084259,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Fusarium Head Blight",
+          "code": "FUSARIUM_HEAD_BLIGHT",
+          "confidence": 0.705376923084259
+        },
+        {
+          "name": "Septoria",
+          "code": "SEPTORIA",
+          "confidence": 0.12074071913957596
+        },
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.0689655989408493
+        }
+      ],
+      "margin": 0.5846362039446831,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "CORRECT_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 3.187,
+      "source_label_evidence": "fusarium head blight on wheat",
+      "cached_photo": "e343dfc688174fb0e86c.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2020/wheat-disease-update-june-2/",
+      "label": "Septoria",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/Figure-3-wheat-disease-2020-06-02.JPG?itok=mC6Wbfga",
+      "dimensions": [
+        720,
+        480
+      ],
+      "format": "JPEG",
+      "phash": "c72f4fc6186aca91",
+      "sha256": "d91a510476b85209902a93dcf93bb20bd2719d771508b7ed2a899db1b7e194e7",
+      "bytes": 42740,
+      "id": 51,
+      "predicted": "Tan spot",
+      "confidence": 0.7168590426445007,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.7168590426445007
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.14113089442253113
+        },
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.060819607228040695
+        }
+      ],
+      "margin": 0.5757281482219696,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 7.203,
+      "source_label_evidence": "Septoria tricitici blotch",
+      "cached_photo": "1be36fb2da9e9a4ec4e0.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/wheat-disease-update-fusarium-head-blight-confirmed/",
+      "label": "Yellow Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-stripe-rust-F4.jpg?itok=BpGDWMYn",
+      "dimensions": [
+        720,
+        477
+      ],
+      "format": "JPEG",
+      "phash": "af88aa9bb55cc614",
+      "sha256": "fa37fc87edc5ecacd1adecd55790d5332a3dbd7b5d7ee11e64c8efbc9179a6b7",
+      "bytes": 163831,
+      "id": 52,
+      "predicted": "Leaf Blight",
+      "confidence": 0.45770007371902466,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.45770007371902466
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.24846576154232025
+        },
+        {
+          "name": "Septoria",
+          "code": "SEPTORIA",
+          "confidence": 0.2098599225282669
+        }
+      ],
+      "margin": 0.2092343121767044,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "LOW_CONFIDENCE_OR_MARGIN",
+      "seconds": 1.75,
+      "source_label_evidence": "Figure 4. Advanced stages of stripe rust in a field planted with a susceptible wheat variety",
+      "cached_photo": "d2281cdd5dcd74f812c1.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/southeast-nebraska-wheat-surveys-find-leaf-rust-fusarium-head-blight/",
+      "label": "Brown Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/media/image/2026-06-12-wheat-disease-update-figure-4.jpg",
+      "dimensions": [
+        280,
+        600
+      ],
+      "format": "JPEG",
+      "phash": "9d06e7880c9778fa",
+      "sha256": "21275a95593505ab1f5401388e5d52b2a9aac2a6d146ccc9489fba58e44c4952",
+      "bytes": 252420,
+      "id": 53,
+      "predicted": "Brown Rust",
+      "confidence": 0.9290553331375122,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.9290553331375122
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.038161806762218475
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.019478632137179375
+        }
+      ],
+      "margin": 0.8908935263752937,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "CORRECT_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 4.813,
+      "source_label_evidence": "Figure 4. Leaf rust in research plots at Havelock Research Farm in Lincoln, Lancaster County, on",
+      "cached_photo": "122074a14f68d37ec555.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2016/stripe-rust-aphids-nebraska-wheat/",
+      "label": "Mildew",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-powdery-mildew-4-15-16-F5.jpg?itok=DYJPxB0P",
+      "dimensions": [
+        720,
+        329
+      ],
+      "format": "JPEG",
+      "phash": "f0902322a3e76deb",
+      "sha256": "882defdc556baa82a5a0b950ea220e2878f399a1ca345d198dca8bb5b4170cae",
+      "bytes": 32836,
+      "id": 54,
+      "predicted": "Tan spot",
+      "confidence": 0.3368312418460846,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.3368312418460846
+        },
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.2946368455886841
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.18274597823619843
+        }
+      ],
+      "margin": 0.04219439625740051,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 3.578,
+      "source_label_evidence": "Figure 5. Powdery mildew in a research plot at Havelock Farm on April 14",
+      "cached_photo": "2cbd8aad4a2457cd8c3e.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2020/wheat-disease-update-stripe-rust-confirmed-nebraska/",
+      "label": "Septoria",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2020-05-28-wheat-disease-Figure-4.JPG?itok=LXH_oz9y",
+      "dimensions": [
+        720,
+        480
+      ],
+      "format": "JPEG",
+      "phash": "8fd2fc63e9841b24",
+      "sha256": "e2243e23c7c3594922d7d640c52df799a6d30758ad9fb1b8cc6948d1484edf85",
+      "bytes": 39538,
+      "id": 55,
+      "predicted": "Tan spot",
+      "confidence": 0.6731995344161987,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.6731995344161987
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.12255328893661499
+        },
+        {
+          "name": "Septoria",
+          "code": "SEPTORIA",
+          "confidence": 0.10683581233024597
+        }
+      ],
+      "margin": 0.5506462454795837,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.75,
+      "source_label_evidence": "Septoria tritici blotch",
+      "cached_photo": "52ba04043d786ab947d5.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2019/fall-wheat-disease-management-strategies-reduce-losses-2020/",
+      "label": "Yellow Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-stripe-rust.jpg?itok=gCV4CIaz",
+      "dimensions": [
+        720,
+        326
+      ],
+      "format": "JPEG",
+      "phash": "9f1a2f90ce7530d4",
+      "sha256": "083a8f2e81231fd4c714214124716ccc54ae81de956d9560dac3ed575f8346cd",
+      "bytes": 62882,
+      "id": 56,
+      "predicted": "Leaf Blight",
+      "confidence": 0.41992926597595215,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.41992926597595215
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.4115707278251648
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.10511762648820877
+        }
+      ],
+      "margin": 0.008358538150787354,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "LOW_CONFIDENCE_OR_MARGIN",
+      "seconds": 4.0,
+      "source_label_evidence": "Figure 3. Stripe rust in a grower\u2019s field in Kimball County on June 27, 2019",
+      "cached_photo": "0234c64ccf1348bc925f.img"
+    },
+    {
+      "page": "https://uaex.uada.edu/yard-garden/resource-library/diseases/wheat/",
+      "label": "Brown Rust",
+      "url": "https://uaex.uada.edu/yard-garden/images/diseases_image_library/row_crops/wheat_R28.jpg",
+      "dimensions": [
+        213,
+        301
+      ],
+      "format": "JPEG",
+      "phash": "d9b9249269ab93c9",
+      "sha256": "5b18f76b38edb034ec6e8b44d6c1fc75a530958ac306cd84eeaba1cc44d7e2c9",
+      "bytes": 39586,
+      "id": 57,
+      "predicted": "Tan spot",
+      "confidence": 0.5624059438705444,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.5624059438705444
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.16883964836597443
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.16782167553901672
+        }
+      ],
+      "margin": 0.39356629550457,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "WRONG_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 4.375,
+      "source_label_evidence": "Leaf Rust image",
+      "cached_photo": "c95182bc2b4dd74eb11f.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/leaf-rust-persists-drought-freeze-impacts-remain-evident-nebraska-wheat/",
+      "label": "Fusarium Head Blight",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/media/image/2026-06-19-wheat-disease-update-figure-5.jpg",
+      "dimensions": [
+        333,
+        720
+      ],
+      "format": "JPEG",
+      "phash": "998632e2bac81edd",
+      "sha256": "5324b1a5c55b6a53cf36407bbc5f5cbdc906cb409132b988175be2b407c51bf9",
+      "bytes": 267905,
+      "id": 58,
+      "predicted": "Blast",
+      "confidence": 0.9735089540481567,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.9735089540481567
+        },
+        {
+          "name": "Fusarium Head Blight",
+          "code": "FUSARIUM_HEAD_BLIGHT",
+          "confidence": 0.01573096215724945
+        },
+        {
+          "name": "Healthy",
+          "code": "HEALTHY",
+          "confidence": 0.0031778081320226192
+        }
+      ],
+      "margin": 0.9577779918909073,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "WRONG_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 5.765,
+      "source_label_evidence": "Figure 5. Fusarium head blight observed at low to moderate incidence levels in a state variety",
+      "cached_photo": "66cc71b5e308f91d3724.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2016/stripe-rust-aphids-nebraska-wheat/",
+      "label": "Mildew",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-powdery-mildew-4-15-16-F6.jpg?itok=tf6H49cN",
+      "dimensions": [
+        720,
+        557
+      ],
+      "format": "JPEG",
+      "phash": "c92124d2994bd97f",
+      "sha256": "25657a6f1f5d18312c0bc724b624742701ce776c6e55748b51ed5122ed90c7c3",
+      "bytes": 151223,
+      "id": 59,
+      "predicted": "Tan spot",
+      "confidence": 0.7168899774551392,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.7168899774551392
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.22767093777656555
+        },
+        {
+          "name": "Common Root Rot",
+          "code": "COMMON_ROOT_ROT",
+          "confidence": 0.015298609621822834
+        }
+      ],
+      "margin": 0.4892190396785736,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 3.0,
+      "source_label_evidence": "Figure 6. Yellowing of the lower leaves caused by powdery mildew in a research plot at",
+      "cached_photo": "a99e968c8d06c46406df.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2020/wheat-diseases-developing-scout-fields-early-detection/",
+      "label": "Septoria",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2020-05-15-Figure-3-wheat-disease.JPG?itok=GxnMwPzH",
+      "dimensions": [
+        720,
+        480
+      ],
+      "format": "JPEG",
+      "phash": "d1e83960c9fb2b23",
+      "sha256": "69cfa55f7375efb51503210c8d093ae8561e5283e5b15954c51b21cc50d4dce8",
+      "bytes": 33927,
+      "id": 60,
+      "predicted": "Tan spot",
+      "confidence": 0.4852992296218872,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.4852992296218872
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.4507196545600891
+        },
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.05022796243429184
+        }
+      ],
+      "margin": 0.034579575061798096,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 3.938,
+      "source_label_evidence": "Septoria tritici blotch",
+      "cached_photo": "8163d94bc2401d23d964.img"
+    },
+    {
+      "page": "https://uaex.uada.edu/yard-garden/resource-library/diseases/wheat/",
+      "label": "Yellow Rust",
+      "url": "https://uaex.uada.edu/yard-garden/images/diseases_image_library/row_crops/wheat_R29a.jpg",
+      "dimensions": [
+        349,
+        240
+      ],
+      "format": "JPEG",
+      "phash": "88cc684e7a9fe45a",
+      "sha256": "951dc081a86f65d6a678d0ad0e1eb7819d03b503a1ca81931f843597145edd26",
+      "bytes": 8321,
+      "id": 61,
+      "predicted": "Tan spot",
+      "confidence": 0.5041903257369995,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The leading disease possibilities are too close to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.5041903257369995
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.42839187383651733
+        },
+        {
+          "name": "Smut",
+          "code": "SMUT",
+          "confidence": 0.031911250203847885
+        }
+      ],
+      "margin": 0.07579845190048218,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.14,
+      "source_label_evidence": "Stripe Rust 1 image",
+      "cached_photo": "77b506c2bc876e26ad83.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/leaf-rust-intensifies-southeast-nebraska-wheat-fields/",
+      "label": "Fusarium Head Blight",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2026-06-05-wheat-disease-update-figure-7.jpg?itok=zClJ-4Dy",
+      "dimensions": [
+        720,
+        1543
+      ],
+      "format": "JPEG",
+      "phash": "cde2f28dc0dc4ab4",
+      "sha256": "32c131ed104b8b3248879398680d1709b0a3153fd1444fa34d096f00630c0d56",
+      "bytes": 199363,
+      "id": 62,
+      "predicted": "Fusarium Head Blight",
+      "confidence": 0.44325098395347595,
+      "correct": true,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Fusarium Head Blight",
+          "code": "FUSARIUM_HEAD_BLIGHT",
+          "confidence": 0.44325098395347595
+        },
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.2983747124671936
+        },
+        {
+          "name": "Aphid",
+          "code": "APHID",
+          "confidence": 0.08983857929706573
+        }
+      ],
+      "margin": 0.14487627148628235,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "LOW_CONFIDENCE_OR_MARGIN",
+      "seconds": 4.797,
+      "source_label_evidence": "Figure 7. Fusarium head blight in research plots at the Eastern Nebraska Research, Extension and Education",
+      "cached_photo": "90443607b2fceee9e070.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2016/wheat-rust-kansas-start-scouting-nebraska-fields/",
+      "label": "Mildew",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-powdery-mildew-SW-F3c-2016.jpg?itok=f77R3Gxc",
+      "dimensions": [
+        720,
+        841
+      ],
+      "format": "JPEG",
+      "phash": "d443f1f8e6581e61",
+      "sha256": "6cf77a69439680d5e6b34a180bb2b8838b774365abd167076b77b89b0dfee84c",
+      "bytes": 127618,
+      "id": 63,
+      "predicted": "Mildew",
+      "confidence": 0.9789546728134155,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.9789546728134155
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.006297897547483444
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.005968846380710602
+        }
+      ],
+      "margin": 0.9726567752659321,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.219,
+      "source_label_evidence": "Powdery mildew in wheat",
+      "cached_photo": "28e109c2c1da80b0f272.img"
+    },
+    {
+      "page": "https://uaex.uada.edu/yard-garden/resource-library/diseases/wheat/",
+      "label": "Yellow Rust",
+      "url": "https://uaex.uada.edu/yard-garden/images/diseases_image_library/row_crops/wheat_R29b.jpg",
+      "dimensions": [
+        347,
+        230
+      ],
+      "format": "JPEG",
+      "phash": "f7aa84cc3bf33802",
+      "sha256": "4898ea0cf93f9f8f2b8f3a2d22f82437cdeeccd573c90de8b1c00fd64376fec4",
+      "bytes": 19547,
+      "id": 64,
+      "predicted": "Leaf Blight",
+      "confidence": 0.9712726473808289,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.9712726473808289
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.026485184207558632
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.00208784407004714
+        }
+      ],
+      "margin": 0.9447874631732702,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.36,
+      "source_label_evidence": "Stripe Rust 2 image",
+      "cached_photo": "3422f4a90f15f72d7c85.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/leaf-rust-observed-fall-planted-wheat/",
+      "label": "Brown Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2026-11-20-wheat-leaf-rust-update-figure-2.jpg?itok=FZ1Je-Cr",
+      "dimensions": [
+        720,
+        333
+      ],
+      "format": "JPEG",
+      "phash": "a4b53a2f9dc3c0c6",
+      "sha256": "b65a2d7ac8d3fb10727134c755917dcfdb3b09391829c645956ae2003da8e622",
+      "bytes": 122848,
+      "id": 65,
+      "predicted": "Tan spot",
+      "confidence": 0.7834126353263855,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.7834126353263855
+        },
+        {
+          "name": "Septoria",
+          "code": "SEPTORIA",
+          "confidence": 0.11173184961080551
+        },
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.03388594090938568
+        }
+      ],
+      "margin": 0.67168078571558,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.218,
+      "source_label_evidence": "Figure 2. Leaf rust pustules and yellowing on the lower leaves in the field shown in",
+      "cached_photo": "56d89500da3b9357370f.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/late-season-rust-observed-eastern-nebraska-wheat-limited-yield-impact-expected/",
+      "label": "Fusarium Head Blight",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2025-06-20-wheat-disease-update-figure-5.jpg?itok=xuHvLzKS",
+      "dimensions": [
+        720,
+        1543
+      ],
+      "format": "JPEG",
+      "phash": "c8d5b3af445a456a",
+      "sha256": "475d22ab0937d1ef40a22a0aec19a3eff409138e76c9ce6f6c5e96ab3841ac94",
+      "bytes": 260100,
+      "id": 66,
+      "predicted": "Blast",
+      "confidence": 0.9948868155479431,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.9948868155479431
+        },
+        {
+          "name": "Fusarium Head Blight",
+          "code": "FUSARIUM_HEAD_BLIGHT",
+          "confidence": 0.003968686796724796
+        },
+        {
+          "name": "Smut",
+          "code": "SMUT",
+          "confidence": 0.0007941831718198955
+        }
+      ],
+      "margin": 0.9909181287512183,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "WRONG_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 4.25,
+      "source_label_evidence": "Figure 5. Fusarium head blight in research plots at ENREEC on June 19. (Stephen Wegulo |",
+      "cached_photo": "a81388a761facf61fb3d.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2019/stripe-rust-confirmed-nebraska-wheat/",
+      "label": "Septoria",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-septoria-tritici-blotch-F2.jpg?itok=bYPxkCsB",
+      "dimensions": [
+        720,
+        480
+      ],
+      "format": "JPEG",
+      "phash": "df26c2af2baa9148",
+      "sha256": "d9b7d9c7b9f047ffbd703f2443215db0d8b4ae24750999251c8056b6d7506e40",
+      "bytes": 44970,
+      "id": 67,
+      "predicted": "Tan spot",
+      "confidence": 0.6153064370155334,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.6153064370155334
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.2311888039112091
+        },
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.09883115440607071
+        }
+      ],
+      "margin": 0.38411763310432434,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.156,
+      "source_label_evidence": "Figure 2. Septoria tritici blotch in a grower\u2019s field in Perkins County on May 30.",
+      "cached_photo": "c21139be5b9cc10275c5.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2016/fall-strategies-managing-wheat-diseases/",
+      "label": "Yellow Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/Fig_5.JPG?itok=-h03IWwj",
+      "dimensions": [
+        720,
+        477
+      ],
+      "format": "JPEG",
+      "phash": "db3e4cdbb00f0523",
+      "sha256": "821591db19220c5c07f9bf35b2ce3ff81157e4c16d60d2a06bb1ab5fab73a692",
+      "bytes": 39568,
+      "id": 68,
+      "predicted": "Tan spot",
+      "confidence": 0.4766412675380707,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.4766412675380707
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.37532076239585876
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.1264525204896927
+        }
+      ],
+      "margin": 0.10132050514221191,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.11,
+      "source_label_evidence": "Figure 5. Stripe rust on jointed goatgrass in Perkins County during the 2016 wheat growing season",
+      "cached_photo": "b1a0fa55b38a12537ea8.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/leaf-rust-observed-fall-planted-wheat/",
+      "label": "Brown Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2026-11-20-wheat-leaf-rust-update-figure-3.jpg?itok=sTPwzMYi",
+      "dimensions": [
+        720,
+        333
+      ],
+      "format": "JPEG",
+      "phash": "b65152b5ca21675e",
+      "sha256": "f44dbd714a3a943de20b853034e86aa678953aa3f8ab009921f7587802c16642",
+      "bytes": 114021,
+      "id": 69,
+      "predicted": "Septoria",
+      "confidence": 0.48367831110954285,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Septoria",
+          "code": "SEPTORIA",
+          "confidence": 0.48367831110954285
+        },
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.2310640662908554
+        },
+        {
+          "name": "Healthy",
+          "code": "HEALTHY",
+          "confidence": 0.10212118923664093
+        }
+      ],
+      "margin": 0.25261424481868744,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.468,
+      "source_label_evidence": "Figure 3. Leaf rust pustules on an upper leaf in the field shown in Figure 1.",
+      "cached_photo": "beafcc9c2320b33e6d14.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/leaf-rust-emerges-wheat-variety-tour-days-kick-across-nebraska/",
+      "label": "Fusarium Head Blight",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2025-06-06-wheat-disease-update-figure-7.jpg?itok=aVGarN4H",
+      "dimensions": [
+        720,
+        1543
+      ],
+      "format": "JPEG",
+      "phash": "99b9b0a4aced8ce8",
+      "sha256": "e60764bb881f478fd66b0c5d1c0983df7d32e6e9795c80695f1612e460a15da5",
+      "bytes": 367254,
+      "id": 70,
+      "predicted": "Healthy",
+      "confidence": 0.4488931894302368,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Healthy",
+          "code": "HEALTHY",
+          "confidence": 0.4488931894302368
+        },
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.38426366448402405
+        },
+        {
+          "name": "Smut",
+          "code": "SMUT",
+          "confidence": 0.07313454151153564
+        }
+      ],
+      "margin": 0.06462952494621277,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "LOW_CONFIDENCE_OR_MARGIN",
+      "seconds": 4.563,
+      "source_label_evidence": "Figure 7. Fusarium head blight in research plots at ENREEC on June 5. (Stephen Wegulo |",
+      "cached_photo": "68d843ea058e5d3890be.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2018/its-time-scout-wheat-diseases",
+      "label": "Septoria",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-pycnidia-r.jpg?itok=fg-sFKpK",
+      "dimensions": [
+        720,
+        954
+      ],
+      "format": "JPEG",
+      "phash": "ce1458b1bc5dd4f0",
+      "sha256": "aa123634ecb68e15072a7bc7c0927fb3de795dc71ec342a2494f509bd6708490",
+      "bytes": 164953,
+      "id": 71,
+      "predicted": "Brown Rust",
+      "confidence": 0.5991677045822144,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.5991677045822144
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.32499784231185913
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.05017566680908203
+        }
+      ],
+      "margin": 0.2741698622703552,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.078,
+      "source_label_evidence": "Figure 4. Pycnidia (asexual fruiting structures) in old Septoria leaf blotch lesions in the lower canopy",
+      "cached_photo": "571de1567a4829cbab98.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/leaf-rust-persists-drought-freeze-impacts-remain-evident-nebraska-wheat/",
+      "label": "Yellow Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/media/image/2026-06-19-wheat-disease-update-figure-6.jpg",
+      "dimensions": [
+        333,
+        720
+      ],
+      "format": "JPEG",
+      "phash": "cc4cb3c94ea3d5a1",
+      "sha256": "efca98967840c25588ba6cb93cbe33f582486ad998c1d9d77ef052fc6c6ffdf6",
+      "bytes": 209122,
+      "id": 72,
+      "predicted": "Brown Rust",
+      "confidence": 0.661101222038269,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.661101222038269
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.1972094029188156
+        },
+        {
+          "name": "Yellow Rust",
+          "code": "STRIPE_RUST",
+          "confidence": 0.07451789826154709
+        }
+      ],
+      "margin": 0.46389181911945343,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "WRONG_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 4.688,
+      "source_label_evidence": "Figure 6. Stripe rust observed at trace incidence levels in a grower's irrigated field in Box",
+      "cached_photo": "8847af2d01fdb80e5530.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/first-signs-stripe-rust-detected-southeast-nebraska-wheat-fields/",
+      "label": "Fusarium Head Blight",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2025-05-23-wheat-update-figure-3.jpg?itok=SoXXLvqW",
+      "dimensions": [
+        720,
+        1543
+      ],
+      "format": "JPEG",
+      "phash": "c99f64adc291cf18",
+      "sha256": "063db18a0a8ba0ef1e6cf8c12ec73c1f1458b0b6bd967f2da88474daf05eed06",
+      "bytes": 384879,
+      "id": 73,
+      "predicted": "Blast",
+      "confidence": 0.7649802565574646,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.7649802565574646
+        },
+        {
+          "name": "Healthy",
+          "code": "HEALTHY",
+          "confidence": 0.12538443505764008
+        },
+        {
+          "name": "Smut",
+          "code": "SMUT",
+          "confidence": 0.04206395894289017
+        }
+      ],
+      "margin": 0.6395958214998245,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "WRONG_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 4.203,
+      "source_label_evidence": "Figure 3. Fusarium head blight in a wheat state variety trial in Jefferson County on May",
+      "cached_photo": "d144937d29ffe43f34e3.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/leaf-rust-intensifies-southeast-nebraska-wheat-fields/",
+      "label": "Yellow Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2026-06-05-wheat-disease-update-figure-4_0.jpg?itok=8-yI0K5M",
+      "dimensions": [
+        720,
+        1543
+      ],
+      "format": "JPEG",
+      "phash": "9a4ec6664bc51b39",
+      "sha256": "927378f104260fa0d5933c8dcb6428fcfb3100442bb7c02a9c4262a6b2bc2850",
+      "bytes": 159138,
+      "id": 74,
+      "predicted": "Brown Rust",
+      "confidence": 0.49745821952819824,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.49745821952819824
+        },
+        {
+          "name": "Septoria",
+          "code": "SEPTORIA",
+          "confidence": 0.22775468230247498
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.15535324811935425
+        }
+      ],
+      "margin": 0.26970353722572327,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.234,
+      "source_label_evidence": "Figure 4. Trace levels of stripe rust in a state variety trial in Clay County on",
+      "cached_photo": "e67ea8a250c7b7365c45.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2023/wheat-disease-update-overview-2023-growing-season/",
+      "label": "Fusarium Head Blight",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2023-06-30-wheat-disease-final-figure-5.jpg?itok=rJfU1QO2",
+      "dimensions": [
+        720,
+        1541
+      ],
+      "format": "JPEG",
+      "phash": "c9d68af180aea9b5",
+      "sha256": "6999aaeee993a50a21b7dc86a5baa50b958a81f51009455bbe34c8dfcd018157",
+      "bytes": 522773,
+      "id": 75,
+      "predicted": "Blast",
+      "confidence": 0.6526700854301453,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.6526700854301453
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.18900257349014282
+        },
+        {
+          "name": "Common Root Rot",
+          "code": "COMMON_ROOT_ROT",
+          "confidence": 0.057207025587558746
+        }
+      ],
+      "margin": 0.46366751194000244,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "WRONG_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 5.688,
+      "source_label_evidence": "Fusarium head blight",
+      "cached_photo": "2f0d5a85ea229f5c2fa5.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2016/stripe-rust-aphids-nebraska-wheat/",
+      "label": "Septoria",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-septoria-tritici-blotch-4-15-16-F7.jpg?itok=Le9GWn7e",
+      "dimensions": [
+        720,
+        477
+      ],
+      "format": "JPEG",
+      "phash": "eb42c54e5e6ea416",
+      "sha256": "e6c9a2d6015742c0fdbd40d67dc1bf91cb7ef8eb2ca4a3f7541e9af469a4632a",
+      "bytes": 100220,
+      "id": 76,
+      "predicted": "Septoria",
+      "confidence": 0.4946348965167999,
+      "correct": true,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Septoria",
+          "code": "SEPTORIA",
+          "confidence": 0.4946348965167999
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.3915407061576843
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.07264400273561478
+        }
+      ],
+      "margin": 0.1030941903591156,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 2.735,
+      "source_label_evidence": "Figure 7. Yellowing of the lower leaves caused by Septoria tritici blotch in a research plot",
+      "cached_photo": "8ceb813a974d1d54a126.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/late-season-rust-observed-eastern-nebraska-wheat-limited-yield-impact-expected/",
+      "label": "Yellow Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2025-06-20-wheat-disease-update-figure-4.jpg?itok=raGCpKeO",
+      "dimensions": [
+        720,
+        1543
+      ],
+      "format": "JPEG",
+      "phash": "97c2e6fccd189e10",
+      "sha256": "fab962a5208cc040e7db4eb40fb1fab0dbf454c0ae5741535f1999d41be447f9",
+      "bytes": 262624,
+      "id": 77,
+      "predicted": "Tan spot",
+      "confidence": 0.4596274495124817,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.4596274495124817
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.19813762605190277
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.1142532229423523
+        }
+      ],
+      "margin": 0.2614898234605789,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 5.218,
+      "source_label_evidence": "Figure 4. Stripe rust at an advanced stage of development (telial stage) in research plots at",
+      "cached_photo": "7782a1ed6740c6fb9b2b.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/leaf-rust-observed-fall-planted-wheat/",
+      "label": "Brown Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/media/image/2026-11-20-wheat-leaf-rust-update-figure-8.jpg",
+      "dimensions": [
+        333,
+        720
+      ],
+      "format": "JPEG",
+      "phash": "ab85728f2b8aa0bb",
+      "sha256": "0f32cf3cbc8b5171adfd78f6ec6b80c27ef4d3beb8f298faada452ebf452b7cd",
+      "bytes": 336908,
+      "id": 78,
+      "predicted": "Brown Rust",
+      "confidence": 0.7424280643463135,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.7424280643463135
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.08656864613294601
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.0863654613494873
+        }
+      ],
+      "margin": 0.6558594182133675,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 3.5,
+      "source_label_evidence": "Figure 8. Leaf rust pustules on green, yellowing, or dead leaves in the wheat field shown",
+      "cached_photo": "b655d3df999216cbd952.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2022/wheat-disease-update-overview-2022-growing-season-0/",
+      "label": "Fusarium Head Blight",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2022-06-24-wheat-update-figure-3.JPG?itok=ytzLd2zO",
+      "dimensions": [
+        720,
+        1080
+      ],
+      "format": "JPEG",
+      "phash": "ced6310636f82dd8",
+      "sha256": "5707f0c0632883ba6a5c4d1f10ddfd44156a7cbd5659ef0d0b7b391ee00319d3",
+      "bytes": 114616,
+      "id": 79,
+      "predicted": "Blast",
+      "confidence": 0.5586872696876526,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.5586872696876526
+        },
+        {
+          "name": "Fusarium Head Blight",
+          "code": "FUSARIUM_HEAD_BLIGHT",
+          "confidence": 0.3274466097354889
+        },
+        {
+          "name": "Smut",
+          "code": "SMUT",
+          "confidence": 0.04482390359044075
+        }
+      ],
+      "margin": 0.2312406599521637,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "WRONG_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 4.531,
+      "source_label_evidence": "Fusarium head blight",
+      "cached_photo": "7bb501853c24025bda62.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/stripe-rust-expands-nebraska-wheat-fields-leaf-rust-remains-isolated/",
+      "label": "Yellow Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2025-06-13-wheat-disease-figure-2.jpg?itok=agdzQiuF",
+      "dimensions": [
+        720,
+        1543
+      ],
+      "format": "JPEG",
+      "phash": "9c66d39d5cc190bc",
+      "sha256": "7b4831e099cfca6ff635beb87eaf4812de71434c93f0bc96a7541f08f624343f",
+      "bytes": 371555,
+      "id": 80,
+      "predicted": "Brown Rust",
+      "confidence": 0.8764382600784302,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.8764382600784302
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.04473520815372467
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.036516349762678146
+        }
+      ],
+      "margin": 0.8317030519247055,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.375,
+      "source_label_evidence": "Figure 2. Stripe rust in a wheat field at the High Plains Ag Lab on June",
+      "cached_photo": "1d27e7bd0c6590b0540c.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/leaf-rust-observed-fall-planted-wheat/",
+      "label": "Brown Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/media/image/2026-11-20-wheat-leaf-rust-update-figure-9.jpg",
+      "dimensions": [
+        333,
+        720
+      ],
+      "format": "JPEG",
+      "phash": "843179aac4e39ee6",
+      "sha256": "5fe890352f1cae5ac099e2e604fbb6e38f24f206a47b068cab2c1536b0e3f74b",
+      "bytes": 375002,
+      "id": 81,
+      "predicted": "Tan spot",
+      "confidence": 0.350479394197464,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.350479394197464
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.1267157942056656
+        },
+        {
+          "name": "Common Root Rot",
+          "code": "COMMON_ROOT_ROT",
+          "confidence": 0.09985939413309097
+        }
+      ],
+      "margin": 0.2237635999917984,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "LOW_CONFIDENCE_OR_MARGIN",
+      "seconds": 3.844,
+      "source_label_evidence": "Figure 9. Leaf rust pustules on a yellowed leaf in a wheat field in Deuel County",
+      "cached_photo": "f27eee23a8c3cd62bb26.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2022/wheat-disease-update-june-10/",
+      "label": "Fusarium Head Blight",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2022-06-10-wheat-disease-update-figure-2-fusarium.JPG?itok=cNMNdDaU",
+      "dimensions": [
+        720,
+        1080
+      ],
+      "format": "JPEG",
+      "phash": "9a8d6bb13592a94d",
+      "sha256": "1090e4f41e8ea1fde5bcd15427075910e70900dfd7f8b18dcd79c47dbe93a0bd",
+      "bytes": 142941,
+      "id": 82,
+      "predicted": "Fusarium Head Blight",
+      "confidence": 0.8158074021339417,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Fusarium Head Blight",
+          "code": "FUSARIUM_HEAD_BLIGHT",
+          "confidence": 0.8158074021339417
+        },
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.13468091189861298
+        },
+        {
+          "name": "Smut",
+          "code": "SMUT",
+          "confidence": 0.012242421507835388
+        }
+      ],
+      "margin": 0.6811264902353287,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "CORRECT_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 4.546,
+      "source_label_evidence": "Fusarium head blight",
+      "cached_photo": "8ad94c54ac02da3b757b.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/leaf-rust-emerges-wheat-variety-tour-days-kick-across-nebraska/",
+      "label": "Yellow Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2025-06-06-wheat-disease-update-figure-8.jpg?itok=k2Wt4f50",
+      "dimensions": [
+        720,
+        336
+      ],
+      "format": "JPEG",
+      "phash": "cee279d72428d1a5",
+      "sha256": "b9876eaff9366c42e44b9963efef72e689de2eeef1256c09a1718e2fea423781",
+      "bytes": 158858,
+      "id": 83,
+      "predicted": "Leaf Blight",
+      "confidence": 0.7273272275924683,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.7273272275924683
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.19026190042495728
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.038330938667058945
+        }
+      ],
+      "margin": 0.537065327167511,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "WRONG_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 4.266,
+      "source_label_evidence": "Figure 8. Stripe rust in research plots at ENREEC on June 5. (Stephen Wegulo | Nebraska",
+      "cached_photo": "bacbc86d38adadd1a7e1.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/leaf-rust-persists-drought-freeze-impacts-remain-evident-nebraska-wheat/",
+      "label": "Brown Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/media/image/2026-06-19-wheat-disease-update-figure-4.jpg",
+      "dimensions": [
+        333,
+        720
+      ],
+      "format": "JPEG",
+      "phash": "8ce8b30827d727d9",
+      "sha256": "b84433248195ef8e99a6d39bb0761b7a8bceab0667c9aabeef85d885c094dc7b",
+      "bytes": 207974,
+      "id": 84,
+      "predicted": "Brown Rust",
+      "confidence": 0.8481127023696899,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.8481127023696899
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.07645682245492935
+        },
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.05150434002280235
+        }
+      ],
+      "margin": 0.7716558799147606,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "CORRECT_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 3.906,
+      "source_label_evidence": "Figure 4. Leaf rust observed at trace incidence levels in a grower's irrigated field in Box",
+      "cached_photo": "d5a20f19381daf38cb34.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/first-signs-stripe-rust-detected-southeast-nebraska-wheat-fields/",
+      "label": "Yellow Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2025-05-23-wheat-update-figure-5.jpg?itok=NoJ2FImg",
+      "dimensions": [
+        720,
+        1543
+      ],
+      "format": "JPEG",
+      "phash": "93e33caab216d899",
+      "sha256": "3f0d2396fbc3d35920af2b496521483fc5799f1ad5c2f22c37d6264454655d92",
+      "bytes": 423037,
+      "id": 85,
+      "predicted": "Aphid",
+      "confidence": 0.31859511137008667,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Aphid",
+          "code": "APHID",
+          "confidence": 0.31859511137008667
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.1822795569896698
+        },
+        {
+          "name": "Healthy",
+          "code": "HEALTHY",
+          "confidence": 0.17040202021598816
+        }
+      ],
+      "margin": 0.13631555438041687,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "LOW_CONFIDENCE_OR_MARGIN",
+      "seconds": 4.687,
+      "source_label_evidence": "Figure 5. Stripe rust in a grower\u2019s wheat field in Jefferson County on May 22. (Stephen",
+      "cached_photo": "2b4edafeb4431d39bdbe.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/leaf-rust-intensifies-southeast-nebraska-wheat-fields/",
+      "label": "Brown Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2026-06-05-wheat-disease-update-figure-3_0.jpg?itok=A_SgksZ7",
+      "dimensions": [
+        720,
+        1543
+      ],
+      "format": "JPEG",
+      "phash": "8cb5b78c4e0963d3",
+      "sha256": "952dad94f170e26b82c7dbcc322192ae0817c00abf43c4e7a3055e31a396b23c",
+      "bytes": 263711,
+      "id": 86,
+      "predicted": "Septoria",
+      "confidence": 0.45875126123428345,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Septoria",
+          "code": "SEPTORIA",
+          "confidence": 0.45875126123428345
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.3842812776565552
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.05840554088354111
+        }
+      ],
+      "margin": 0.07446998357772827,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "LOW_CONFIDENCE_OR_MARGIN",
+      "seconds": 4.062,
+      "source_label_evidence": "Figure 3. Severe leaf rust in research plots at Havelock Research Farm, Lancaster County, on June",
+      "cached_photo": "d897d2b9cdff4f199aed.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2021/wheat-disease-update-stripe-rust-leaf-rust-and-fusarium-head-blight/",
+      "label": "Fusarium Head Blight",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2021-06-04-wheat-update-Figure-3.JPG?itok=MffhvGUc",
+      "dimensions": [
+        720,
+        479
+      ],
+      "format": "JPEG",
+      "phash": "cc83131f79f95846",
+      "sha256": "fcec56de892e62567c5832042e162966ed9ea18f16fdb630c6bbab8b2618e6f9",
+      "bytes": 138621,
+      "id": 87,
+      "predicted": "Blast",
+      "confidence": 0.6857585310935974,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.6857585310935974
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.11823439598083496
+        },
+        {
+          "name": "Smut",
+          "code": "SMUT",
+          "confidence": 0.07061652094125748
+        }
+      ],
+      "margin": 0.5675241351127625,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "WRONG_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 4.515,
+      "source_label_evidence": "Figure 3. Fusarium head blight in a scab screening nursery at Havelock Farm in Lincoln, Lancaster",
+      "cached_photo": "097a8a087ca936771053.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2024/wheat-disease-update-june-14-2024/",
+      "label": "Yellow Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2024-06-014-wheat-disease-update-figure-2.jpg?itok=L3unEoZy",
+      "dimensions": [
+        720,
+        1543
+      ],
+      "format": "JPEG",
+      "phash": "abacea1552e8366c",
+      "sha256": "64674c35ece4a42f24122e391952167154fcafb5c105bec9918a66be88e53512",
+      "bytes": 497261,
+      "id": 88,
+      "predicted": "Black Rust",
+      "confidence": 0.45063918828964233,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.45063918828964233
+        },
+        {
+          "name": "Healthy",
+          "code": "HEALTHY",
+          "confidence": 0.16665346920490265
+        },
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.09117970615625381
+        }
+      ],
+      "margin": 0.2839857190847397,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "LOW_CONFIDENCE_OR_MARGIN",
+      "seconds": 4.235,
+      "source_label_evidence": "Wheat leaves covered in yellow stripe rust",
+      "cached_photo": "a95b48bafff3347cadc8.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/late-season-rust-observed-eastern-nebraska-wheat-limited-yield-impact-expected/",
+      "label": "Brown Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2025-06-20-wheat-disease-update-figure-3.jpg?itok=L9Qyw2nY",
+      "dimensions": [
+        720,
+        1543
+      ],
+      "format": "JPEG",
+      "phash": "98a3a6ec6dad2172",
+      "sha256": "4e101e9b8f34fc2842ae6fadeb9f892a68adb33d465bcbd7d6d30df97b89ce37",
+      "bytes": 324847,
+      "id": 89,
+      "predicted": "Brown Rust",
+      "confidence": 0.9094398617744446,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.9094398617744446
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.03009031154215336
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.028483793139457703
+        }
+      ],
+      "margin": 0.8793495502322912,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "CORRECT_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 4.328,
+      "source_label_evidence": "Figure 3. Leaf rust in research plots at ENREEC on June 19. (Stephen Wegulo | Nebraska",
+      "cached_photo": "8ca74d1ef6d86af35193.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2020/wheat-disease-update-june-10/",
+      "label": "Fusarium Head Blight",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2020-06-11-Figure-3-wheat-disease.JPG?itok=kUgJuP-T",
+      "dimensions": [
+        720,
+        1081
+      ],
+      "format": "JPEG",
+      "phash": "d9cc4ee6702b63a8",
+      "sha256": "37f1e01e042e6d64a6fa7580e2d79b759bc00a025149b566ecb288eba7cb599d",
+      "bytes": 94714,
+      "id": 90,
+      "predicted": "Fusarium Head Blight",
+      "confidence": 0.7870204448699951,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Fusarium Head Blight",
+          "code": "FUSARIUM_HEAD_BLIGHT",
+          "confidence": 0.7870204448699951
+        },
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.20044541358947754
+        },
+        {
+          "name": "Smut",
+          "code": "SMUT",
+          "confidence": 0.007031879387795925
+        }
+      ],
+      "margin": 0.5865750312805176,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "CORRECT_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 4.218,
+      "source_label_evidence": "Fusarium head blight",
+      "cached_photo": "74d36ddcec36fddf5d8c.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/leaf-rust-emerges-wheat-variety-tour-days-kick-across-nebraska/",
+      "label": "Brown Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2025-06-06-wheat-disease-update-figure-6.jpg?itok=wWg92KYh",
+      "dimensions": [
+        720,
+        1543
+      ],
+      "format": "JPEG",
+      "phash": "d8f5b20138696b5b",
+      "sha256": "71f38169bcb86fa5443b6ef2441e31151af19027ad7019fe1e38496cabfbfb61",
+      "bytes": 289617,
+      "id": 91,
+      "predicted": "Brown Rust",
+      "confidence": 0.8413186073303223,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.8413186073303223
+        },
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.04727443680167198
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.04448369890451431
+        }
+      ],
+      "margin": 0.7940441705286503,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "CORRECT_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 4.828,
+      "source_label_evidence": "Figure 6. Leaf rust in research plots at Havelock Research Farm on June 5. (Stephen Wegulo",
+      "cached_photo": "8ead3e98e226a44b2066.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2021/wheat-disease-update-1/",
+      "label": "Yellow Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2021-05-28-wheat-update-Figure-4.JPG?itok=6fx5JKLw",
+      "dimensions": [
+        720,
+        479
+      ],
+      "format": "JPEG",
+      "phash": "bd633ca9d23512d4",
+      "sha256": "39fdc9a087ab5e64730c6341be510215cf67dc8eef706c4e40ab330ac3de9678",
+      "bytes": 46844,
+      "id": 92,
+      "predicted": "Tan spot",
+      "confidence": 0.6909201741218567,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.6909201741218567
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.270677775144577
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.028774427250027657
+        }
+      ],
+      "margin": 0.42024239897727966,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 3.485,
+      "source_label_evidence": "Figure 4. Stripe rust in wheat plots at the Eastern Nebraska Research and Extension Center (ENREC),",
+      "cached_photo": "cc18fa07b9fc309c2db7.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2023/wheat-disease-update-overview-2023-growing-season/",
+      "label": "Brown Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2023-06-30-wheat-disease-final-figure-3.jpeg?itok=in1KY-QB",
+      "dimensions": [
+        720,
+        540
+      ],
+      "format": "JPEG",
+      "phash": "abe8b517875839d0",
+      "sha256": "b5faba9163f225debd5d56e3c05b938f75ba8d374bc0d94402807227908656e0",
+      "bytes": 110705,
+      "id": 93,
+      "predicted": "Leaf Blight",
+      "confidence": 0.36435291171073914,
+      "correct": false,
+      "model_accepted": false,
+      "model_rejection_reason": "The model confidence is too low to classify this image reliably.",
+      "alternatives": [
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.36435291171073914
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.25240522623062134
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.2102230340242386
+        }
+      ],
+      "margin": 0.1119476854801178,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "LOW_CONFIDENCE_OR_MARGIN",
+      "seconds": 4.797,
+      "source_label_evidence": "Leaf rust on wheat",
+      "cached_photo": "a13ef9109cd0b62f5bc9.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2021/scout-wheat-fields-early-disease-detection/",
+      "label": "Yellow Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2021-0430-wheat-disease-figure-6.JPG?itok=AofYm4W5",
+      "dimensions": [
+        720,
+        477
+      ],
+      "format": "JPEG",
+      "phash": "95b02aead1856bec",
+      "sha256": "4f8363c14b683219e6b2f0ad7e7db41e34f865b688e232f85cf01ab7242763c3",
+      "bytes": 31401,
+      "id": 94,
+      "predicted": "Brown Rust",
+      "confidence": 0.8223075866699219,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.8223075866699219
+        },
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.12894348800182343
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.036202386021614075
+        }
+      ],
+      "margin": 0.6933640986680984,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 3.953,
+      "source_label_evidence": "Figure 6. Stripe rust on a wheat flag leaf.",
+      "cached_photo": "307dac3920c11c677e0a.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2021/scout-wheat-fields-early-disease-detection/",
+      "label": "Yellow Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2021-0430-wheat-disease-figure-7.JPG?itok=Fc6obSvZ",
+      "dimensions": [
+        720,
+        477
+      ],
+      "format": "JPEG",
+      "phash": "9bf60dc09536ee90",
+      "sha256": "0e756c386f386af58d518a356c9d3e644f18ed1317328b4413d39d9011e66114",
+      "bytes": 34091,
+      "id": 95,
+      "predicted": "Tan spot",
+      "confidence": 0.5906714797019958,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.5906714797019958
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.34703969955444336
+        },
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.029850956052541733
+        }
+      ],
+      "margin": 0.2436317801475525,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "WRONG_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 4.344,
+      "source_label_evidence": "Figure 7. Stripe rust on a young wheat leaf.",
+      "cached_photo": "9c9a98dabd8fff0529ba.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2022/wheat-disease-update-overview-2022-growing-season-0/",
+      "label": "Brown Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2022-06-24-wheat-update-figure-2.jpg?itok=-oyS_J3t",
+      "dimensions": [
+        720,
+        336
+      ],
+      "format": "JPEG",
+      "phash": "d93f6896d2483497",
+      "sha256": "f5baae876eeeb92f38839af46886ee2930cd9823288138c49d7ed364abc0a790",
+      "bytes": 88660,
+      "id": 96,
+      "predicted": "Tan spot",
+      "confidence": 0.9186404943466187,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.9186404943466187
+        },
+        {
+          "name": "Leaf Blight",
+          "code": "LEAF_BLIGHT",
+          "confidence": 0.03519853204488754
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.023161640390753746
+        }
+      ],
+      "margin": 0.8834419623017311,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.906,
+      "source_label_evidence": "Leaf rust",
+      "cached_photo": "ed1649071f87e5669f8f.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2018/wheat-disease-update-2/",
+      "label": "Fusarium Head Blight",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-fusarium-head-blight-SW-F4.jpg?itok=6KBHkTaM",
+      "dimensions": [
+        720,
+        1080
+      ],
+      "format": "JPEG",
+      "phash": "cce123ddd842a23f",
+      "sha256": "11592dedab6dc2a901db071cc13b3ee08bac672752b9ff822a3bb9d52db7221c",
+      "bytes": 128352,
+      "id": 97,
+      "predicted": "Blast",
+      "confidence": 0.873360276222229,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.873360276222229
+        },
+        {
+          "name": "Fusarium Head Blight",
+          "code": "FUSARIUM_HEAD_BLIGHT",
+          "confidence": 0.0850602462887764
+        },
+        {
+          "name": "Brown Rust",
+          "code": "LEAF_RUST",
+          "confidence": 0.026357542723417282
+        }
+      ],
+      "margin": 0.7883000299334526,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "WRONG_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 3.531,
+      "source_label_evidence": "Figure 4. Fusarium head blight at the UNL Henry J. Stumpf Wheat Center in Perkins County",
+      "cached_photo": "493ff529d935d0481eee.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2018/wheat-disease-update-1/",
+      "label": "Fusarium Head Blight",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-fusarium-head-blight-F2.jpg?itok=-ALc1i8N",
+      "dimensions": [
+        720,
+        1079
+      ],
+      "format": "JPEG",
+      "phash": "ce92b5e01be1b236",
+      "sha256": "47ef6a599e6f8dd208b097444a4ea53edebc3d8e9680726ac8f624a6f7a3cd8b",
+      "bytes": 82349,
+      "id": 98,
+      "predicted": "Fusarium Head Blight",
+      "confidence": 0.7215226292610168,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Fusarium Head Blight",
+          "code": "FUSARIUM_HEAD_BLIGHT",
+          "confidence": 0.7215226292610168
+        },
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.14765579998493195
+        },
+        {
+          "name": "Septoria",
+          "code": "SEPTORIA",
+          "confidence": 0.03236447274684906
+        }
+      ],
+      "margin": 0.5738668292760849,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "CORRECT_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 4.5,
+      "source_label_evidence": "Figure 2. Fusarium head blight in initial stages of development in research plots at the university's",
+      "cached_photo": "945a695e37f93d2b0321.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2021/wheat-disease-update-1/",
+      "label": "Brown Rust",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/2021-05-28-wheat-update-Figure-5.JPG?itok=dotSAYYU",
+      "dimensions": [
+        720,
+        479
+      ],
+      "format": "JPEG",
+      "phash": "b7186fd90d44d623",
+      "sha256": "6b63e1dc7cf1095f89a308ff61c345783353d4b0ca7c8c43275f319a98143459",
+      "bytes": 41173,
+      "id": 99,
+      "predicted": "Tan spot",
+      "confidence": 0.5757704377174377,
+      "correct": false,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Tan spot",
+          "code": "TAN_SPOT",
+          "confidence": 0.5757704377174377
+        },
+        {
+          "name": "Black Rust",
+          "code": "STEM_RUST",
+          "confidence": 0.24648626148700714
+        },
+        {
+          "name": "Mildew",
+          "code": "MILDEW",
+          "confidence": 0.07285360991954803
+        }
+      ],
+      "margin": 0.3292841762304306,
+      "top3_correct": false,
+      "upload_valid": true,
+      "wheat_validated": null,
+      "screening_code": "WHEAT_VALIDATION_UNCERTAIN",
+      "workflow": "WHEAT_BLOCKED",
+      "seconds": 4.265,
+      "source_label_evidence": "Figure 5. Leaf rust in wheat plots at Havelock Farm in Lincoln, Lancaster County, on May",
+      "cached_photo": "27b3a1cb05d7ab36a8be.img"
+    },
+    {
+      "page": "https://cropwatch.unl.edu/2017/wheat-disease-update-stripe-rust-leaf-rust-wheat-streak-mosaic-high-levels/",
+      "label": "Fusarium Head Blight",
+      "url": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/no_crop_720/public/media/image/wheat-fusarium-head-blight-2017.jpg?itok=sCjD8cHE",
+      "dimensions": [
+        720,
+        1078
+      ],
+      "format": "JPEG",
+      "phash": "d9ceb780f7b04c60",
+      "sha256": "4db509dac61b432161f17ccfcc9220d54f117061c67cf852b0a6842b1e9d48d3",
+      "bytes": 131393,
+      "id": 100,
+      "predicted": "Fusarium Head Blight",
+      "confidence": 0.6744828224182129,
+      "correct": true,
+      "model_accepted": true,
+      "model_rejection_reason": "",
+      "alternatives": [
+        {
+          "name": "Fusarium Head Blight",
+          "code": "FUSARIUM_HEAD_BLIGHT",
+          "confidence": 0.6744828224182129
+        },
+        {
+          "name": "Blast",
+          "code": "BLAST",
+          "confidence": 0.31308451294898987
+        },
+        {
+          "name": "Smut",
+          "code": "SMUT",
+          "confidence": 0.008499243296682835
+        }
+      ],
+      "margin": 0.361398309469223,
+      "top3_correct": true,
+      "upload_valid": true,
+      "wheat_validated": true,
+      "screening_code": "",
+      "workflow": "CORRECT_PREDICTION",
+      "reference_available": true,
+      "recommendation_available": true,
+      "seconds": 5.297,
+      "source_label_evidence": "Figure 5. Fusarium head blight in a state variety trial in Jefferson County on June 7.",
+      "cached_photo": "8fd6581904c852a93fe4.img"
+    }
+  ]
+}

@@ -31,3 +31,21 @@ uses the deployed production predictor without changing its thresholds and write
 
 Use `--allow-empty` only to create clearly marked blocked/header-only artifacts
 when held-out data is unavailable; it exits with status 2 in that case.
+
+## Check the Keras export and training preprocessing
+
+With TensorFlow installed in the development environment and the smoke-test
+photos present locally, run from the repository root:
+
+```powershell
+.\.venv-ml\Scripts\python.exe tools/disease_training/check_export_parity.py
+```
+
+This compares both exports on identical production tensors and on tensors made
+with the original notebook's TensorFlow decode/resize pipeline. It disables
+Keras training behavior, verifies photo hashes, and records full output vectors.
+It makes no external API calls or database writes. `--manifest` and `--output`
+override the input results JSON and output report JSON. The default manifest
+references ignored local images downloaded for the 6 December internet test;
+those images must be restored before reproducing the check on another machine.
+TensorFlow remains optional for production inference.
