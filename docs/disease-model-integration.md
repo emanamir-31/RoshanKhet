@@ -31,9 +31,9 @@ The old manifest and decision-config settings have been removed. Confidence and 
 
 ## Request flow
 
-The mobile client uploads an image to `/api/disease-detection/analyze/`. The provider applies EXIF orientation, converts to RGB, resizes with bilinear interpolation to 224 by 224, and passes float32 pixels in the 0 to 255 range. Normalization is embedded in the supplied network. Its softmax output is read once, mapped in the exact exported class order, and returned with the top three alternatives.
+The mobile client uploads an image to `/api/disease-detection/analyze/`. After wheat validation, the disease provider applies EXIF orientation, converts to RGB, resizes with bilinear interpolation to 224 by 224, and passes float32 pixels in the 0 to 255 range. Normalization is embedded in the supplied network. Its softmax output is read once, mapped in the exact exported class order, and returned with the top three alternatives.
 
-The API stores the actual prediction, confidence, model version, and classification decision for history. Existing image quality checks, crop relevance validation, ownership, and recommendation catalog remain part of the application flow. A closed-set classifier cannot establish wheat relevance; without a separate positive wheat validation, the API returns an uncertain result rather than a diagnosis.
+The API stores the actual prediction, confidence, model version, and classification decision for history. Existing image quality checks, crop relevance validation, ownership, and recommendation catalog remain part of the application flow. A closed-set classifier cannot establish wheat relevance. The configured Google Gemini vision validator must return WHEAT before disease inference runs; missing credentials, unavailable validation, and ambiguous results block diagnoses. See [wheat validation setup](wheat-relevance-validator.md).
 
 The camera/gallery flow reads the selected image as bytes and preserves the original filename through preview, upload, and results. Browser blob URLs are not treated as filesystem paths. When wheat verification is unavailable, the result screen explains that service limitation and withholds diagnoses and recommendations. Users are not asked to retake an image to resolve a missing validator. Disease severity is left blank because this model has no severity output.
 

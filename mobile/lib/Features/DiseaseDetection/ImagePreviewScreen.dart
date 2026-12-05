@@ -45,6 +45,10 @@ class ImagePreviewScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
+            const Text(
+              'Your photo is sent to Google Gemini to check whether it shows wheat before disease analysis.',
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+            ),
             const SizedBox(height: 16),
             Row(
               children: [

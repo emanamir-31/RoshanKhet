@@ -138,10 +138,12 @@ def test_two_different_images_reach_real_inference_as_different_tensors_and_vect
     DISEASE_CLASS_NAMES_PATH=str(MODEL_DIR / "class_names.json"),
     DISEASE_MODEL_METADATA_PATH=str(MODEL_DIR / "metadata.json"),
 )
-def test_two_real_api_requests_preserve_model_argmax_and_confidence(tmp_path, settings):
+def test_two_real_api_requests_preserve_model_argmax_and_confidence(tmp_path, settings, monkeypatch):
     settings.MEDIA_ROOT = tmp_path
     _tflite_predictor.cache_clear()
     predictor = _tflite_predictor()
+    verified = type("VerifiedWheat", (), {"screen": lambda self, image: ScreeningResult(True, wheat_validated=True)})()
+    monkeypatch.setattr("apps.disease_detection.services.analysis.get_screening_provider", lambda: verified)
     first = detailed_jpeg_bytes()
     rows, columns = np.indices((240, 320))
     pixels = np.stack((((columns // 7) % 2) * 210 + 20, (columns + rows * 4) % 256, ((rows // 5) % 2) * 190 + 25), axis=-1).astype(np.uint8)
@@ -242,7 +244,7 @@ def test_real_wheat_image_reaches_mapping_recommendation_and_flutter_contract(tm
     _tflite_predictor.cache_clear()
 
 
-def test_unverified_wheat_image_consumes_bytes_but_cannot_be_hard_diagnosed(tmp_path, settings):
+def test_unverified_wheat_image_does_not_run_disease_inference(tmp_path, settings):
     settings.MEDIA_ROOT = tmp_path
     farmer = User.objects.create_user(email="safe-model@example.com", full_name="Safe Model", role="FARMER")
     client = APIClient()
@@ -287,10 +289,10 @@ def test_unverified_wheat_image_consumes_bytes_but_cannot_be_hard_diagnosed(tmp_
     assert response.data["code"] == "WHEAT_VALIDATION_UNAVAILABLE"
     assert "currently unavailable" in response.data["message"]
     assert "take" not in response.data["message"].lower()
-    assert consumed["bytes"] == image_bytes
+    assert consumed == {}
     scan = DiseaseScan.objects.get(public_id=response.data["scan"]["public_id"])
     assert scan.model_version == "real-test-v1"
-    assert float(scan.confidence) == pytest.approx(0.99)
+    assert scan.confidence is None
     assert scan.disease is None
     assert response.data["scan"]["recommendation"] is None
 

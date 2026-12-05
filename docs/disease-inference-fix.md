@@ -8,4 +8,4 @@ Image preparation performs EXIF correction, RGB conversion, bilinear resizing to
 
 The model SHA-256 identifies every stored scan's model version. Application confidence and top-two margin policies remain configurable. The 15 classes map to the existing disease references and recommendations; uploaded scans and history use the established mobile API contract.
 
-The supplied metrics are experimental and non-independent. See [the current inference evaluation](disease-validation-report.md) for results reproduced through the application provider. Non-wheat recognition requires a separate relevance validator and is outside this classifier's output classes.
+The supplied metrics are experimental and non-independent. See [the current inference evaluation](disease-validation-report.md) for results reproduced through the application provider. Non-wheat recognition uses the separately configured Google Gemini relevance validator and remains outside this classifier's output classes. Uncertain or unavailable validation skips disease inference and blocks diagnoses. See [wheat validation setup](wheat-relevance-validator.md).

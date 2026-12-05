@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 
 import numpy as np
+from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
 from PIL import Image
 
 
@@ -22,7 +24,7 @@ class ImageScreeningProvider:
 
 
 class PixelQualityScreeningProvider(ImageScreeningProvider):
-    """Rejects near-uniform images before inference; class thresholds handle uncertainty."""
+    """Rejects near-uniform images before wheat relevance validation."""
 
     def screen(self, image):
         position = image.tell() if hasattr(image, "tell") else None
@@ -48,29 +50,30 @@ class PixelQualityScreeningProvider(ImageScreeningProvider):
 
 @dataclass(frozen=True)
 class WheatRelevanceResult:
-    """Result from a real wheat/not-wheat model.
+    """Result from a local or hosted wheat relevance provider.
 
-    ``is_wheat=None`` means that no validated model is installed. It must not
+    ``is_wheat=None`` means wheat relevance was not established. It must not
     be interpreted as a positive wheat result.
     """
 
     is_wheat: bool | None
     confidence: float | None = None
     model_version: str = ""
+    unavailable: bool = False
 
 
 class WheatRelevanceValidator:
-    """Pluggable boundary for a separately trained WHEAT/NOT_WHEAT model."""
+    """Pluggable boundary for local or hosted wheat relevance classification."""
 
     def validate(self, image) -> WheatRelevanceResult:
         raise NotImplementedError
 
 
 class UnavailableWheatRelevanceValidator(WheatRelevanceValidator):
-    """Safe fallback used until a validated binary model is supplied."""
+    """Safe fallback while no wheat relevance provider is configured."""
 
     def validate(self, image):
-        return WheatRelevanceResult(is_wheat=None)
+        return WheatRelevanceResult(is_wheat=None, unavailable=True)
 
 
 class CompositeImageScreeningProvider(ImageScreeningProvider):
@@ -92,13 +95,33 @@ class CompositeImageScreeningProvider(ImageScreeningProvider):
                 rejection_code="NOT_WHEAT",
                 rejection_reason="This image doesn't appear suitable for wheat disease detection. Please take a clear photo of the wheat plant or affected leaf.",
             )
+        rejection_code = ""
+        rejection_reason = ""
+        if wheat.is_wheat is None:
+            if wheat.unavailable:
+                rejection_code = "WHEAT_VALIDATION_UNAVAILABLE"
+                rejection_reason = "Wheat verification is currently unavailable. A diagnosis cannot be provided until this service is available."
+            else:
+                rejection_code = "WHEAT_VALIDATION_UNCERTAIN"
+                rejection_reason = "We could not verify that this photo shows wheat. Please take a clear photo showing identifying wheat features."
         return ScreeningResult(
             True,
             crop_detected="Wheat" if wheat.is_wheat is True else "",
             crop_confidence=wheat.confidence,
             wheat_validated=wheat.is_wheat,
+            rejection_code=rejection_code,
+            rejection_reason=rejection_reason,
         )
 
 
 def get_screening_provider():
-    return CompositeImageScreeningProvider()
+    provider = settings.WHEAT_VALIDATION_PROVIDER.lower()
+    if provider == "gemini":
+        from .gemini_wheat_validation import GeminiWheatRelevanceValidator
+
+        validator = GeminiWheatRelevanceValidator()
+    elif provider == "unavailable":
+        validator = UnavailableWheatRelevanceValidator()
+    else:
+        raise ImproperlyConfigured("Unsupported wheat validation provider.")
+    return CompositeImageScreeningProvider(wheat_validator=validator)

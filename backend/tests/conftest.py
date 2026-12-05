@@ -28,6 +28,10 @@ class TestScreeningProvider:
 def isolated_disease_test_doubles(settings, monkeypatch, request):
     """Keep deterministic test doubles in tests, never in application code."""
     settings.AI_INFERENCE_PROVIDER = "tflite"
+    # Test runs must never send real images to a paid external API, even if a
+    # developer configured credentials in the ignored local .env file.
+    settings.WHEAT_VALIDATION_PROVIDER = "unavailable"
+    settings.GEMINI_API_KEY = ""
     if request.path.name in {"test_tflite_disease_provider.py", "test_disease_class_mapping.py"}:
         return
     monkeypatch.setattr("apps.disease_detection.services.analysis.get_prediction_service", lambda: TestPredictionProvider())

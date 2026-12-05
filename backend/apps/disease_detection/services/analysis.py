@@ -8,19 +8,19 @@ from .quality_validation import get_screening_provider
 
 @transaction.atomic
 def analyze(*,farmer,image,capture_source,crop=None,latitude=None,longitude=None):
-    provider=get_prediction_service(); screening=get_screening_provider().screen(image); result=provider.predict(image) if screening.accepted else None
+    provider=get_prediction_service(); screening=get_screening_provider().screen(image)
     # A closed-set disease classifier cannot establish that its input is wheat.
     # Only an explicit positive result from the separate relevance validator may
     # become a diagnosis. The unavailable fallback is therefore uncertain.
-    if result and result.accepted and screening.wheat_validated is not True:
-        result=replace(
-            result,
-            accepted=False,
-            rejection_code="WHEAT_VALIDATION_UNAVAILABLE",
-            rejection_reason="Wheat verification is currently unavailable. A diagnosis cannot be provided until this service is available.",
+    if screening.accepted and screening.wheat_validated is not True:
+        screening=replace(
+            screening,
+            rejection_code=screening.rejection_code or "WHEAT_VALIDATION_UNAVAILABLE",
+            rejection_reason=screening.rejection_reason or "Wheat verification is currently unavailable. A diagnosis cannot be provided until this service is available.",
         )
+    result=provider.predict(image) if screening.accepted and screening.wheat_validated is True else None
     disease=None
-    if screening.accepted and result.accepted:
+    if result and result.accepted:
         disease=resolve_disease_reference(
             result.predicted_disease_code,
             crop_type=crop.crop_type if crop is not None else None,
