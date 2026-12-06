@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../Core/Localization/app_language.dart';
+import '../../Core/Localization/app_strings.dart';
+import '../../Core/Localization/language_toggle_button.dart';
 import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppCard.dart';
@@ -105,18 +108,18 @@ class _MandiHomeScreenState extends State<MandiHomeScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Filter Mandi Rates',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+              Text(
+                context.l10n('Filter Mandi Rates', 'منڈی نرخ فلٹر کریں'),
+                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 value: _cities.contains(_city) ? _city : 'all',
-                decoration: const InputDecoration(labelText: 'City'),
+                decoration: InputDecoration(labelText: context.l10n('City', 'شہر')),
                 items: [
-                  const DropdownMenuItem(
+                  DropdownMenuItem(
                     value: 'all',
-                    child: Text('All cities'),
+                    child: Text(context.l10n('All cities', 'تمام شہر')),
                   ),
                   ..._cities.map(
                     (city) => DropdownMenuItem(value: city, child: Text(city)),
@@ -132,10 +135,10 @@ class _MandiHomeScreenState extends State<MandiHomeScreen> {
               const SizedBox(height: 12),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Rates as of date'),
+                title: Text(context.l10n('Rates as of date', 'تاریخ کے مطابق نرخ')),
                 subtitle: Text(
                   _asOfDate == null
-                      ? 'Latest available rates'
+                      ? context.l10n('Latest available rates', 'تازہ ترین دستیاب نرخ')
                       : _dateValue(_asOfDate!),
                 ),
                 trailing: Row(
@@ -143,7 +146,7 @@ class _MandiHomeScreenState extends State<MandiHomeScreen> {
                   children: [
                     if (_asOfDate != null)
                       IconButton(
-                        tooltip: 'Use latest',
+                        tooltip: context.l10n('Use latest', 'تازہ ترین استعمال کریں'),
                         icon: const Icon(Icons.clear),
                         onPressed: () {
                           setState(() => _asOfDate = null);
@@ -152,7 +155,7 @@ class _MandiHomeScreenState extends State<MandiHomeScreen> {
                         },
                       ),
                     IconButton(
-                      tooltip: 'Choose date',
+                      tooltip: context.l10n('Choose date', 'تاریخ منتخب کریں'),
                       icon: const Icon(Icons.calendar_month),
                       onPressed: () async {
                         final today = DateTime.now();
@@ -175,11 +178,11 @@ class _MandiHomeScreenState extends State<MandiHomeScreen> {
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 value: _freshness,
-                decoration: const InputDecoration(labelText: 'Freshness'),
-                items: const [
-                  DropdownMenuItem(value: 'all', child: Text('All')),
-                  DropdownMenuItem(value: 'today', child: Text('Today')),
-                  DropdownMenuItem(value: 'recent', child: Text('Recent')),
+                decoration: InputDecoration(labelText: context.l10n('Freshness', 'تازگی')),
+                items: [
+                  DropdownMenuItem(value: 'all', child: Text(context.l10n('All', 'تمام'))),
+                  DropdownMenuItem(value: 'today', child: Text(context.l10n('Today', 'آج'))),
+                  DropdownMenuItem(value: 'recent', child: Text(context.l10n('Recent', 'حالیہ'))),
                 ],
                 onChanged: (value) {
                   if (value != null) {
@@ -191,27 +194,27 @@ class _MandiHomeScreenState extends State<MandiHomeScreen> {
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 value: _sort,
-                decoration: const InputDecoration(labelText: 'Sort'),
-                items: const [
+                decoration: InputDecoration(labelText: context.l10n('Sort', 'ترتیب')),
+                items: [
                   DropdownMenuItem(
                     value: 'market_az',
-                    child: Text('Market A–Z'),
+                    child: Text(context.l10n('Market A–Z', 'منڈی A–Z')),
                   ),
                   DropdownMenuItem(
                     value: 'market_za',
-                    child: Text('Market Z–A'),
+                    child: Text(context.l10n('Market Z–A', 'منڈی Z–A')),
                   ),
                   DropdownMenuItem(
                     value: 'price_low',
-                    child: Text('Price Low → High'),
+                    child: Text(context.l10n('Price Low → High', 'قیمت کم ← زیادہ')),
                   ),
                   DropdownMenuItem(
                     value: 'price_high',
-                    child: Text('Price High → Low'),
+                    child: Text(context.l10n('Price High → Low', 'قیمت زیادہ ← کم')),
                   ),
                   DropdownMenuItem(
                     value: 'newest',
-                    child: Text('Newest price first'),
+                    child: Text(context.l10n('Newest price first', 'تازہ ترین قیمت پہلے')),
                   ),
                 ],
                 onChanged: (value) {
@@ -223,10 +226,10 @@ class _MandiHomeScreenState extends State<MandiHomeScreen> {
               ),
               const SizedBox(height: 16),
               Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: FilledButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Done'),
+                  child: Text(context.l10n('Done', 'مکمل')),
                 ),
               ),
             ],
@@ -268,21 +271,32 @@ class _MandiHomeScreenState extends State<MandiHomeScreen> {
     if (!mounted || created != true) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('Price alert created.')));
+    ).showSnackBar(
+      SnackBar(
+        content: Text(
+          context.l10n('Price alert created.', 'قیمت کا الرٹ بنا دیا گیا۔'),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final isUrdu = context.isUrdu;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
-        title: const Text('Mandi Rates'),
+        title: Text(context.l10n('Mandi Rates', 'منڈی کے نرخ')),
         actions: [
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: LanguageToggleButton(compact: true),
+          ),
           TextButton.icon(
             onPressed: _showPriceAlert,
             icon: const Icon(Icons.notifications_active_outlined),
-            label: const Text('Set Price Alert'),
+            label: Text(context.l10n('Set Price Alert', 'نرخ الرٹ')),
           ),
         ],
       ),
@@ -296,9 +310,9 @@ class _MandiHomeScreenState extends State<MandiHomeScreen> {
                   child: TextField(
                     controller: _searchController,
                     onChanged: (_) => setState(() {}),
-                    decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.search),
-                      hintText: 'Search market or city...',
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(Icons.search),
+                      hintText: context.l10n('Search market or city...', 'منڈی یا شہر تلاش کریں...'),
                     ),
                   ),
                 ),
@@ -306,7 +320,7 @@ class _MandiHomeScreenState extends State<MandiHomeScreen> {
                 OutlinedButton.icon(
                   onPressed: _showFilters,
                   icon: const Icon(Icons.filter_list),
-                  label: const Text('Filter'),
+                  label: Text(context.l10n('Filter', 'فلٹر')),
                 ),
               ],
             ),
@@ -317,9 +331,9 @@ class _MandiHomeScreenState extends State<MandiHomeScreen> {
                 : _error != null
                 ? AppErrorState(message: _error!, onRetry: _load)
                 : _visibleRates.isEmpty
-                ? const AppEmptyState(
+                ? AppEmptyState(
                     icon: Icons.trending_up,
-                    title: 'No AMIS rates available yet',
+                    title: context.l10n('No AMIS rates available yet', 'ابھی AMIS کے نرخ دستیاب نہیں ہیں'),
                   )
                 : RefreshIndicator(
                     onRefresh: _load,
@@ -329,11 +343,17 @@ class _MandiHomeScreenState extends State<MandiHomeScreen> {
                       separatorBuilder: (_, __) => const SizedBox(height: 10),
                       itemBuilder: (context, i) {
                         final r = _visibleRates[i];
-                        final commodityName =
-                            r['commodity']?['name'] ?? 'Unknown';
+                        final rawCommodity =
+                            r['commodity']?['name']?.toString() ?? '';
+                        final commodityName = rawCommodity.isEmpty
+                            ? context.l10n('Unknown', 'نامعلوم')
+                            : AppStrings.commodity(rawCommodity, isUrdu: isUrdu);
                         final freshness = r['is_today'] == true
-                            ? 'Today'
-                            : '${r['days_old'] ?? '-'} days old';
+                            ? context.l10n('Today', 'آج')
+                            : context.l10n(
+                                '${r['days_old'] ?? '-'} days old',
+                                '${r['days_old'] ?? '-'} دن پرانا',
+                              );
                         return GestureDetector(
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute(
@@ -350,15 +370,17 @@ class _MandiHomeScreenState extends State<MandiHomeScreen> {
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(
-                                      '$commodityName — ${r['city'] ?? ''}',
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 14,
+                                    Expanded(
+                                      child: Text(
+                                        '$commodityName — ${r['city'] ?? ''}',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 14,
+                                        ),
                                       ),
                                     ),
                                     Text(
-                                      'PKR ${r['latest_price']}',
+                                      context.money(r['latest_price']),
                                       style: const TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 15,
@@ -373,9 +395,15 @@ class _MandiHomeScreenState extends State<MandiHomeScreen> {
                                   Text(
                                     [
                                       if (r['min_price'] != null)
-                                        'Min: PKR ${r['min_price']}',
+                                        context.l10n(
+                                          'Min: PKR ${r['min_price']}',
+                                          'کم از کم: ${context.money(r['min_price'])}',
+                                        ),
                                       if (r['max_price'] != null)
-                                        'Max: PKR ${r['max_price']}',
+                                        context.l10n(
+                                          'Max: PKR ${r['max_price']}',
+                                          'زیادہ سے زیادہ: ${context.money(r['max_price'])}',
+                                        ),
                                     ].join('  ·  '),
                                     style: const TextStyle(
                                       fontSize: 11,
@@ -385,7 +413,10 @@ class _MandiHomeScreenState extends State<MandiHomeScreen> {
                                 if (r['fqp'] != null) ...[
                                   const SizedBox(height: 2),
                                   Text(
-                                    'FQP: PKR ${r['fqp']}',
+                                    context.l10n(
+                                      'FQP: PKR ${r['fqp']}',
+                                      'اوسط معیار (FQP): ${context.money(r['fqp'])}',
+                                    ),
                                     style: const TextStyle(
                                       fontSize: 11,
                                       color: AppColors.textSecondary,

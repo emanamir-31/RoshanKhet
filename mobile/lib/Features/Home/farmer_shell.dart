@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:roshan_khet/Features/Profile/ProfileScreen.dart';
 
 import '../../Core/Constants/AppColors.dart';
+import '../../Core/Localization/app_language.dart';
 import '../DiseaseDetection/ScanIntroScreen.dart';
 import '../Mandi/MandiHomeScreen.dart';
 import 'dashboard_screen.dart';
@@ -50,40 +51,39 @@ class FarmerShellState extends State<FarmerShell> {
       backgroundColor: AppColors.surfaceContainer,
       indicatorColor: AppColors.primaryContainer,
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-      destinations: const [
+      destinations: [
         NavigationDestination(
-          icon: Icon(Icons.home_outlined),
-          selectedIcon: Icon(Icons.home, color: Color(0xFF86AF99)),
-          label: 'Home',
+          icon: const Icon(Icons.home_outlined),
+          selectedIcon: const Icon(Icons.home, color: Color(0xFF86AF99)),
+          label: context.l10n('Home', 'ہوم'),
         ),
         NavigationDestination(
-          icon: Icon(Icons.trending_up),
-          selectedIcon: Icon(Icons.trending_up, color: Color(0xFF86AF99)),
-          label: 'Mandi',
+          icon: const Icon(Icons.trending_up),
+          selectedIcon: const Icon(Icons.trending_up, color: Color(0xFF86AF99)),
+          label: context.l10n('Mandi', 'منڈی'),
         ),
         NavigationDestination(
-          icon: Icon(Icons.center_focus_strong_outlined),
-          selectedIcon: Icon(
+          icon: const Icon(Icons.center_focus_strong_outlined),
+          selectedIcon: const Icon(
             Icons.center_focus_strong,
             color: Color(0xFF86AF99),
           ),
-          label: 'Scan',
+          label: context.l10n('Scan', 'اسکین'),
         ),
         NavigationDestination(
-          icon: Icon(Icons.storefront_outlined),
-          selectedIcon: Icon(Icons.storefront, color: Color(0xFF86AF99)),
-          label: 'Market',
+          icon: const Icon(Icons.storefront_outlined),
+          selectedIcon: const Icon(Icons.storefront, color: Color(0xFF86AF99)),
+          label: context.l10n('Market', 'مارکیٹ'),
         ),
         NavigationDestination(
-          icon: Icon(Icons.forum_outlined),
-          selectedIcon: Icon(Icons.forum, color: Color(0xFF86AF99)),
-          label: 'Forums',
+          icon: const Icon(Icons.forum_outlined),
+          selectedIcon: const Icon(Icons.forum, color: Color(0xFF86AF99)),
+          label: context.l10n('Forums', 'فورمز'),
         ),
-
-        NavigationDestination(                                    // ← naya add karo
-          icon: Icon(Icons.person_outline),
-          selectedIcon: Icon(Icons.person, color: Color(0xFF86AF99)),
-          label: 'Profile',
+        NavigationDestination(
+          icon: const Icon(Icons.person_outline),
+          selectedIcon: const Icon(Icons.person, color: Color(0xFF86AF99)),
+          label: context.l10n('Profile', 'پروفائل'),
         ),
       ],
     ),

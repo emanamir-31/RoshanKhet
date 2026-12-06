@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
+import '../../Core/Localization/app_language.dart';
 import '../../Core/Widgets/AppButton.dart';
 
 enum ListingStatus { pending, approved, rejected }
@@ -21,20 +22,30 @@ class ListingStatusScreen extends StatelessWidget {
       case ListingStatus.pending:
         icon = Icons.hourglass_top;
         color = AppColors.warning;
-        title = 'Pending Approval';
-        message = 'Your listing has been submitted and is awaiting admin review. This usually takes less than 24 hours.';
+        title = context.l10n('Pending Approval', 'منظوری زیرِ التوا ہے');
+        message = context.l10n(
+          'Your listing has been submitted and is awaiting admin review. This usually takes less than 24 hours.',
+          'آپ کا اشتہار جمع ہو گیا ہے اور ایڈمن کے جائزے کا منتظر ہے۔ عام طور پر اس میں 24 گھنٹے سے کم وقت لگتا ہے۔',
+        );
         break;
       case ListingStatus.approved:
         icon = Icons.check_circle;
         color = AppColors.success;
-        title = 'Listing Approved';
-        message = 'Your listing is now live on the marketplace and visible to buyers.';
+        title = context.l10n('Listing Approved', 'اشتہار منظور ہو گیا');
+        message = context.l10n(
+          'Your listing is now live on the marketplace and visible to buyers.',
+          'آپ کا اشتہار اب مارکیٹ پلیس پر لائیو ہے اور خریداروں کو نظر آ رہا ہے۔',
+        );
         break;
       case ListingStatus.rejected:
         icon = Icons.cancel;
         color = AppColors.error;
-        title = 'Listing Rejected';
-        message = rejectionReason ?? 'Your listing did not meet marketplace guidelines. Please edit and resubmit.';
+        title = context.l10n('Listing Rejected', 'اشتہار مسترد کر دیا گیا');
+        message = rejectionReason ??
+            context.l10n(
+              'Your listing did not meet marketplace guidelines. Please edit and resubmit.',
+              'آپ کا اشتہار مارکیٹ پلیس کے رہنما اصولوں پر پورا نہیں اترا۔ براہ کرم ترمیم کر کے دوبارہ جمع کروائیں۔',
+            );
         break;
     }
 
@@ -57,7 +68,9 @@ class ListingStatusScreen extends StatelessWidget {
               Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
               const SizedBox(height: 32),
               AppButton(
-                label: status == ListingStatus.rejected ? 'Edit & Resubmit' : 'Back to Marketplace',
+                label: status == ListingStatus.rejected
+                    ? context.l10n('Edit & Resubmit', 'ترمیم کریں اور دوبارہ جمع کروائیں')
+                    : context.l10n('Back to Marketplace', 'مارکیٹ پلیس پر واپس جائیں'),
                 onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
               ),
             ],

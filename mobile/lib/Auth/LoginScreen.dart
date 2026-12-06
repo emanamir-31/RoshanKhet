@@ -1,3 +1,5 @@
+import '../Core/Localization/app_language.dart';
+import '../Core/Localization/language_toggle_button.dart';
 import '../Core/Validation/input_validators.dart';
 import 'package:flutter/material.dart';
 import '../Core/Constants/AppColors.dart';
@@ -54,18 +56,21 @@ class _LoginScreenState extends State<LoginScreen> {
       context: context,
       barrierDismissible: false,
       builder: (_) => AlertDialog(
-        title: const Text('Complete Your Profile'),
-        content: const Text(
-          'Aapka account bana hua hai lekin profile complete nahi hai. Pehle ye batayein:',
+        title: Text(context.l10n('Complete Your Profile', 'اپنی پروفائل مکمل کریں')),
+        content: Text(
+          context.l10n(
+            'Your account exists, but your profile is incomplete. Please select your role:',
+            'آپ کا اکاؤنٹ موجود ہے لیکن پروفائل نامکمل ہے۔ براہ کرم اپنا کردار منتخب کریں:',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, 'farmer'),
-            child: const Text('I am a Farmer'),
+            child: Text(context.l10n('I am a Farmer', 'میں کسان ہوں')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, 'buyer'),
-            child: const Text('I am a Buyer'),
+            child: Text(context.l10n('I am a Buyer', 'میں خریدار ہوں')),
           ),
         ],
       ),
@@ -85,8 +90,13 @@ class _LoginScreenState extends State<LoginScreen> {
         if (!mounted) return;
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Server is unavailable. Login is disabled until the backend is running.'),
+          SnackBar(
+            content: Text(
+              context.l10n(
+                'Server is unavailable. Login is disabled until the backend is running.',
+                'سرور دستیاب نہیں ہے۔ بیک اینڈ شروع ہونے تک لاگ ان معطل ہے۔',
+              ),
+            ),
           ),
         );
         return;
@@ -125,7 +135,16 @@ class _LoginScreenState extends State<LoginScreen> {
       } catch (_) {
         if (!mounted) return;
         setState(() => _isLoading = false);
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not sign in. Please try again.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.l10n(
+                'Could not sign in. Please try again.',
+                'سائن ان نہیں ہو سکا۔ براہ کرم دوبارہ کوشش کریں۔',
+              ),
+            ),
+          ),
+        );
       }
     }
   }
@@ -137,8 +156,13 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Server is unavailable. Login is disabled until the backend is running.'),
+        SnackBar(
+          content: Text(
+            context.l10n(
+              'Server is unavailable. Login is disabled until the backend is running.',
+              'سرور دستیاب نہیں ہے۔ بیک اینڈ شروع ہونے تک لاگ ان معطل ہے۔',
+            ),
+          ),
         ),
       );
       return;
@@ -177,7 +201,16 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e is FirebaseAuthException ? InputValidators.firebaseError(e.code) : 'Google sign-in failed. Please try again.')),
+        SnackBar(
+          content: Text(
+            e is FirebaseAuthException
+                ? InputValidators.firebaseError(e.code)
+                : context.l10n(
+                    'Google sign-in failed. Please try again.',
+                    'گوگل سائن ان ناکام ہو گیا۔ براہ کرم دوبارہ کوشش کریں۔',
+                  ),
+          ),
+        ),
       );
     }
   }
@@ -217,21 +250,24 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     Transform.translate(
                       offset: const Offset(0, -20),
-                      child: const Row(
+                      child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.verified_user_outlined,
                             size: 16,
                             color: AppColors.outline,
                           ),
-                          SizedBox(width: 8),
+                          const SizedBox(width: 8),
                           Flexible(
                             child: Text(
-                              'Secure 256-bit SSL encrypted connection',
+                              context.l10n(
+                                'Secure 256-bit SSL encrypted connection',
+                                'محفوظ 256 بٹ SSL خفیہ کردہ کنکشن',
+                              ),
                               textAlign: TextAlign.center,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontSize: 12,
                                 color: AppColors.outline,
                               ),
@@ -267,50 +303,64 @@ class _LoginHero extends StatelessWidget {
           colors: [Color(0x0D1B4332), Color(0x00F9FAF6)],
         ),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: Stack(
         children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              color: AppColors.primaryContainer,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x1F1B4332),
-                  blurRadius: 24,
-                  offset: Offset(0, 8),
+          PositionedDirectional(
+            top: 8,
+            end: 12,
+            child: const LanguageToggleButton(compact: true),
+          ),
+          Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryContainer,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x1F1B4332),
+                        blurRadius: 24,
+                        offset: Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.agriculture,
+                    size: 42,
+                    color: Color(0xFF86AF99),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  context.l10n('Roshan Khet', 'روشن کھیت'),
+                  style: const TextStyle(
+                    fontSize: 28,
+                    height: 36 / 28,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 40),
+                  child: Text(
+                    context.l10n(
+                      'Empowering farmers with modern digital stewardship.',
+                      'جدید ڈیجیٹل رہنمائی کے ساتھ کسانوں کی خودمختاری۔',
+                    ),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      height: 1.5,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                 ),
               ],
-            ),
-            child: const Icon(
-              Icons.agriculture,
-              size: 42,
-              color: Color(0xFF86AF99),
-            ),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Roshan Khet',
-            style: TextStyle(
-              fontSize: 28,
-              height: 36 / 28,
-              fontWeight: FontWeight.w700,
-              color: AppColors.primary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 40),
-            child: Text(
-              'Empowering farmers with modern digital stewardship.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 16,
-                height: 1.5,
-                color: AppColors.textSecondary,
-              ),
             ),
           ),
         ],
@@ -364,11 +414,11 @@ class _LoginCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const _FieldLabel('Email Address'),
+                _FieldLabel(context.l10n('Email Address', 'ای میل ایڈریس')),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: emailController,
-            textInputAction: TextInputAction.next,
+                  textInputAction: TextInputAction.next,
                   keyboardType: TextInputType.emailAddress,
                   maxLength: 254,
                   decoration: const InputDecoration(
@@ -378,19 +428,19 @@ class _LoginCard extends StatelessWidget {
                   validator: InputValidators.email,
                 ),
                 const SizedBox(height: 16),
-                const _FieldLabel('Password'),
+                _FieldLabel(context.l10n('Password', 'پاس ورڈ')),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: passwordController,
-            textInputAction: TextInputAction.done,
+                  textInputAction: TextInputAction.done,
                   obscureText: obscurePassword,
                   decoration: InputDecoration(
                     hintText: '••••••••',
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
                       tooltip: obscurePassword
-                          ? 'Show password'
-                          : 'Hide password',
+                          ? context.l10n('Show password', 'پاس ورڈ دکھائیں')
+                          : context.l10n('Hide password', 'پاس ورڈ چھپائیں'),
                       onPressed: onTogglePassword,
                       icon: Icon(
                         obscurePassword
@@ -400,10 +450,12 @@ class _LoginCard extends StatelessWidget {
                     ),
                   ),
                   validator: (value) =>
-                  value == null || value.isEmpty ? 'Required' : null,
+                      value == null || value.isEmpty
+                          ? context.l10n('Required', 'لازمی ہے')
+                          : null,
                 ),
                 Align(
-                  alignment: Alignment.centerRight,
+                  alignment: AlignmentDirectional.centerEnd,
                   child: TextButton(
                     onPressed: () => Navigator.of(
                       context,
@@ -412,9 +464,9 @@ class _LoginCard extends StatelessWidget {
                       foregroundColor: AppColors.accentDark,
                       padding: const EdgeInsets.symmetric(vertical: 8),
                     ),
-                    child: const Text(
-                      'Forgot Password?',
-                      style: TextStyle(
+                    child: Text(
+                      context.l10n('Forgot Password?', 'پاس ورڈ بھول گئے؟'),
+                      style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
@@ -423,7 +475,7 @@ class _LoginCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 AppButton(
-                  label: 'Sign In',
+                  label: context.l10n('Sign In', 'سائن ان کریں'),
                   onPressed: onLogin,
                   isLoading: isLoading,
                   trailingIcon: Icons.arrow_forward,
@@ -432,17 +484,21 @@ class _LoginCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 32),
-          const Row(
+          Row(
             children: [
-              Expanded(child: Divider(color: AppColors.border)),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  'OR CONTINUE WITH',
-                  style: TextStyle(fontSize: 12, color: AppColors.outline),
+              const Expanded(child: Divider(color: AppColors.border)),
+              Flexible(
+                flex: 3,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(
+                    context.l10n('OR CONTINUE WITH', 'یا اس کے ساتھ جاری رکھیں'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 12, color: AppColors.outline),
+                  ),
                 ),
               ),
-              Expanded(child: Divider(color: AppColors.border)),
+              const Expanded(child: Divider(color: AppColors.border)),
             ],
           ),
           const SizedBox(height: 32),
@@ -451,11 +507,10 @@ class _LoginCard extends StatelessWidget {
               Expanded(
                 child: _SocialButton(
                   asset: 'assets/images/google-logo.png',
-                  label: 'Google',
+                  label: context.l10n('Google', 'گوگل'),
                   onPressed: isLoading ? null : onGoogleSignIn,
                 ),
               ),
-
             ],
           ),
           const SizedBox(height: 32),
@@ -463,9 +518,9 @@ class _LoginCard extends StatelessWidget {
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text(
-                "Don't have an account? ",
-                style: TextStyle(fontSize: 16, color: AppColors.textSecondary),
+              Text(
+                context.l10n("Don't have an account? ", 'اکاؤنٹ نہیں ہے؟ '),
+                style: const TextStyle(fontSize: 16, color: AppColors.textSecondary),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).push(
@@ -475,9 +530,9 @@ class _LoginCard extends StatelessWidget {
                   foregroundColor: AppColors.accentDark,
                   padding: const EdgeInsets.symmetric(horizontal: 2),
                 ),
-                child: const Text(
-                  'Register Now',
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                child: Text(
+                  context.l10n('Register Now', 'ابھی رجسٹر کریں'),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
             ],

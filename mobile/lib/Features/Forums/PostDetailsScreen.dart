@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../Core/Localization/app_language.dart';
 import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Network/CommunityService.dart';
@@ -53,7 +54,18 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       if (_commentController.text.trim() == text) _commentController.clear();
       await _loadComments();
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Comment failed. Your text has been kept for retry.')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.l10n(
+                'Comment failed. Your text has been kept for retry.',
+                'تبصرہ ناکام ہو گیا۔ دوبارہ کوشش کے لیے آپ کا متن محفوظ ہے۔',
+              ),
+            ),
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -70,7 +82,18 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       }
       if (mounted) setState(() => _isLiked = !_isLiked);
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not update like. Please retry.')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.l10n(
+                'Could not update like. Please retry.',
+                'پسند کی حالت تبدیل نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں۔',
+              ),
+            ),
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _liking = false);
     }
@@ -86,7 +109,10 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Post')),
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        title: Text(context.l10n('Post', 'پوسٹ')),
+      ),
       body: Column(
         children: [
           Expanded(
@@ -98,7 +124,12 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                     const CircleAvatar(radius: 18, backgroundColor: AppColors.primaryLight,
                         child: Icon(Icons.person, color: AppColors.primary)),
                     const SizedBox(width: 10),
-                    const Expanded(child: Text('Community Member', style: TextStyle(fontWeight: FontWeight.bold))),
+                    Expanded(
+                      child: Text(
+                        context.l10n('Community Member', 'کمیونٹی ممبر'),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -113,14 +144,25 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                 ),
                 const Divider(),
                 const SizedBox(height: 10),
-                const Text('Comments', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                Text(
+                  context.l10n('Comments', 'تبصرے'),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                ),
                 const SizedBox(height: 10),
                 if (_isLoading)
                   const Center(child: CircularProgressIndicator())
                 else if (_loadError != null)
-                  TextButton(onPressed: _loadComments, child: Text('$_loadError Tap to retry.'))
+                  TextButton(
+                    onPressed: _loadComments,
+                    child: Text(
+                      context.l10n('$_loadError Tap to retry.', '$_loadError دوبارہ کوشش کے لیے ٹیپ کریں۔'),
+                    ),
+                  )
                 else if (_comments.isEmpty)
-                  const Text('No comments yet.', style: TextStyle(color: AppColors.textSecondary, fontSize: 12))
+                  Text(
+                    context.l10n('No comments yet.', 'ابھی کوئی تبصرہ نہیں ہے۔'),
+                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                  )
                 else
                   ..._comments.map((c) => Padding(
                     padding: const EdgeInsets.only(bottom: 12),
@@ -148,7 +190,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                     controller: _commentController,
                     maxLength: 5000,
                     decoration: InputDecoration(
-                      hintText: 'Write a comment...',
+                      hintText: context.l10n('Write a comment...', 'تبصرہ لکھیں...'),
                       filled: true,
                       fillColor: AppColors.surface,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),

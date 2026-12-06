@@ -1,25 +1,35 @@
 import 'package:dio/dio.dart';
+import '../Localization/app_language.dart';
 import '../data/pakistan_locations.dart';
 
 class InputValidators {
+  static bool get _ur => AppLanguageController.instance.isUrdu;
+
   static String normalizeEmail(String value) => value.trim().toLowerCase();
 
   static String? requiredText(String? value, {int max = 100, int min = 1}) {
     final text = value?.trim() ?? '';
-    if (text.isEmpty) return 'This field is required';
-    if (text.length < min) return 'Use at least $min characters';
-    if (text.length > max) return 'Use at most $max characters';
+    if (text.isEmpty) return _ur ? 'یہ خانہ لازمی ہے' : 'This field is required';
+    if (text.length < min) {
+      return _ur ? 'کم از کم $min حروف درج کریں' : 'Use at least $min characters';
+    }
+    if (text.length > max) {
+      return _ur ? 'زیادہ سے زیادہ $max حروف درج کریں' : 'Use at most $max characters';
+    }
     return null;
   }
 
   static String? optionalText(String? value, {required int max}) =>
-      (value?.trim().length ?? 0) > max ? 'Use at most $max characters' : null;
+      (value?.trim().length ?? 0) > max
+          ? (_ur ? 'زیادہ سے زیادہ $max حروف درج کریں' : 'Use at most $max characters')
+          : null;
 
   static String? email(String? value) {
+    final invalid = _ur ? 'درست ای میل ایڈریس درج کریں' : 'Enter a valid email address';
     final text = normalizeEmail(value ?? '');
-    if (text.length > 254 || text.contains('..')) return 'Enter a valid email address';
+    if (text.length > 254 || text.contains('..')) return invalid;
     final parts = text.split('@');
-    if (parts.length != 2) return 'Enter a valid email address';
+    if (parts.length != 2) return invalid;
     final local = parts[0];
     final labels = parts[1].split('.');
     if (local.length < 3 || local.length > 64 ||
@@ -27,12 +37,12 @@ class InputValidators {
         !RegExp(r'^[a-z0-9._%+\-]+$').hasMatch(local) ||
         labels.length < 2 ||
         !RegExp(r'^[a-z]{2,10}$').hasMatch(labels.last)) {
-      return 'Enter a valid email address';
+      return invalid;
     }
     for (final label in labels.take(labels.length - 1)) {
       if (label.length < 2 || label.length > 63 ||
           !RegExp(r'^[a-z0-9](?:[a-z0-9-]*[a-z0-9])$').hasMatch(label)) {
-        return 'Enter a valid email address';
+        return invalid;
       }
     }
     return null;
@@ -44,14 +54,17 @@ class InputValidators {
         !RegExp(r'[A-Z]').hasMatch(text) ||
         !RegExp(r'[a-z]').hasMatch(text) ||
         !RegExp(r'[0-9]').hasMatch(text)) {
-      return 'Use 8+ characters with uppercase, lowercase and a digit; no spaces';
+      return _ur
+          ? 'بغیر وقفے کے 8+ حروف، بڑے و چھوٹے حروف اور عدد استعمال کریں'
+          : 'Use 8+ characters with uppercase, lowercase and a digit; no spaces';
     }
     return null;
   }
 
   static String? confirmPassword(String? value, String password) =>
       value == password && (value?.isNotEmpty ?? false)
-          ? null : 'Passwords must match';
+          ? null
+          : (_ur ? 'پاس ورڈز مماثل ہونے چاہئیں' : 'Passwords must match');
 
   static bool _repeated(String text) {
     final compact = text.toLowerCase().replaceAll(RegExp(r"[^\p{L}]", unicode: true), '');
@@ -62,7 +75,8 @@ class InputValidators {
     final text = value?.trim() ?? '';
     return requiredText(text, min: 3, max: 50) ??
         (!RegExp(r"^[\p{L} .'-]+$", unicode: true).hasMatch(text) || _repeated(text)
-            ? 'Enter a valid full name using letters' : null);
+            ? (_ur ? 'حروف پر مشتمل درست پورا نام درج کریں' : 'Enter a valid full name using letters')
+            : null);
   }
 
   static String? city(String? value) {
@@ -72,7 +86,8 @@ class InputValidators {
                 !RegExp(r'[aeiou]', caseSensitive: false).hasMatch(text) ||
                 text.toLowerCase().split(' ').any((word) => word.length >= 4 &&
                   ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].any((row) => row.contains(word)))
-            ? 'Enter a valid city name' : null);
+            ? (_ur ? 'درست شہر کا نام درج کریں' : 'Enter a valid city name')
+            : null);
   }
 
   static String canonicalProvince(String value) =>
@@ -80,12 +95,14 @@ class InputValidators {
 
   static String? province(String? value) =>
       pakistanLocations.containsKey(canonicalProvince(value ?? ''))
-          ? null : 'Select a province or territory';
+          ? null
+          : (_ur ? 'صوبہ یا علاقہ منتخب کریں' : 'Select a province or territory');
 
   static String? district(String? value, String? province) =>
       (pakistanLocations[canonicalProvince(province ?? '')] ?? [])
               .contains(value?.trim())
-          ? null : 'Select a district in your province';
+          ? null
+          : (_ur ? 'اپنے صوبے کا ضلع منتخب کریں' : 'Select a district in your province');
 
   static String? phone(String? value, {
     bool required = true, bool pakistaniMobileOnly = true,
@@ -93,7 +110,10 @@ class InputValidators {
     final text = value?.trim() ?? '';
     if (text.isEmpty && !required) return null;
     return RegExp(r'^(?:03[0-9]{9}|\+923[0-9]{9})$').hasMatch(text)
-        ? null : 'Enter a Pakistani mobile: 03XXXXXXXXX or +923XXXXXXXXX';
+        ? null
+        : (_ur
+            ? 'پاکستانی موبائل نمبر درج کریں: 03XXXXXXXXX یا +923XXXXXXXXX'
+            : 'Enter a Pakistani mobile: 03XXXXXXXXX or +923XXXXXXXXX');
   }
 
   static String? normalizePakistaniMobile(String? value) {
@@ -107,15 +127,19 @@ class InputValidators {
   }) {
     final text = value?.trim() ?? '';
     if (!RegExp(r'^[0-9]+(\.[0-9]{1,2})?$').hasMatch(text)) {
-      return 'Enter a number with at most 2 decimal places';
+      return _ur
+          ? 'زیادہ سے زیادہ 2 اعشاری ہندسوں والا عدد درج کریں'
+          : 'Enter a number with at most 2 decimal places';
     }
     final number = double.tryParse(text);
     if (number == null || !number.isFinite || number < 0 ||
         (!allowZero && number == 0)) {
-      return allowZero ? 'Must be zero or greater' : 'Must be greater than zero';
+      return allowZero
+          ? (_ur ? 'صفر یا اس سے بڑا ہونا چاہیے' : 'Must be zero or greater')
+          : (_ur ? 'صفر سے بڑا ہونا چاہیے' : 'Must be greater than zero');
     }
     if (number > max || text.split('.').first.length > wholeDigits) {
-      return 'Number is too large (maximum $max)';
+      return _ur ? 'عدد بہت بڑا ہے (زیادہ سے زیادہ $max)' : 'Number is too large (maximum $max)';
     }
     return null;
   }
@@ -125,18 +149,19 @@ class InputValidators {
     final number = double.tryParse(value.trim());
     final limit = latitude ? 90 : 180;
     return number == null || !number.isFinite || number.abs() > limit
-        ? 'Enter a value between -$limit and $limit' : null;
+        ? (_ur ? '-$limit اور $limit کے درمیان قدر درج کریں' : 'Enter a value between -$limit and $limit')
+        : null;
   }
 
   static String firebaseError(String code) => switch (code) {
-    'email-already-in-use' => 'This email is already registered. Please sign in.',
-    'invalid-email' => 'Enter a valid email address.',
-    'weak-password' => 'Choose a stronger password.',
-    'user-not-found' => 'No account was found for this email.',
-    'wrong-password' || 'invalid-credential' => 'Email or password is incorrect.',
-    'too-many-requests' => 'Too many attempts. Please try again later.',
-    'network-request-failed' => 'Check your internet connection and try again.',
-    _ => 'Authentication failed. Please try again.',
+    'email-already-in-use' => _ur ? 'یہ ای میل پہلے سے رجسٹرڈ ہے۔ براہ کرم سائن ان کریں۔' : 'This email is already registered. Please sign in.',
+    'invalid-email' => _ur ? 'درست ای میل ایڈریس درج کریں۔' : 'Enter a valid email address.',
+    'weak-password' => _ur ? 'مضبوط پاس ورڈ منتخب کریں۔' : 'Choose a stronger password.',
+    'user-not-found' => _ur ? 'اس ای میل کے لیے کوئی اکاؤنٹ نہیں ملا۔' : 'No account was found for this email.',
+    'wrong-password' || 'invalid-credential' => _ur ? 'ای میل یا پاس ورڈ غلط ہے۔' : 'Email or password is incorrect.',
+    'too-many-requests' => _ur ? 'بہت زیادہ کوششیں کی گئیں۔ براہ کرم بعد میں دوبارہ کوشش کریں۔' : 'Too many attempts. Please try again later.',
+    'network-request-failed' => _ur ? 'اپنا انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں۔' : 'Check your internet connection and try again.',
+    _ => _ur ? 'توثیق ناکام ہو گئی۔ براہ کرم دوبارہ کوشش کریں۔' : 'Authentication failed. Please try again.',
   };
 
   static String apiError(Object error) {
@@ -153,7 +178,9 @@ class InputValidators {
         collect(envelope is Map ? envelope['details'] ?? envelope['message'] : data);
         if (messages.isNotEmpty) return messages.take(5).join('\n');
       }
-      if (error.response?.statusCode == 401) return 'Please sign in again.';
+      if (error.response?.statusCode == 401) {
+        return _ur ? 'براہ کرم دوبارہ سائن ان کریں۔' : 'Please sign in again.';
+      }
       if (error.response?.statusCode == 403) {
         final data = error.response?.data;
         final envelope = data is Map ? data['error'] : null;
@@ -166,11 +193,17 @@ class InputValidators {
             reason != 'You do not have permission to perform this action.') {
           return reason;
         }
-        return 'Not allowed by the server ($endpoint). Check that you are signed in with the correct account role.';
+        return _ur
+            ? 'سرور کی جانب سے اجازت نہیں ($endpoint)۔ چیک کریں کہ آپ درست اکاؤنٹ رول سے لاگ ان ہیں۔'
+            : 'Not allowed by the server ($endpoint). Check that you are signed in with the correct account role.';
       }
-      if (error.response?.statusCode == 429) return 'Too many requests. Please try again later.';
-      if (error.response == null) return 'Check your connection and try again.';
+      if (error.response?.statusCode == 429) {
+        return _ur ? 'بہت زیادہ درخواستیں۔ براہ کرم بعد میں دوبارہ کوشش کریں۔' : 'Too many requests. Please try again later.';
+      }
+      if (error.response == null) {
+        return _ur ? 'اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔' : 'Check your connection and try again.';
+      }
     }
-    return 'Could not complete the request. Please try again.';
+    return _ur ? 'درخواست مکمل نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں۔' : 'Could not complete the request. Please try again.';
   }
 }

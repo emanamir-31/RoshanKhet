@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
+import '../../Core/Localization/app_language.dart';
+import '../../Core/Localization/language_toggle_button.dart';
 import '../../Core/Network/ProfileService.dart';
 import '../../Core/Network/AuthServices.dart';
 import 'SettingsScreen.dart';
@@ -38,13 +40,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final data = await ProfileService().getMe();
       if (mounted) setState(() { _profile = data; _isLoading = false; });
     } catch (e) {
-      if (mounted) setState(() { _isLoading = false; _error = 'Could not load your profile. Tap to retry.'; });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _error = AppLanguageController.instance.isUrdu
+              ? 'آپ کی پروفائل لوڈ نہیں ہو سکی۔ دوبارہ کوشش کے لیے ٹیپ کریں۔'
+              : 'Could not load your profile. Tap to retry.';
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final name = _profile?['full_name'] ?? 'User';
+    final name = _profile?['full_name'] ?? context.l10n('User', 'صارف');
     final role = (_profile?['role'] as String?)?.toLowerCase() ?? '';
     final isFarmer = role == 'farmer';
     final subtitle = [
@@ -60,6 +69,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             : ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            const Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: LanguageToggleButton(),
+            ),
+            const SizedBox(height: 8),
             if (_error != null)
               ListTile(title: Text(_error!), trailing: const Icon(Icons.refresh), onTap: _load),
             Center(
@@ -75,7 +89,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             const SizedBox(height: 28),
-            _tile(context, Icons.edit_outlined, 'Edit Profile', () async {
+            _tile(context, Icons.edit_outlined, context.l10n('Edit Profile', 'پروفائل میں ترمیم کریں'), () async {
               if (_profile == null) return;
               final updated = await Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => EditProfileScreen(profile: _profile!)),
@@ -83,24 +97,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
               if (updated == true) _load();
             }),
 
-            // Sirf Farmer ke liye:
             if (isFarmer)
-              _tile(context, Icons.agriculture_outlined, 'Farm Information',
+              _tile(context, Icons.agriculture_outlined, context.l10n('Farm Information', 'فارم کی معلومات'),
                       () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FarmInformationScreen()))),
 
-            _tile(context, Icons.forum_outlined, 'Community',
+            _tile(context, Icons.forum_outlined, context.l10n('Community', 'کمیونٹی'),
                     () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ForumsScreen()))),
 
-            _tile(context, Icons.history, 'Activity History',
+            _tile(context, Icons.history, context.l10n('Activity History', 'سرگرمیوں کی تاریخ'),
                     () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ActivityHistoryScreen()))),
-            _tile(context, Icons.feedback_outlined, 'Submit Feedback',
+            _tile(context, Icons.feedback_outlined, context.l10n('Submit Feedback', 'رائے جمع کروائیں'),
                     () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SubmitFeedbackScreen()))),
-            _tile(context, Icons.settings_outlined, 'Settings',
+            _tile(context, Icons.settings_outlined, context.l10n('Settings', 'ترتیبات'),
                     () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen()))),
-            _tile(context, Icons.help_outline, 'Help & Support',
+            _tile(context, Icons.help_outline, context.l10n('Help & Support', 'مدد اور معاونت'),
                     () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HelpSupportScreen()))),
             const SizedBox(height: 12),
-            _tile(context, Icons.logout, 'Logout', () => _confirmLogout(context), color: AppColors.error),
+            _tile(context, Icons.logout, context.l10n('Logout', 'لاگ آؤٹ'), () => _confirmLogout(context), color: AppColors.error, isLogout: true),
           ],
         ),
       ),
@@ -113,13 +126,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Logout?'),
-        content: const Text('Are you sure you want to logout?'),
+        title: Text(context.l10n('Logout?', 'لاگ آؤٹ کریں؟')),
+        content: Text(context.l10n('Are you sure you want to logout?', 'کیا آپ واقعی لاگ آؤٹ کرنا چاہتے ہیں؟')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(context.l10n('Cancel', 'منسوخ کریں'))),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Logout', style: TextStyle(color: AppColors.error)),
+            child: Text(context.l10n('Logout', 'لاگ آؤٹ'), style: const TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -135,18 +148,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } catch (_) {
       if (!context.mounted) return;
       setState(() { _loggingOut = false; _signingOut = false; });
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not sign out. Please try again.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.l10n(
+              'Could not sign out. Please try again.',
+              'سائن آؤٹ نہیں ہو سکا۔ براہ کرم دوبارہ کوشش کریں۔',
+            ),
+          ),
+        ),
+      );
     }
   }
 
-  Widget _tile(BuildContext context, IconData icon, String label, VoidCallback onTap, {Color? color}) {
+  Widget _tile(BuildContext context, IconData icon, String label, VoidCallback onTap, {Color? color, bool isLogout = false}) {
     return ListTile(
       leading: Icon(icon, color: color ?? AppColors.textPrimary),
       title: Text(label, style: TextStyle(fontSize: 14, color: color ?? AppColors.textPrimary)),
-      trailing: label == 'Logout' && _signingOut
+      trailing: isLogout && _signingOut
           ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
           : color == null ? const Icon(Icons.chevron_right, size: 18, color: AppColors.textSecondary) : null,
-      onTap: label == 'Logout' && _loggingOut ? null : onTap,
+      onTap: isLogout && _loggingOut ? null : onTap,
     );
   }
 }

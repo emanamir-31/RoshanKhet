@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../Core/Constants/AppColors.dart';
+import '../../Core/Localization/app_language.dart';
+import '../../Core/Localization/app_strings.dart';
 import '../../Core/Network/MandiService.dart';
 import '../../Core/Validation/input_validators.dart';
 import '../../Core/Widgets/AppButton.dart';
@@ -114,9 +116,9 @@ class _PriceAlertSheetState extends State<PriceAlertSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            'Set Price Alert',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+          Text(
+            context.l10n('Set Price Alert', 'قیمت کا الرٹ مقرر کریں'),
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 20),
           if (_loading)
@@ -124,17 +126,21 @@ class _PriceAlertSheetState extends State<PriceAlertSheet> {
           else ...[
             DropdownButtonFormField<String>(
               initialValue: _commodity,
-              decoration: const InputDecoration(labelText: 'Commodity'),
+              decoration: InputDecoration(labelText: context.l10n('Commodity', 'جنس / فصل')),
               items: _commodities
                   .map(
                     (item) => DropdownMenuItem(
                       value: item['public_id']?.toString(),
-                      child: Text(item['name']?.toString() ?? 'Commodity'),
+                      child: Text(
+                        item['name'] == null
+                            ? context.l10n('Commodity', 'جنس')
+                            : AppStrings.commodity(item['name'].toString(), isUrdu: context.isUrdu),
+                      ),
                     ),
                   )
                   .toList(),
               validator: (value) =>
-                  value == null ? 'Select a commodity.' : null,
+                  value == null ? context.l10n('Select a commodity.', 'جنس منتخب کریں۔') : null,
               onChanged: _submitting
                   ? null
                   : (value) => setState(() => _commodity = value),
@@ -142,7 +148,7 @@ class _PriceAlertSheetState extends State<PriceAlertSheet> {
             const SizedBox(height: 14),
             DropdownButtonFormField<String>(
               initialValue: _market,
-              decoration: const InputDecoration(labelText: 'Market'),
+              decoration: InputDecoration(labelText: context.l10n('Market', 'منڈی')),
               items: _markets
                   .map(
                     (item) => DropdownMenuItem(
@@ -151,7 +157,7 @@ class _PriceAlertSheetState extends State<PriceAlertSheet> {
                     ),
                   )
                   .toList(),
-              validator: (value) => value == null ? 'Select a market.' : null,
+              validator: (value) => value == null ? context.l10n('Select a market.', 'منڈی منتخب کریں۔') : null,
               onChanged: _submitting
                   ? null
                   : (value) => setState(() => _market = value),
@@ -162,15 +168,21 @@ class _PriceAlertSheetState extends State<PriceAlertSheet> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              decoration: const InputDecoration(
-                labelText: 'Notify when price changes by (%)',
+              decoration: InputDecoration(
+                labelText: context.l10n(
+                  'Notify when price changes by (%)',
+                  'قیمت میں (%) تبدیلی پر اطلاع دیں',
+                ),
               ),
               enabled: !_submitting,
               validator: (value) {
                 final formatError = InputValidators.decimal(value, max: 100);
                 if (formatError != null) return formatError;
                 if (double.parse(value!.trim()) > 100) {
-                  return 'Percentage threshold cannot exceed 100.';
+                  return context.l10n(
+                    'Percentage threshold cannot exceed 100.',
+                    'فیصد کی حد 100 سے زیادہ نہیں ہو سکتی۔',
+                  );
                 }
                 return null;
               },
@@ -190,12 +202,14 @@ class _PriceAlertSheetState extends State<PriceAlertSheet> {
                         });
                         _loadOptions();
                       },
-                child: const Text('Retry'),
+                child: Text(context.l10n('Retry', 'دوبارہ کوشش کریں')),
               ),
           ],
           const SizedBox(height: 20),
           AppButton(
-            label: _submitting ? 'Saving...' : 'Set Alert',
+            label: _submitting
+                ? context.l10n('Saving...', 'محفوظ ہو رہا ہے...')
+                : context.l10n('Set Alert', 'الرٹ لگائیں'),
             onPressed: _loading || _submitting ? null : _submit,
           ),
         ],

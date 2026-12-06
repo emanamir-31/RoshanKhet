@@ -1,4 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import '../Core/Localization/app_language.dart';
+import '../Core/Localization/language_toggle_button.dart';
 import '../Core/Validation/input_validators.dart';
 import '../Core/Config/auth_environment.dart';
 import 'package:flutter/material.dart';
@@ -36,9 +38,29 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
       }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('If this email is registered, a password reset link has been sent.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.l10n(
+              'If this email is registered, a password reset link has been sent.',
+              'اگر یہ ای میل رجسٹرڈ ہے تو پاس ورڈ ری سیٹ لنک بھیج دیا گیا ہے۔',
+            ),
+          ),
+        ),
+      );
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not send reset email. Please try again.')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.l10n(
+                'Could not send reset email. Please try again.',
+                'ری سیٹ ای میل نہیں بھیجی جا سکی۔ براہ کرم دوبارہ کوشش کریں۔',
+              ),
+            ),
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -46,7 +68,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(leading: const BackButton()),
+    appBar: AppBar(
+      leading: const BackButton(),
+      actions: const [
+        Padding(
+          padding: EdgeInsetsDirectional.only(end: 12),
+          child: Center(child: LanguageToggleButton(compact: true)),
+        ),
+      ],
+    ),
     body: SafeArea(
       child: Center(
         child: SingleChildScrollView(
@@ -69,20 +99,23 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  const Text(
-                    'Reset your password',
+                  Text(
+                    context.l10n('Reset your password', 'اپنا پاس ورڈ ری سیٹ کریں'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.w700,
                       color: AppColors.primary,
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Enter your email to receive a password reset link.',
+                  Text(
+                    context.l10n(
+                      'Enter your email to receive a password reset link.',
+                      'پاس ورڈ ری سیٹ لنک حاصل کرنے کے لیے اپنا ای میل درج کریں۔',
+                    ),
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: AppColors.textSecondary),
+                    style: const TextStyle(color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: 28),
                   TextFormField(
@@ -90,15 +123,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     textInputAction: TextInputAction.done,
                     keyboardType: TextInputType.emailAddress,
                     maxLength: 254,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                      prefixIcon: Icon(Icons.person_outline),
+                    decoration: InputDecoration(
+                      labelText: context.l10n('Email', 'ای میل'),
+                      prefixIcon: const Icon(Icons.person_outline),
                     ),
                     validator: InputValidators.email,
                   ),
                   const SizedBox(height: 20),
                   AppButton(
-                    label: 'Send Reset Email',
+                    label: context.l10n('Send Reset Email', 'ری سیٹ ای میل بھیجیں'),
                     onPressed: _submit,
                     isLoading: _loading,
                     trailingIcon: Icons.arrow_forward,

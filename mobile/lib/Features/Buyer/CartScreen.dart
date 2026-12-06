@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
+import '../../Core/Localization/app_language.dart';
+import '../../Core/Localization/language_toggle_button.dart';
 import '../../Core/Widgets/AppButton.dart';
 import '../../Core/Widgets/AppEmptyState.dart';
 import 'CartStore.dart';
@@ -32,12 +34,21 @@ class _CartScreenState extends State<CartScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Cart')),
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        title: Text(context.l10n('Cart', 'ٹوکری')),
+        actions: const [
+          Padding(
+            padding: EdgeInsetsDirectional.only(end: 12),
+            child: Center(child: LanguageToggleButton(compact: true)),
+          ),
+        ],
+      ),
       body: items.isEmpty
-          ? const AppEmptyState(
+          ? AppEmptyState(
         icon: Icons.shopping_cart_outlined,
-        title: 'Your cart is empty',
-        message: 'Browse the marketplace to add items.',
+        title: context.l10n('Your cart is empty', 'آپ کی ٹوکری خالی ہے'),
+        message: context.l10n('Browse the marketplace to add items.', 'اشیاء شامل کرنے کے لیے مارکیٹ پلیس دیکھیں۔'),
       )
           : SafeArea(
         child: Column(
@@ -69,7 +80,7 @@ class _CartScreenState extends State<CartScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(item.product['title'] ?? '', style: const TextStyle(fontWeight: FontWeight.w600)),
-                              Text('PKR ${item.product['price']} / ${item.product['quantity_unit'] ?? ''}',
+                              Text('${context.money(item.product['price'])} / ${context.unitLabel(item.product['quantity_unit'])}',
                                   style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                             ],
                           ),
@@ -92,7 +103,7 @@ class _CartScreenState extends State<CartScreen> {
             Padding(
               padding: const EdgeInsets.all(16),
               child: AppButton(
-                label: 'Proceed to Checkout',
+                label: context.l10n('Proceed to Checkout', 'چیک آؤٹ پر جائیں'),
                 onPressed: () => Navigator.of(context).pushNamed('/checkout'),
               ),
             ),

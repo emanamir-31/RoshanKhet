@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import '../../Core/Constants/AppColors.dart';
+import '../../Core/Localization/app_language.dart';
+import '../../Core/Localization/language_toggle_button.dart';
 import '../../Core/Widgets/AppButton.dart';
 import '../Core/Routing/RouteNames.dart';
 
@@ -15,26 +17,35 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final _controller = PageController();
   int _currentPage = 0;
 
-  final _pages = const [
+  List<_OnboardData> _pagesFor(BuildContext context) => [
     _OnboardData(
       icon: Icons.camera_alt_outlined,
-      title: 'Detect Wheat Diseases',
-      description: 'Capture a crop image and receive guidance.',
+      title: context.l10n('Detect Wheat Diseases', 'گندم کی بیماریوں کی شناخت کریں'),
+      description: context.l10n(
+        'Capture a crop image and receive guidance.',
+        'فصل کی تصویر کھینچیں اور فوری رہنمائی حاصل کریں۔',
+      ),
     ),
     _OnboardData(
       icon: Icons.trending_up,
-      title: 'Compare Mandi Rates',
-      description: 'View crop prices across different cities.',
+      title: context.l10n('Compare Mandi Rates', 'منڈی کے نرخوں کا موازنہ کریں'),
+      description: context.l10n(
+        'View crop prices across different cities.',
+        'مختلف شہروں میں فصلوں کے تازہ نرخ دیکھیں۔',
+      ),
     ),
     _OnboardData(
       icon: Icons.storefront_outlined,
-      title: 'Buy and Sell Directly',
-      description: 'Connect farmers and buyers in one marketplace.',
+      title: context.l10n('Buy and Sell Directly', 'براہِ راست خرید و فروخت کریں'),
+      description: context.l10n(
+        'Connect farmers and buyers in one marketplace.',
+        'کسانوں اور خریداروں کو ایک ہی منڈی میں جوڑیں۔',
+      ),
     ),
   ];
 
-  void _next() {
-    if (_currentPage == _pages.length - 1) {
+  void _next(int count) {
+    if (_currentPage == count - 1) {
       Navigator.of(context).pushReplacementNamed(RouteNames.login);
     } else {
       _controller.nextPage(
@@ -46,27 +57,34 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final pages = _pagesFor(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
-            Align(
-              alignment: Alignment.topRight,
-              child: TextButton(
-                onPressed: () => Navigator.of(
-                  context,
-                ).pushReplacementNamed(RouteNames.login),
-                child: const Text('Skip'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const LanguageToggleButton(compact: true),
+                  TextButton(
+                    onPressed: () => Navigator.of(
+                      context,
+                    ).pushReplacementNamed(RouteNames.login),
+                    child: Text(context.l10n('Skip', 'چھوڑیں')),
+                  ),
+                ],
               ),
             ),
             Expanded(
               child: PageView.builder(
                 controller: _controller,
-                itemCount: _pages.length,
+                itemCount: pages.length,
                 onPageChanged: (i) => setState(() => _currentPage = i),
                 itemBuilder: (context, index) {
-                  final page = _pages[index];
+                  final page = pages[index];
                   return Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 32),
                     child: Column(
@@ -108,7 +126,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             SmoothPageIndicator(
               controller: _controller,
-              count: _pages.length,
+              count: pages.length,
               effect: const ExpandingDotsEffect(
                 activeDotColor: AppColors.primary,
                 dotColor: AppColors.border,
@@ -120,10 +138,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: AppButton(
-                label: _currentPage == _pages.length - 1
-                    ? 'Get Started'
-                    : 'Next',
-                onPressed: _next,
+                label: _currentPage == pages.length - 1
+                    ? context.l10n('Get Started', 'شروع کریں')
+                    : context.l10n('Next', 'اگلا'),
+                onPressed: () => _next(pages.length),
               ),
             ),
             const SizedBox(height: 24),

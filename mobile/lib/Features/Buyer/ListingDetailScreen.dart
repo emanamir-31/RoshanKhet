@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
+import '../../Core/Localization/app_language.dart';
 import '../../Core/Widgets/AppButton.dart';
 import 'CartStore.dart';
 
@@ -7,13 +8,13 @@ class ListingDetailScreen extends StatelessWidget {
   final Map<String, dynamic> product;
   const ListingDetailScreen({super.key, required this.product});
 
-  // Dynamic Map ko Map<String, String> mein convert karne ke liye helper method
   Map<String, String> _toStringMap(Map<String, dynamic> map) {
     return map.map((key, value) => MapEntry(key, value?.toString() ?? ''));
   }
 
   @override
   Widget build(BuildContext context) {
+    final unit = context.unitLabel(product['quantity_unit']);
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -43,7 +44,7 @@ class ListingDetailScreen extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'PKR ${product['price']} / ${product['quantity_unit'] ?? ''}',
+                '${context.money(product['price'])} / $unit',
                 style: const TextStyle(
                   fontSize: 18,
                   color: AppColors.accentDark,
@@ -52,7 +53,10 @@ class ListingDetailScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                '${product['quantity']} ${product['quantity_unit'] ?? ''} available',
+                context.l10n(
+                  '${product['quantity']} ${product['quantity_unit'] ?? ''} available',
+                  '${product['quantity']} $unit دستیاب',
+                ),
                 style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
               ),
               const SizedBox(height: 8),
@@ -66,7 +70,10 @@ class ListingDetailScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              const Text('Description', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+              Text(
+                context.l10n('Description', 'تفصیل'),
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+              ),
               const SizedBox(height: 6),
               Text(
                 product['description'] ?? '',
@@ -74,20 +81,22 @@ class ListingDetailScreen extends StatelessWidget {
               ),
               const SizedBox(height: 28),
               AppButton(
-                label: 'Add to Cart',
+                label: context.l10n('Add to Cart', 'ٹوکری میں شامل کریں'),
                 onPressed: () {
-                  CartStore.instance.add(_toStringMap(product)); // Dynamic Map convert kar ke bhej rahe hain
+                  CartStore.instance.add(_toStringMap(product));
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Added to cart')),
+                    SnackBar(
+                      content: Text(context.l10n('Added to cart', 'ٹوکری میں شامل کر دیا گیا')),
+                    ),
                   );
                 },
               ),
               const SizedBox(height: 12),
               AppButton(
-                label: 'Buy Now',
+                label: context.l10n('Buy Now', 'ابھی خریدیں'),
                 isOutlined: true,
                 onPressed: () {
-                  CartStore.instance.add(_toStringMap(product)); // Dynamic Map convert kar ke bhej rahe hain
+                  CartStore.instance.add(_toStringMap(product));
                   Navigator.of(context).pushNamed('/checkout');
                 },
               ),

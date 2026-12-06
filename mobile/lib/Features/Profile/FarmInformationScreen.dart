@@ -1,3 +1,5 @@
+import '../../Core/Localization/app_language.dart';
+import '../../Core/Localization/app_strings.dart';
 import '../../Core/Validation/input_validators.dart';
 import '../../Core/Widgets/pakistan_location_fields.dart';
 import 'package:flutter/material.dart';
@@ -96,7 +98,7 @@ class _FarmInformationScreenState extends State<FarmInformationScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
-        title: const Text('Farm Information'),
+        title: Text(context.l10n('Farm Information', 'فارم کی معلومات')),
       ),
       body: _isLoading
           ? const AppLoader()
@@ -110,6 +112,7 @@ class _FarmInformationScreenState extends State<FarmInformationScreen> {
   }
 
   Widget _buildList() {
+    final isUrdu = context.isUrdu;
     return ListView(
       children: [
         ..._farms.map(
@@ -117,14 +120,14 @@ class _FarmInformationScreenState extends State<FarmInformationScreen> {
             child: ListTile(
               title: Text(f['name'] ?? ''),
               subtitle: Text(
-                '${f['area']} ${f['area_unit']} · ${f['city']}, ${f['province']}',
+                '${f['area']} ${AppStrings.areaUnit(f['area_unit']?.toString() ?? '', isUrdu: isUrdu)} · ${f['city']}, ${AppStrings.province(f['province']?.toString() ?? '', isUrdu: isUrdu)}',
               ),
             ),
           ),
         ),
         const SizedBox(height: 16),
         AppButton(
-          label: 'Add Another Farm',
+          label: context.l10n('Add Another Farm', 'مزید فارم شامل کریں'),
           isOutlined: true,
           onPressed: () => setState(() => _showForm = true),
         ),
@@ -133,36 +136,40 @@ class _FarmInformationScreenState extends State<FarmInformationScreen> {
   }
 
   Widget _buildForm() {
+    final isUrdu = context.isUrdu;
     return Form(
       key: _formKey,
       autovalidateMode: AutovalidateMode.onUserInteraction,
       child: ListView(
         children: [
-          _field('Farm Name', _nameController),
+          _field(context.l10n('Farm Name', 'فارم کا نام'), _nameController),
           _field(
-            'Area',
+            context.l10n('Area', 'رقبہ'),
             _areaController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
           ),
-          const Text(
-            'Area Unit',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          Text(
+            context.l10n('Area Unit', 'رقبے کی اکائی'),
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 6),
           DropdownButtonFormField<String>(
             initialValue: _areaUnit,
-            items: const [
-              DropdownMenuItem(value: 'ACRE', child: Text('Acre')),
-              DropdownMenuItem(value: 'HECTARE', child: Text('Hectare')),
-              DropdownMenuItem(value: 'KANAL', child: Text('Kanal')),
-            ],
+            items: ['ACRE', 'HECTARE', 'KANAL']
+                .map(
+                  (u) => DropdownMenuItem(
+                    value: u,
+                    child: Text(AppStrings.areaUnit(u, isUrdu: isUrdu)),
+                  ),
+                )
+                .toList(),
             onChanged: (v) => setState(() => _areaUnit = v!),
           ),
           const SizedBox(height: 16),
           PakistanLocationFields(province: _provinceController, district: _districtController, city: _cityController, enabled: !_isSaving),
           const SizedBox(height: 20),
           AppButton(
-            label: 'Save Farm',
+            label: context.l10n('Save Farm', 'فارم محفوظ کریں'),
             isLoading: _isSaving,
             onPressed: _submit,
           ),

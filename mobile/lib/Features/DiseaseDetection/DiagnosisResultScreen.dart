@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'scan_image.dart';
 
 import '../../Core/Constants/AppColors.dart';
+import '../../Core/Localization/app_language.dart';
+import '../../Core/Localization/app_strings.dart';
 import '../../Core/Widgets/AppButton.dart';
 import '../../Core/Widgets/AppCard.dart';
 
@@ -58,11 +60,12 @@ class DiagnosisResultScreen extends StatelessWidget {
     final confidence = double.tryParse(
       (diagnosis['confidence'] ?? result['confidence'])?.toString() ?? '',
     );
+    final isUrdu = context.isUrdu;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
-        title: const Text('Diagnosis Result'),
+        title: Text(context.l10n('Diagnosis Result', 'تشخیص کا نتیجہ')),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -87,12 +90,14 @@ class DiagnosisResultScreen extends StatelessWidget {
                   children: [
                     Text(
                       invalidImage
-                          ? 'Invalid or Non-Wheat Image'
+                          ? context.l10n('Invalid or Non-Wheat Image', 'غلط یا غیر گندم کی تصویر')
                           : verificationUnavailable
-                          ? 'Wheat verification unavailable'
+                          ? context.l10n('Wheat verification unavailable', 'گندم کی تصدیق دستیاب نہیں')
                           : uncertain
-                          ? 'Unable to Identify Disease'
-                          : (diagnosisName ?? 'Diagnosis unavailable'),
+                          ? context.l10n('Unable to Identify Disease', 'بیماری کی شناخت نہیں ہو سکی')
+                          : (diagnosisName == null
+                              ? context.l10n('Diagnosis unavailable', 'تشخیص دستیاب نہیں')
+                              : AppStrings.diseaseName(diagnosisName, isUrdu: isUrdu)),
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -101,21 +106,36 @@ class DiagnosisResultScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       diagnosed
-                          ? 'AI-generated prediction. This result may be inaccurate and is not a confirmed diagnosis. Verify symptoms before making treatment decisions.'
-                          : result['message']?.toString() ??
+                          ? context.l10n(
+                              'AI-generated prediction. This result may be inaccurate and is not a confirmed diagnosis. Verify symptoms before making treatment decisions.',
+                              'مصنوعی ذہانت کا اندازہ۔ یہ نتیجہ حتمی تشخیص نہیں ہے اور غلط بھی ہو سکتا ہے۔ علاج سے پہلے علامات کی تصدیق ضرور کریں۔',
+                            )
+                          : (result['message']?.toString() ??
                                 (verificationUnavailable
-                                    ? 'Wheat verification is currently unavailable. A diagnosis cannot be provided until this service is available.'
+                                    ? context.l10n(
+                                        'Wheat verification is currently unavailable. A diagnosis cannot be provided until this service is available.',
+                                        'گندم کی تصدیق اس وقت دستیاب نہیں ہے۔ جب تک یہ سروس دستیاب نہ ہو تشخیص فراہم نہیں کی جا سکتی۔',
+                                      )
                                     : invalidImage
-                                    ? "This image doesn't appear suitable for wheat disease detection. Please take a clear photo of the wheat plant or affected leaf."
-                                    : "We couldn't confidently identify the wheat condition. Please take another clear close-up photo of the affected area."),
+                                    ? context.l10n(
+                                        "This image doesn't appear suitable for wheat disease detection. Please take a clear photo of the wheat plant or affected leaf.",
+                                        'یہ تصویر گندم کی بیماری کی شناخت کے لیے موزوں نہیں لگتی۔ براہ کرم گندم کے پودے یا متاثرہ پتے کی صاف تصویر لیں۔',
+                                      )
+                                    : context.l10n(
+                                        "We couldn't confidently identify the wheat condition. Please take another clear close-up photo of the affected area.",
+                                        'ہم گندم کی حالت کی یقینی شناخت نہیں کر سکے۔ براہ کرم متاثرہ حصے کی ایک اور صاف اور قریبی تصویر لیں۔',
+                                      ))),
                       style: const TextStyle(color: AppColors.textSecondary),
                     ),
                     if (uncertain && !verificationUnavailable)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 8),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
                         child: Text(
-                          'Take another clear photo of the affected wheat area.',
-                          style: TextStyle(color: AppColors.textSecondary),
+                          context.l10n(
+                            'Take another clear photo of the affected wheat area.',
+                            'گندم کے متاثرہ حصے کی ایک اور صاف تصویر لیں۔',
+                          ),
+                          style: const TextStyle(color: AppColors.textSecondary),
                         ),
                       ),
                     if (diagnosed &&
@@ -126,15 +146,21 @@ class DiagnosisResultScreen extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
-                          'Confidence: ${(confidence * 100).toStringAsFixed(1)}%',
+                          context.l10n(
+                            'Confidence: ${(confidence * 100).toStringAsFixed(1)}%',
+                            'اعتماد: ${(confidence * 100).toStringAsFixed(1)}%',
+                          ),
                         ),
                       ),
                     if (diagnosed)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 4),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
                         child: Text(
-                          'A high confidence score does not guarantee correctness.',
-                          style: TextStyle(
+                          context.l10n(
+                            'A high confidence score does not guarantee correctness.',
+                            'اعتماد کا زیادہ فیصد درستگی کی ضمانت نہیں دیتا۔',
+                          ),
+                          style: const TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 12,
                           ),
@@ -149,9 +175,9 @@ class DiagnosisResultScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Top possibilities',
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                      Text(
+                        context.l10n('Top possibilities', 'ممکنہ امکانات'),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 8),
                       ...alternatives.map((item) {
@@ -161,8 +187,9 @@ class DiagnosisResultScreen extends StatelessWidget {
                               value['confidence']?.toString() ?? '',
                             ) ??
                             0;
+                        final rawName = (value['name'] ?? value['class'])?.toString();
                         return Text(
-                          '${value['name'] ?? value['class']}: ${(score * 100).toStringAsFixed(1)}%',
+                          '${AppStrings.diseaseName(rawName, isUrdu: isUrdu)}: ${(score * 100).toStringAsFixed(1)}%',
                         );
                       }),
                     ],
@@ -171,15 +198,15 @@ class DiagnosisResultScreen extends StatelessWidget {
               ],
               if (diagnosed && recommendation.isNotEmpty) ...[
                 const SizedBox(height: 14),
-                _section('Management', recommendation['management']),
-                _section('Prevention', recommendation['prevention']),
-                _section('Treatment guidance', recommendation['treatment']),
+                _section(context, context.l10n('Management', 'بندوبست / انتظام'), recommendation['management']),
+                _section(context, context.l10n('Prevention', 'بچاؤ / احتیاط'), recommendation['prevention']),
+                _section(context, context.l10n('Treatment guidance', 'علاج کی رہنمائی'), recommendation['treatment']),
               ],
               const SizedBox(height: 18),
               AppButton(
                 label: diagnosed || verificationUnavailable
-                    ? 'Done'
-                    : 'Try Again',
+                    ? context.l10n('Done', 'مکمل')
+                    : context.l10n('Try Again', 'دوبارہ کوشش کریں'),
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ],
@@ -189,7 +216,7 @@ class DiagnosisResultScreen extends StatelessWidget {
     );
   }
 
-  Widget _section(String title, dynamic body) => Padding(
+  Widget _section(BuildContext context, String title, dynamic body) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: AppCard(
       child: Column(
@@ -197,7 +224,7 @@ class DiagnosisResultScreen extends StatelessWidget {
         children: [
           Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 6),
-          Text(body?.toString() ?? 'No guidance available.'),
+          Text(body?.toString() ?? context.l10n('No guidance available.', 'کوئی رہنمائی دستیاب نہیں ہے۔')),
         ],
       ),
     ),

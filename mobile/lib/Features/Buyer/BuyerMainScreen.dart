@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
+import '../../Core/Localization/app_language.dart';
 import 'BuyerHomeScreen.dart';
 import 'BuyerMarketplaceScreen.dart';
 import 'CartScreen.dart';
@@ -44,26 +45,26 @@ class BuyerMainScreenState extends State<BuyerMainScreen> {
         backgroundColor: AppColors.primary,
         selectedItemColor: AppColors.accent,
         unselectedItemColor: Colors.white70,
-        items: const [
+        items: [
           BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            label: 'Home',
+            icon: const Icon(Icons.home_outlined),
+            label: context.l10n('Home', 'ہوم'),
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.storefront_outlined),
-            label: 'Marketplace',
+            icon: const Icon(Icons.storefront_outlined),
+            label: context.l10n('Marketplace', 'مارکیٹ پلیس'),
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.shopping_cart_outlined),
-            label: 'Cart',
+            icon: const Icon(Icons.shopping_cart_outlined),
+            label: context.l10n('Cart', 'ٹوکری'),
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.receipt_long_outlined),
-            label: 'Orders',
+            icon: const Icon(Icons.receipt_long_outlined),
+            label: context.l10n('Orders', 'آرڈرز'),
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline),
-            label: 'Profile',
+            icon: const Icon(Icons.person_outline),
+            label: context.l10n('Profile', 'پروفائل'),
           ),
         ],
       ),

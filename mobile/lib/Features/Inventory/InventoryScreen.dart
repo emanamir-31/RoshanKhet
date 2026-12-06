@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../Core/Localization/app_language.dart';
+import '../../Core/Localization/app_strings.dart';
+import '../../Core/Localization/language_toggle_button.dart';
 import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppCard.dart';
@@ -50,7 +53,16 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Inventory')),
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        title: Text(context.l10n('Inventory', 'اسٹاک / انوینٹری')),
+        actions: const [
+          Padding(
+            padding: EdgeInsetsDirectional.only(end: 12),
+            child: Center(child: LanguageToggleButton(compact: true)),
+          ),
+        ],
+      ),
       body: _isLoading
           ? const AppLoader()
           : _error != null
@@ -63,16 +75,22 @@ class _InventoryScreenState extends State<InventoryScreen> {
           children: [
             Row(
               children: [
-                Expanded(child: _statCard('${_items.length}', 'Total Items', AppColors.primary)),
+                Expanded(child: _statCard('${_items.length}', context.l10n('Total Items', 'کل اشیاء'), AppColors.primary)),
                 const SizedBox(width: 10),
-                Expanded(child: _statCard('$lowStockCount', 'Low Stock', AppColors.error)),
+                Expanded(child: _statCard('$lowStockCount', context.l10n('Low Stock', 'کم اسٹاک'), AppColors.error)),
               ],
             ),
             const SizedBox(height: 20),
-            const Text('All Items', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+            Text(
+              context.l10n('All Items', 'تمام اشیاء'),
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 10),
             if (_items.isEmpty)
-              const AppEmptyState(icon: Icons.inventory_2_outlined, title: 'No inventory items yet')
+              AppEmptyState(
+                icon: Icons.inventory_2_outlined,
+                title: context.l10n('No inventory items yet', 'ابھی اسٹاک میں کوئی چیز نہیں ہے'),
+              )
             else
               ..._items.map((item) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
@@ -90,17 +108,25 @@ class _InventoryScreenState extends State<InventoryScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(item['name'] ?? '', style: const TextStyle(fontWeight: FontWeight.w600)),
-                            Text(item['item_type'] ?? '', style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                            Text(
+                              AppStrings.category(item['item_type']?.toString() ?? '', isUrdu: context.isUrdu),
+                              style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                            ),
                           ],
                         ),
                       ),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text('${item['quantity']} ${item['unit'] ?? ''}',
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                          Text(
+                            '${item['quantity']} ${context.unitLabel(item['unit'])}',
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                          ),
                           if (_isLow(item))
-                            const Text('Low Stock', style: TextStyle(fontSize: 10, color: AppColors.error)),
+                            Text(
+                              context.l10n('Low Stock', 'کم اسٹاک'),
+                              style: const TextStyle(fontSize: 10, color: AppColors.error),
+                            ),
                         ],
                       ),
                     ],

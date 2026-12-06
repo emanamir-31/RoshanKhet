@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../Core/Localization/app_language.dart';
+import '../../Core/Localization/app_strings.dart';
+import '../../Core/Localization/language_toggle_button.dart';
 import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppStatusChip.dart';
@@ -52,15 +55,28 @@ class _OrderListScreenState extends State<OrderListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isUrdu = context.isUrdu;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(backgroundColor: AppColors.background, title: const Text('My Orders')),
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        title: Text(context.l10n('My Orders', 'میرے آرڈرز')),
+        actions: const [
+          Padding(
+            padding: EdgeInsetsDirectional.only(end: 12),
+            child: Center(child: LanguageToggleButton(compact: true)),
+          ),
+        ],
+      ),
       body: _isLoading
           ? const AppLoader()
           : _error != null
           ? AppErrorState(message: _error!, onRetry: _load)
           : _orders.isEmpty
-          ? const AppEmptyState(icon: Icons.receipt_long_outlined, title: 'No orders yet')
+          ? AppEmptyState(
+              icon: Icons.receipt_long_outlined,
+              title: context.l10n('No orders yet', 'ابھی کوئی آرڈر نہیں ہے'),
+            )
           : RefreshIndicator(
         onRefresh: _load,
         child: ListView.separated(
@@ -76,7 +92,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
                 await Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => OrderDetailScreen(order: order)),
                 );
-                _load(); // wapis aane pe refresh (agar cancel hui ho to)
+                _load();
               },
               child: Container(
                 padding: const EdgeInsets.all(14),
@@ -94,15 +110,23 @@ class _OrderListScreenState extends State<OrderListScreen> {
                           Text('#${(order['public_id'] ?? '').toString().substring(0, 8)}',
                               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                           const SizedBox(height: 4),
-                          Text('Qty: ${order['quantity']} · PKR ${order['unit_price']}/unit',
-                              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                          Text(
+                            context.l10n(
+                              'Qty: ${order['quantity']} · PKR ${order['unit_price']}/unit',
+                              'مقدار: ${order['quantity']} · ${context.money(order['unit_price'])}/اکائی',
+                            ),
+                            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                          ),
                           const SizedBox(height: 4),
-                          Text('PKR ${order['total_amount']}',
+                          Text(context.money(order['total_amount']),
                               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                         ],
                       ),
                     ),
-                    AppStatusChip(label: status, type: _typeFor(status)),
+                    AppStatusChip(
+                      label: AppStrings.orderStatus(status, isUrdu: isUrdu),
+                      type: _typeFor(status),
+                    ),
                   ],
                 ),
               ),

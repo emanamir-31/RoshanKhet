@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
+import '../../Core/Localization/app_language.dart';
 import '../../Core/Network/NotificationService.dart';
 
 class NotificationSettingsScreen extends StatefulWidget {
@@ -42,7 +43,37 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
         _isLoading = false;
       });
     } catch (e) {
-      if (mounted) setState(() { _error = 'Could not load notification settings.'; _isLoading = false; });
+      if (mounted) {
+        setState(() {
+          _error = AppLanguageController.instance.isUrdu
+              ? 'اطلاعات کی ترتیبات لوڈ نہیں ہو سکیں۔'
+              : 'Could not load notification settings.';
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  String _labelFor(BuildContext context, String key) {
+    switch (key) {
+      case 'order_notifications':
+        return context.l10n('Orders', 'آرڈرز');
+      case 'payment_notifications':
+        return context.l10n('Payments', 'ادائیگیاں');
+      case 'price_notifications':
+        return context.l10n('Mandi Rates', 'منڈی کے نرخ');
+      case 'disease_alert_notifications':
+        return context.l10n('Disease Alerts', 'بیماری کے انتباہات');
+      case 'inventory_notifications':
+        return context.l10n('Inventory', 'اسٹاک / انوینٹری');
+      case 'community_notifications':
+        return context.l10n('Community', 'کمیونٹی');
+      case 'weather_notifications':
+        return context.l10n('Weather', 'موسم');
+      case 'push_enabled':
+        return context.l10n('Push Notifications', 'پش اطلاعات');
+      default:
+        return _labels[key] ?? key;
     }
   }
 
@@ -55,7 +86,11 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     } catch (_) {
       if (!mounted) return;
       setState(() => _prefs[key] = previous);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Update failed, try again')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n('Update failed, try again', 'اپڈیٹ ناکام ہو گئی، دوبارہ کوشش کریں')),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _saving.remove(key));
     }
@@ -65,16 +100,32 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Notification Settings')),
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        title: Text(context.l10n('Notification Settings', 'اطلاعات کی ترتیبات')),
+      ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : _error != null ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(_error!), TextButton(onPressed: _load, child: const Text('Retry'))])) : ListView(
-        children: _labels.entries.map((e) {
+          : _error != null
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(_error!),
+                  TextButton(
+                    onPressed: _load,
+                    child: Text(context.l10n('Retry', 'دوبارہ کوشش کریں')),
+                  ),
+                ],
+              ),
+            )
+          : ListView(
+        children: _labels.keys.map((key) {
           return SwitchListTile(
-            title: Text(e.value, style: const TextStyle(fontSize: 14)),
-            value: _prefs[e.key] ?? true,
+            title: Text(_labelFor(context, key), style: const TextStyle(fontSize: 14)),
+            value: _prefs[key] ?? true,
             activeThumbColor: AppColors.primary,
-            onChanged: _saving.contains(e.key) ? null : (v) => _toggle(e.key, v),
+            onChanged: _saving.contains(key) ? null : (v) => _toggle(key, v),
           );
         }).toList(),
       ),

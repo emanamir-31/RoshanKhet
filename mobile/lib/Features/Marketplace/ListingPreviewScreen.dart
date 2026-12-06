@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
+import '../../Core/Localization/app_language.dart';
 import '../../Core/Widgets/AppButton.dart';
 import 'ListingStatusScreen.dart';
 
@@ -21,7 +22,10 @@ class ListingPreviewScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Preview')),
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        title: Text(context.l10n('Preview', 'پیش منظر')),
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20),
@@ -34,8 +38,10 @@ class ListingPreviewScreen extends StatelessWidget {
                 child: const Icon(Icons.image, size: 48, color: AppColors.primary),
               ),
               const SizedBox(height: 20),
-              Text(name.isEmpty ? 'Product Name' : name,
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              Text(
+                name.isEmpty ? context.l10n('Product Name', 'مصنوعات کا نام') : name,
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 6),
               Text(price, style: const TextStyle(fontSize: 16, color: AppColors.accentDark, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
@@ -46,11 +52,13 @@ class ListingPreviewScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              Text(description.isEmpty ? 'No description added.' : description,
-                  style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4)),
+              Text(
+                description.isEmpty ? context.l10n('No description added.', 'کوئی تفصیل شامل نہیں کی گئی۔') : description,
+                style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
+              ),
               const Spacer(),
               AppButton(
-                label: 'Submit for Approval',
+                label: context.l10n('Submit for Approval', 'منظوری کے لیے جمع کروائیں'),
                 onPressed: () {
                   Navigator.of(context).pushReplacement(
                     MaterialPageRoute(

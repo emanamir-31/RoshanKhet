@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
+import '../../Core/Localization/app_language.dart';
 import '../../Core/Widgets/AppCard.dart';
 
 class CityComparisonScreen extends StatelessWidget {
@@ -8,21 +9,27 @@ class CityComparisonScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rates = const [
-      {'city': 'Faisalabad', 'price': 3900},
-      {'city': 'Islamabad', 'price': 3950},
-      {'city': 'Rawalpindi', 'price': 4020},
-      {'city': 'Lahore', 'price': 3880}, // lowest — best for buyer
+      {'city': 'Faisalabad', 'cityUr': 'فیصل آباد', 'price': 3900},
+      {'city': 'Islamabad', 'cityUr': 'اسلام آباد', 'price': 3950},
+      {'city': 'Rawalpindi', 'cityUr': 'راولپنڈی', 'price': 4020},
+      {'city': 'Lahore', 'cityUr': 'لاہور', 'price': 3880},
     ]..sort((a, b) => (a['price'] as int).compareTo(b['price'] as int));
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Compare Cities')),
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        title: Text(context.l10n('Compare Cities', 'شہروں کا موازنہ')),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('Wheat Rates', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              context.l10n('Wheat Rates', 'گندم کے نرخ'),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             Expanded(
               child: ListView.separated(
@@ -39,18 +46,22 @@ class CityComparisonScreen extends StatelessWidget {
                           children: [
                             if (isBest)
                               const Padding(
-                                padding: EdgeInsets.only(right: 8),
+                                padding: EdgeInsetsDirectional.only(end: 8),
                                 child: Icon(Icons.star, color: AppColors.accent, size: 18),
                               ),
-                            Text(r['city'] as String,
-                                style: TextStyle(fontWeight: isBest ? FontWeight.bold : FontWeight.w500)),
+                            Text(
+                              context.l10n(r['city'] as String, r['cityUr'] as String),
+                              style: TextStyle(fontWeight: isBest ? FontWeight.bold : FontWeight.w500),
+                            ),
                           ],
                         ),
-                        Text('PKR ${r['price']}',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: isBest ? AppColors.success : AppColors.textPrimary,
-                            )),
+                        Text(
+                          context.money(r['price']),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: isBest ? AppColors.success : AppColors.textPrimary,
+                          ),
+                        ),
                       ],
                     ),
                   );

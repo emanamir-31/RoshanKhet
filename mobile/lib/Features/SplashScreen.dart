@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../Core/Constants/AppColors.dart';
+import '../Core/Localization/app_language.dart';
 import '../Core/Network/ApiClient.dart';
 import '../Core/Network/ProfileService.dart';
 import '../Core/Routing/RouteNames.dart';
@@ -100,9 +101,9 @@ class _SplashScreenState extends State<SplashScreen> {
               fit: BoxFit.cover,
             ),
             const SizedBox(height: 50),
-            const Text(
-              'Roshan Khet',
-              style: TextStyle(
+            Text(
+              context.l10n('Roshan Khet', 'روشن کھیت'),
+              style: const TextStyle(
                 color: Color(0xFF0F2E22),
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
@@ -112,19 +113,22 @@ class _SplashScreenState extends State<SplashScreen> {
             if (_checking)
               const CircularProgressIndicator(color: AppColors.primary)
             else if (_serverUnavailable) ...[
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 32),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 32),
                 child: Text(
-                  'The RoshanKhet server is unavailable. Start the backend and try again.',
+                  context.l10n(
+                    'The RoshanKhet server is unavailable. Start the backend and try again.',
+                    'روشن کھیت سرور دستیاب نہیں ہے۔ بیک اینڈ شروع کریں اور دوبارہ کوشش کریں۔',
+                  ),
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.textSecondary),
+                  style: const TextStyle(color: AppColors.textSecondary),
                 ),
               ),
               const SizedBox(height: 16),
               FilledButton.icon(
                 onPressed: _checkServer,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Retry connection'),
+                label: Text(context.l10n('Retry connection', 'دوبارہ رابطہ کریں')),
               ),
             ],
           ],

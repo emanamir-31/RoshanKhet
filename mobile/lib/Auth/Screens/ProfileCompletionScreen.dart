@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
+import '../../Core/Localization/app_language.dart';
+import '../../Core/Localization/app_strings.dart';
+import '../../Core/Localization/language_toggle_button.dart';
 import '../../Core/Widgets/AppButton.dart';
 import '../../Core/Routing/RouteNames.dart';
 import '../../Core/Network/ProfileService.dart';
@@ -55,7 +58,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
         _profileSaved = true;
         final savedRole = (savedProfile['role'] as String?)?.toLowerCase();
         if (savedRole != null && savedRole.isNotEmpty) {
-          roleToContinue = savedRole!;
+          roleToContinue = savedRole;
           if (roleToContinue != _role) {
             if (roleToContinue == 'farmer' || roleToContinue == 'buyer') {
               setState(() => _role = roleToContinue);
@@ -63,15 +66,17 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
             await showDialog<void>(
               context: context,
               builder: (context) => AlertDialog(
-                title: const Text('Using your existing account role'),
+                title: Text(context.l10n('Using your existing account role', 'آپ کے موجودہ اکاؤنٹ کا کردار استعمال ہو رہا ہے')),
                 content: Text(
-                  'This account is registered as ${roleToContinue[0].toUpperCase()}${roleToContinue.substring(1)}. '
-                  'Your existing role is kept, so we’ll continue to the matching home screen.',
+                  context.l10n(
+                    'This account is registered as ${roleToContinue[0].toUpperCase()}${roleToContinue.substring(1)}. Your existing role is kept, so we’ll continue to the matching home screen.',
+                    'یہ اکاؤنٹ بطور ${AppStrings.role(roleToContinue, isUrdu: true)} رجسٹرڈ ہے۔ آپ کا موجودہ کردار برقرار رکھا گیا ہے، اس لیے ہم متعلقہ ہوم اسکرین پر جائیں گے۔',
+                  ),
                 ),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Continue'),
+                    child: Text(context.l10n('Continue', 'جاری رکھیں')),
                   ),
                 ],
               ),
@@ -98,7 +103,16 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: AppColors.background,
-    appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Complete Your Profile')),
+    appBar: AppBar(
+      backgroundColor: AppColors.background,
+      title: Text(context.l10n('Complete Your Profile', 'اپنی پروفائل مکمل کریں')),
+      actions: const [
+        Padding(
+          padding: EdgeInsetsDirectional.only(end: 12),
+          child: Center(child: LanguageToggleButton(compact: true)),
+        ),
+      ],
+    ),
     body: SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -114,7 +128,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                   child: Icon(Icons.person, size: 48, color: AppColors.primary),
                 ),
                 Positioned(bottom: 0, right: 0, child: Tooltip(
-                  message: 'Profile photos are not available yet',
+                  message: context.l10n('Profile photos are not available yet', 'پروفائل تصاویر ابھی دستیاب نہیں ہیں'),
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: const BoxDecoration(color: AppColors.accent, shape: BoxShape.circle),
@@ -125,12 +139,12 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
               const SizedBox(height: 28),
               DropdownButtonFormField<String>(
                 initialValue: _role,
-                decoration: const InputDecoration(labelText: 'Role'),
-                items: const [
-                  DropdownMenuItem(value: 'farmer', child: Text('Farmer')),
-                  DropdownMenuItem(value: 'buyer', child: Text('Buyer')),
+                decoration: InputDecoration(labelText: context.l10n('Role', 'کردار')),
+                items: [
+                  DropdownMenuItem(value: 'farmer', child: Text(context.l10n('Farmer', 'کسان'))),
+                  DropdownMenuItem(value: 'buyer', child: Text(context.l10n('Buyer', 'خریدار'))),
                 ],
-                validator: (value) => value == null ? 'Select your role' : null,
+                validator: (value) => value == null ? context.l10n('Select your role', 'اپنا کردار منتخب کریں') : null,
                 onChanged: _isSaving || _profileSaved ? null : (value) => setState(() => _role = value),
               ),
               const SizedBox(height: 16),
@@ -139,7 +153,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                   controller: _name, enabled: !_isSaving && !_profileSaved, maxLength: 50,
                   textInputAction: TextInputAction.next,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(labelText: 'Full Name'),
+                  decoration: InputDecoration(labelText: context.l10n('Full Name', 'پورا نام')),
                   validator: InputValidators.fullName,
                 ),
                 const SizedBox(height: 16),
@@ -148,7 +162,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                 TextFormField(
                   controller: _phone, enabled: !_isSaving && !_profileSaved, maxLength: 13,
                   keyboardType: TextInputType.phone, textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(labelText: 'Phone Number', hintText: '03XXXXXXXXX'),
+                  decoration: InputDecoration(labelText: context.l10n('Phone Number', 'فون نمبر'), hintText: '03XXXXXXXXX'),
                   validator: InputValidators.phone,
                 ),
                 const SizedBox(height: 16),
@@ -157,16 +171,19 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                 TextFormField(
                   controller: _farmName, enabled: !_isSaving, maxLength: 150,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(labelText: 'Farm Name (optional)'),
+                  decoration: InputDecoration(labelText: context.l10n('Farm Name (optional)', 'فارم کا نام (اختیاری)')),
                   validator: (value) => _farmSize.text.trim().isNotEmpty
                       ? InputValidators.requiredText(value, max: 150)
                       : InputValidators.optionalText(value, max: 150),
                 ),
                 const SizedBox(height: 16),
               ] else if (_role == 'buyer') ...[
-                const TextField(
+                TextField(
                   enabled: false,
-                  decoration: InputDecoration(labelText: 'Business Name', hintText: 'Not available yet'),
+                  decoration: InputDecoration(
+                    labelText: context.l10n('Business Name', 'کاروبار کا نام'),
+                    hintText: context.l10n('Not available yet', 'ابھی دستیاب نہیں'),
+                  ),
                 ),
                 const SizedBox(height: 16),
               ],
@@ -179,18 +196,21 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                   controller: _farmSize, enabled: !_isSaving, maxLength: 10,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   textInputAction: TextInputAction.done,
-                  decoration: const InputDecoration(labelText: 'Farm Size (acres, optional)'),
+                  decoration: InputDecoration(labelText: context.l10n('Farm Size (acres, optional)', 'فارم کا رقبہ (ایکڑ، اختیاری)')),
                   validator: (value) => (value?.trim().isEmpty ?? true) && _farmName.text.trim().isEmpty
                       ? null : InputValidators.decimal(value, max: 1000000),
                 ),
                 const SizedBox(height: 16),
-                const TextField(
+                TextField(
                   enabled: false,
-                  decoration: InputDecoration(labelText: 'Main Crops', hintText: 'Not available yet'),
+                  decoration: InputDecoration(
+                    labelText: context.l10n('Main Crops', 'اہم فصلیں'),
+                    hintText: context.l10n('Not available yet', 'ابھی دستیاب نہیں'),
+                  ),
                 ),
               ],
               const SizedBox(height: 28),
-              AppButton(label: 'Save & Continue', onPressed: _handleSave, isLoading: _isSaving),
+              AppButton(label: context.l10n('Save & Continue', 'محفوظ کریں اور جاری رکھیں'), onPressed: _handleSave, isLoading: _isSaving),
             ],
           ),
         ),

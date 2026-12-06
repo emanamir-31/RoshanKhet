@@ -1,3 +1,5 @@
+import '../../Core/Localization/app_language.dart';
+import '../../Core/Localization/app_strings.dart';
 import '../../Core/Validation/input_validators.dart';
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
@@ -59,7 +61,10 @@ class _AddInventoryScreenState extends State<AddInventoryScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Add Inventory Item')),
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        title: Text(context.l10n('Add Inventory Item', 'اسٹاک میں چیز شامل کریں')),
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20),
@@ -68,43 +73,60 @@ class _AddInventoryScreenState extends State<AddInventoryScreen> {
             autovalidateMode: AutovalidateMode.onUserInteraction,
             child: ListView(
               children: [
-                const Text('Category', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                Text(context.l10n('Category', 'زمرہ'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   initialValue: _itemType,
-                  items: _types.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value))).toList(),
+                  items: _types.keys
+                      .map(
+                        (key) => DropdownMenuItem(
+                          value: key,
+                          child: Text(AppStrings.category(key, isUrdu: context.isUrdu)),
+                        ),
+                      )
+                      .toList(),
                   onChanged: (v) => setState(() => _itemType = v!),
                 ),
                 const SizedBox(height: 16),
-                const Text('Item Name', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                Text(context.l10n('Item Name', 'چیز کا نام'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _nameController,
                   maxLength: 150,
-                  decoration: const InputDecoration(hintText: 'e.g. Wheat Seeds'),
+                  decoration: InputDecoration(
+                    hintText: context.l10n('e.g. Wheat Seeds', 'مثلاً گندم کے بیج'),
+                  ),
                   validator: (v) => InputValidators.requiredText(v, max: 150),
                 ),
                 const SizedBox(height: 16),
-                const Text('Quantity', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                Text(context.l10n('Quantity', 'مقدار'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _qtyController,
                   maxLength: 20,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(hintText: 'e.g. 100'),
+                  decoration: InputDecoration(
+                    hintText: context.l10n('e.g. 100', 'مثلاً 100'),
+                  ),
                   validator: (v) => InputValidators.decimal(v, max: 100000000),
                 ),
                 const SizedBox(height: 16),
-                const Text('Unit', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                Text(context.l10n('Unit', 'اکائی'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _unitController,
                   maxLength: 30,
-                  decoration: const InputDecoration(hintText: 'e.g. kg, bags'),
+                  decoration: InputDecoration(
+                    hintText: context.l10n('e.g. kg, bags', 'مثلاً کلوگرام، بوری'),
+                  ),
                   validator: (v) => InputValidators.requiredText(v, max: 30),
                 ),
                 const SizedBox(height: 28),
-                AppButton(label: 'Save Item', isLoading: _isSaving, onPressed: _submit),
+                AppButton(
+                  label: context.l10n('Save Item', 'محفوظ کریں'),
+                  isLoading: _isSaving,
+                  onPressed: _submit,
+                ),
               ],
             ),
           ),

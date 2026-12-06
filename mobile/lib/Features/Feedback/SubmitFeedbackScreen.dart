@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../Core/Localization/app_language.dart';
 import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
@@ -41,15 +42,20 @@ class _SubmitFeedbackScreenState extends State<SubmitFeedbackScreen> {
         context: context,
         barrierDismissible: false,
         builder: (_) => AlertDialog(
-          title: const Text('Thank You'),
-          content: const Text('Your feedback has been submitted successfully.'),
+          title: Text(context.l10n('Thank You', 'شکریہ')),
+          content: Text(
+            context.l10n(
+              'Your feedback has been submitted successfully.',
+              'آپ کی رائے کامیابی سے جمع ہو گئی ہے۔',
+            ),
+          ),
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.pop(context);
                 Navigator.pop(context);
               },
-              child: const Text('OK'),
+              child: Text(context.l10n('OK', 'ٹھیک ہے')),
             ),
           ],
         ),
@@ -70,11 +76,27 @@ class _SubmitFeedbackScreenState extends State<SubmitFeedbackScreen> {
     super.dispose();
   }
 
+  String _categoryLabel(BuildContext context, String key) {
+    switch (key) {
+      case 'COMPLAINT':
+        return context.l10n('Complaint', 'شکایت');
+      case 'SUGGESTION':
+        return context.l10n('Suggestion', 'تجویز');
+      case 'OTHER':
+        return context.l10n('Other', 'دیگر');
+      default:
+        return _categories[key] ?? key;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Submit Feedback')),
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        title: Text(context.l10n('Submit Feedback', 'رائے جمع کروائیں')),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Form(
@@ -82,43 +104,47 @@ class _SubmitFeedbackScreenState extends State<SubmitFeedbackScreen> {
           autovalidateMode: AutovalidateMode.onUserInteraction,
           child: ListView(
           children: [
-            const Text('Category', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            Text(context.l10n('Category', 'زمرہ'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8, runSpacing: 8,
-              children: _categories.entries.map((e) {
-                final selected = e.key == _category;
+              children: _categories.keys.map((key) {
+                final selected = key == _category;
                 return ChoiceChip(
-                  label: Text(e.value, style: const TextStyle(fontSize: 12)),
+                  label: Text(_categoryLabel(context, key), style: const TextStyle(fontSize: 12)),
                   selected: selected,
-                  onSelected: (_) => setState(() => _category = e.key),
+                  onSelected: (_) => setState(() => _category = key),
                   selectedColor: AppColors.primary,
                   labelStyle: TextStyle(color: selected ? Colors.white : AppColors.textPrimary),
                 );
               }).toList(),
             ),
             const SizedBox(height: 20),
-            const Text('Subject', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            Text(context.l10n('Subject', 'موضوع'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             TextFormField(
               controller: _subjectController,
               textInputAction: TextInputAction.next,
               validator: (value) => InputValidators.requiredText(value, min: 3, max: 180),
               maxLength: 180,
-              decoration: const InputDecoration(hintText: 'Brief summary'),
+              decoration: InputDecoration(
+                hintText: context.l10n('Brief summary', 'مختصر خلاصہ'),
+              ),
             ),
             const SizedBox(height: 16),
-            const Text('Message', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            Text(context.l10n('Message', 'پیغام'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             TextFormField(
               controller: _messageController,
               validator: (value) => InputValidators.requiredText(value, min: 3, max: 5000),
               maxLength: 5000,
               maxLines: 6,
-              decoration: const InputDecoration(hintText: 'Describe your feedback...'),
+              decoration: InputDecoration(
+                hintText: context.l10n('Describe your feedback...', 'اپنی رائے تحریر کریں...'),
+              ),
             ),
             const SizedBox(height: 24),
-            AppButton(label: 'Submit', isLoading: _isSaving, onPressed: _submitted ? null : _submit),
+            AppButton(label: context.l10n('Submit', 'جمع کروائیں'), isLoading: _isSaving, onPressed: _submitted ? null : _submit),
           ],
           ),
         ),

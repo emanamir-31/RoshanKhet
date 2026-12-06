@@ -7,6 +7,8 @@ import firebase_admin
 from django.conf import settings
 from django.utils import timezone
 from firebase_admin import auth, credentials
+from google.auth.transport import requests as google_requests
+from google.oauth2 import id_token as google_id_token
 from rest_framework.authentication import (
     BaseAuthentication,
     get_authorization_header,
@@ -95,18 +97,50 @@ def extract_bearer_token(request):
         raise AuthenticationFailed("The Firebase ID token is malformed.", code="invalid_firebase_token") from exc
 
 
+_public_cert_request = None
+
+
+def _verify_with_public_certs(token):
+    global _public_cert_request
+    if _public_cert_request is None:
+        _public_cert_request = google_requests.Request()
+    claims = google_id_token.verify_firebase_token(
+        token,
+        _public_cert_request,
+        audience=settings.FIREBASE_PROJECT_ID or None,
+    )
+    if not isinstance(claims, dict):
+        raise ValueError("Invalid Firebase token payload.")
+    uid = claims.get("uid") or claims.get("user_id") or claims.get("sub")
+    if uid:
+        claims["uid"] = uid
+    return claims
+
+
 def verify_firebase_token(token):
+    use_public_certs = (
+        getattr(settings, "FIREBASE_PUBLIC_CERT_VERIFICATION", False)
+        and settings.DEBUG
+        and not settings.FIREBASE_AUTH_EMULATOR_HOST
+        and not settings.FIREBASE_CREDENTIALS_JSON
+        and not settings.FIREBASE_CREDENTIALS_PATH
+    )
     try:
-        claims = auth.verify_id_token(
-            token,
-            app=_firebase_app(),
-            check_revoked=settings.FIREBASE_CHECK_REVOKED,
-        )
+        if use_public_certs:
+            claims = _verify_with_public_certs(token)
+        else:
+            claims = auth.verify_id_token(
+                token,
+                app=_firebase_app(),
+                check_revoked=settings.FIREBASE_CHECK_REVOKED,
+            )
     except auth.ExpiredIdTokenError as exc:
         raise AuthenticationFailed("The Firebase ID token has expired.", code="firebase_token_expired") from exc
     except auth.RevokedIdTokenError as exc:
         raise AuthenticationFailed("The Firebase ID token has been revoked.", code="firebase_token_revoked") from exc
     except (auth.InvalidIdTokenError, ValueError) as exc:
+        if "expired" in str(exc).lower():
+            raise AuthenticationFailed("The Firebase ID token has expired.", code="firebase_token_expired") from exc
         logger.warning(
             "Firebase rejected token: error=%s project=%s metadata=%s detail=%s",
             type(exc).__name__,

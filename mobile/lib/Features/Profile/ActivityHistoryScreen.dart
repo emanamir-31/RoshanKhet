@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
+import '../../Core/Localization/app_language.dart';
+import '../../Core/Localization/app_strings.dart';
 import '../../Core/Widgets/AppLoader.dart';
 import '../../Core/Widgets/AppErrorState.dart';
 import '../../Core/Validation/input_validators.dart';
@@ -42,19 +44,41 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen> {
     final diagnoses = _activity?['diagnoses'] as List? ?? [];
     final listings = _activity?['listings'] as List? ?? [];
 
+    final isUrdu = context.isUrdu;
     final all = [
-      ...orders.map((o) => ('Order ${o['status'] ?? ''}', 'PKR ${o['total_amount'] ?? ''}', Icons.receipt_long_outlined)),
-      ...diagnoses.map((d) => ('Wheat Scan', '${d['predicted_disease'] ?? 'Pending'}', Icons.camera_alt_outlined)),
-      ...listings.map((l) => ('Listing: ${l['title'] ?? ''}', '${l['status'] ?? ''}', Icons.storefront_outlined)),
+      ...orders.map((o) {
+        final status = AppStrings.orderStatus('${o['status'] ?? ''}', isUrdu: isUrdu);
+        return (
+          context.l10n('Order $status', 'آرڈر $status'),
+          context.money(o['total_amount'] ?? ''),
+          Icons.receipt_long_outlined,
+        );
+      }),
+      ...diagnoses.map((d) => (
+        context.l10n('Wheat Scan', 'گندم کی جانچ'),
+        AppStrings.diseaseName(d['predicted_disease']?.toString(), isUrdu: isUrdu),
+        Icons.camera_alt_outlined,
+      )),
+      ...listings.map((l) => (
+        context.l10n('Listing: ${l['title'] ?? ''}', 'اشتہار: ${l['title'] ?? ''}'),
+        AppStrings.listingStatus('${l['status'] ?? ''}', isUrdu: isUrdu),
+        Icons.storefront_outlined,
+      )),
     ];
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Activity History')),
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        title: Text(context.l10n('Activity History', 'سرگرمیوں کی تاریخ')),
+      ),
       body: _error != null
           ? AppErrorState(message: _error!, onRetry: _load)
           : all.isEmpty
-          ? const AppEmptyState(icon: Icons.history, title: 'No activity yet')
+          ? AppEmptyState(
+              icon: Icons.history,
+              title: context.l10n('No activity yet', 'ابھی کوئی سرگرمی نہیں ہے'),
+            )
           : ListView.separated(
         padding: const EdgeInsets.all(16),
         itemCount: all.length,

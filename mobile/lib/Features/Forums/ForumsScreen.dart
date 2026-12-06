@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../Core/Localization/app_language.dart';
+import '../../Core/Localization/language_toggle_button.dart';
 import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppLoader.dart';
@@ -42,13 +44,26 @@ class _ForumsScreenState extends State<ForumsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Community')),
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        title: Text(context.l10n('Community', 'کمیونٹی')),
+        actions: const [
+          Padding(
+            padding: EdgeInsetsDirectional.only(end: 12),
+            child: Center(child: LanguageToggleButton(compact: true)),
+          ),
+        ],
+      ),
       body: _isLoading
           ? const AppLoader()
           : _error != null
           ? AppErrorState(message: _error!, onRetry: _load)
           : _posts.isEmpty
-          ? const AppEmptyState(icon: Icons.forum_outlined, title: 'No posts yet', message: 'Be the first to share something!')
+          ? AppEmptyState(
+              icon: Icons.forum_outlined,
+              title: context.l10n('No posts yet', 'ابھی کوئی پوسٹ نہیں ہے'),
+              message: context.l10n('Be the first to share something!', 'کچھ شیئر کرنے والے پہلے فرد بنیں!'),
+            )
           : RefreshIndicator(
         onRefresh: _load,
         child: ListView.separated(
@@ -79,7 +94,10 @@ class _ForumsScreenState extends State<ForumsScreen> {
                         const CircleAvatar(radius: 16, backgroundColor: AppColors.primaryLight,
                             child: Icon(Icons.person, size: 18, color: AppColors.primary)),
                         const SizedBox(width: 8),
-                        const Text('Community Member', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                        Text(
+                          context.l10n('Community Member', 'کمیونٹی ممبر'),
+                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                        ),
                         const Spacer(),
                         if (post['topic'] != null && post['topic'].toString().isNotEmpty)
                           Container(

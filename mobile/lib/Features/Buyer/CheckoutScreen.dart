@@ -1,3 +1,4 @@
+import '../../Core/Localization/app_language.dart';
 import '../../Core/Validation/input_validators.dart';
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
@@ -42,7 +43,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Checkout')),
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        title: Text(context.l10n('Checkout', 'چیک آؤٹ')),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -52,18 +56,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('Delivery Address', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                Text(context.l10n('Delivery Address', 'ترسیل کا پتہ'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _addressController,
                   maxLength: 1000,
                   maxLines: 2,
-                  decoration: const InputDecoration(hintText: 'House, street, city'),
+                  decoration: InputDecoration(
+                    hintText: context.l10n('House, street, city', 'مکان، گلی، شہر'),
+                  ),
                   validator: (v) => InputValidators.requiredText(v, max: 1000),
                 ),
                 const SizedBox(height: 16),
 
-                const Text('Contact Phone', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                Text(context.l10n('Contact Phone', 'رابطہ فون نمبر'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _phoneController,
@@ -74,7 +80,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 ),
                 const SizedBox(height: 20),
 
-                const Text('Order Items', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                Text(context.l10n('Order Items', 'آرڈر کی اشیاء'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                 const SizedBox(height: 8),
                 ...items.map((i) => Padding(
                   padding: const EdgeInsets.only(bottom: 6),
@@ -82,26 +88,26 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(child: Text('${i.product['title']} x${i.quantity}', style: const TextStyle(fontSize: 13))),
-                      Text('PKR ${_toNum(i.product['price']) * i.quantity}', style: const TextStyle(fontSize: 13)),
+                      Text(context.money(_toNum(i.product['price']) * i.quantity), style: const TextStyle(fontSize: 13)),
                     ],
                   ),
                 )),
                 const Divider(height: 24),
-                _summaryRow('Subtotal', 'PKR $subtotal'),
-                _summaryRow('Delivery Fee', 'PKR $deliveryFee'),
+                _summaryRow(context.l10n('Subtotal', 'ذیلی کل'), context.money(subtotal)),
+                _summaryRow(context.l10n('Delivery Fee', 'ڈیلیوری فیس'), context.money(deliveryFee)),
                 const Divider(height: 24),
-                _summaryRow('Total', 'PKR $total', bold: true),
+                _summaryRow(context.l10n('Total', 'کل رقم'), context.money(total), bold: true),
                 const SizedBox(height: 20),
 
-                const Text('Payment Method', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                Text(context.l10n('Payment Method', 'ادائیگی کا طریقہ'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                 const SizedBox(height: 8),
-                _paymentOption('cod', 'Cash on Delivery', Icons.money),
-                _paymentOption('wallet', 'Mobile Wallet', Icons.account_balance_wallet_outlined),
-                _paymentOption('bank', 'Bank Transfer', Icons.account_balance_outlined),
+                _paymentOption('cod', context.l10n('Cash on Delivery', 'ترسیل پر نقد ادائیگی'), Icons.money),
+                _paymentOption('wallet', context.l10n('Mobile Wallet', 'موبائل والیٹ'), Icons.account_balance_wallet_outlined),
+                _paymentOption('bank', context.l10n('Bank Transfer', 'بینک ٹرانسفر'), Icons.account_balance_outlined),
                 const SizedBox(height: 28),
 
                 AppButton(
-                  label: 'Place Order',
+                  label: context.l10n('Place Order', 'آرڈر دیں'),
                   isLoading: _isProcessing,
                   onPressed: items.isEmpty ? null : _handlePlaceOrder,
                 ),
@@ -120,7 +126,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (items.isEmpty) { setState(() => _isProcessing = false); return; }
     if (items.any((item) => item.quantity <= 0 || item.quantity > 1000000 || _toNum(item.product['price']) <= 0 || item.product['public_id'] == null)) {
       setState(() => _isProcessing = false);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Your cart contains an invalid item. Remove it and try again.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.l10n(
+              'Your cart contains an invalid item. Remove it and try again.',
+              'آپ کی ٹوکری میں ایک غلط شے موجود ہے۔ اسے ہٹا کر دوبارہ کوشش کریں۔',
+            ),
+          ),
+        ),
+      );
       return;
     }
     final paymentMethod = _paymentMethod;
@@ -160,7 +175,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       if (!mounted) return;
       setState(() => _isProcessing = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e is StateError ? 'Your order may have been created. Check My Orders before retrying.' : InputValidators.apiError(e))),
+        SnackBar(
+          content: Text(
+            e is StateError
+                ? context.l10n(
+                    'Your order may have been created. Check My Orders before retrying.',
+                    'ممکن ہے آپ کا آرڈر بن گیا ہو۔ دوبارہ کوشش سے پہلے میرے آرڈرز چیک کریں۔',
+                  )
+                : InputValidators.apiError(e),
+          ),
+        ),
       );
     }
   }

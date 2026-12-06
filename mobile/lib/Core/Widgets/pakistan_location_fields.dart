@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../Localization/app_language.dart';
+import '../Localization/app_strings.dart';
 import '../data/pakistan_locations.dart';
 import '../utils/validators.dart';
 
@@ -26,6 +28,7 @@ class _PakistanLocationFieldsState extends State<PakistanLocationFields> {
 
   @override
   Widget build(BuildContext context) {
+    final isUrdu = context.isUrdu;
     final province = pakistanLocations.containsKey(widget.province.text)
         ? widget.province.text : null;
     final districts = pakistanLocations[province] ?? <String>[];
@@ -37,9 +40,14 @@ class _PakistanLocationFieldsState extends State<PakistanLocationFields> {
           key: ValueKey('province-$province'),
           initialValue: province,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Province / Territory'),
+          decoration: InputDecoration(
+            labelText: context.l10n('Province / Territory', 'صوبہ / علاقہ'),
+          ),
           items: pakistanLocations.keys.map((p) =>
-              DropdownMenuItem(value: p, child: Text(p))).toList(),
+              DropdownMenuItem(
+                value: p,
+                child: Text(AppStrings.province(p, isUrdu: isUrdu)),
+              )).toList(),
           validator: InputValidators.province,
           onChanged: !widget.enabled ? null : (value) {
             setState(() {
@@ -54,7 +62,7 @@ class _PakistanLocationFieldsState extends State<PakistanLocationFields> {
           key: ValueKey('district-$province-$district'),
           initialValue: district,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'District'),
+          decoration: InputDecoration(labelText: context.l10n('District', 'ضلع')),
           items: districts.map((d) =>
               DropdownMenuItem(value: d, child: Text(d))).toList(),
           validator: (value) => InputValidators.district(value, widget.province.text),
@@ -72,11 +80,11 @@ class _PakistanLocationFieldsState extends State<PakistanLocationFields> {
           maxLength: 100,
           textCapitalization: TextCapitalization.words,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(labelText: 'City'),
+          decoration: InputDecoration(labelText: context.l10n('City', 'شہر')),
           validator: InputValidators.city,
         ),
         const SizedBox(height: 16),
-        const Text('Country: Pakistan'),
+        Text(context.l10n('Country: Pakistan', 'ملک: پاکستان')),
         const SizedBox(height: 16),
       ],
     );

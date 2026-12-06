@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../Core/Localization/app_language.dart';
 import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
@@ -48,7 +49,10 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(backgroundColor: AppColors.background, title: const Text('New Post')),
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        title: Text(context.l10n('New Post', 'نئی پوسٹ')),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Form(
@@ -62,7 +66,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
               validator: (value) => InputValidators.requiredText(value, min: 3, max: 180),
               maxLength: 180,
               decoration: InputDecoration(
-                hintText: 'Title',
+                hintText: context.l10n('Title', 'عنوان'),
                 filled: true,
                 fillColor: AppColors.surface,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
@@ -75,14 +79,14 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
               maxLength: 5000,
               maxLines: 6,
               decoration: InputDecoration(
-                hintText: "What's on your mind?",
+                hintText: context.l10n("What's on your mind?", 'آپ کیا شیئر کرنا چاہتے ہیں؟'),
                 filled: true,
                 fillColor: AppColors.surface,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
               ),
             ),
             const SizedBox(height: 20),
-            AppButton(label: 'Post', isLoading: _isSaving, onPressed: _submit),
+            AppButton(label: context.l10n('Post', 'پوسٹ کریں'), isLoading: _isSaving, onPressed: _submit),
           ],
           ),
         ),

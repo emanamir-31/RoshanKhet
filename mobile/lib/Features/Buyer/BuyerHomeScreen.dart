@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../Core/Localization/app_language.dart';
+import '../../Core/Localization/app_strings.dart';
+import '../../Core/Localization/language_toggle_button.dart';
 import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/prototype_widgets.dart';
@@ -48,7 +51,15 @@ class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isLoading = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(InputValidators.apiError(e)), action: SnackBarAction(label: 'Retry', onPressed: _loadData)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(InputValidators.apiError(e)),
+          action: SnackBarAction(
+            label: context.l10n('Retry', 'دوبارہ کوشش کریں'),
+            onPressed: _loadData,
+          ),
+        ),
+      );
     }
   }
 
@@ -58,14 +69,16 @@ class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
     return (a['orders'] as List? ?? []).isEmpty;
   }
 
-  List<Widget> _buildActivityItems() {
+  List<Widget> _buildActivityItems(BuildContext context) {
     final orders = _activity!['orders'] as List? ?? [];
     final items = <Widget>[];
+    final isUrdu = context.isUrdu;
     for (final o in orders.take(3)) {
+      final status = AppStrings.orderStatus('${o['status'] ?? ''}', isUrdu: isUrdu);
       items.add(_Activity(
         icon: Icons.receipt_long_outlined,
-        title: 'Order ${o['status'] ?? ''}',
-        detail: 'PKR ${o['total_amount'] ?? ''}',
+        title: context.l10n('Order $status', 'آرڈر $status'),
+        detail: context.money(o['total_amount'] ?? ''),
       ));
     }
     final result = <Widget>[];
@@ -80,22 +93,26 @@ class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: ScreenHeader(
-        title: 'Roshan Khet',
+        title: context.l10n('Roshan Khet', 'روشن کھیت'),
         avatarAsset: 'assets/images/farmer-avatar.jpg',
         actions: [
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 14),
+            child: LanguageToggleButton(compact: true),
+          ),
           IconButton(
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const ForumsScreen()),
             ),
             icon: const Icon(Icons.forum_outlined),
-            tooltip: 'Community',
+            tooltip: context.l10n('Community', 'کمیونٹی'),
           ),
           IconButton(
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const NotificationListScreen()),
             ),
             icon: const Icon(Icons.notifications_outlined),
-            tooltip: 'Notifications',
+            tooltip: context.l10n('Notifications', 'اطلاعات'),
           ),
         ],
       ),
@@ -120,31 +137,38 @@ class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text('Assalam-o-Alaikum,',
-                        style: TextStyle(color: AppColors.primaryLight, fontWeight: FontWeight.w600)),
                     Text(
-                      _isLoading ? 'Buyer' : (_userName.isEmpty ? 'Buyer' : _userName),
+                      context.l10n('Assalam-o-Alaikum,', 'السلام علیکم،'),
+                      style: const TextStyle(color: AppColors.primaryLight, fontWeight: FontWeight.w600),
+                    ),
+                    Text(
+                      _isLoading
+                          ? context.l10n('Buyer', 'خریدار')
+                          : (_userName.isEmpty ? context.l10n('Buyer', 'خریدار') : _userName),
                       style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      "Find fresh produce directly from local farmers.",
-                      style: TextStyle(color: Color(0xFFB9D9C7), height: 1.4),
+                    Text(
+                      context.l10n(
+                        'Find fresh produce directly from local farmers.',
+                        'مقامی کسانوں سے براہِ راست تازہ اجناس خریدیں۔',
+                      ),
+                      style: const TextStyle(color: Color(0xFFB9D9C7), height: 1.4),
                     ),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: 24),
-            const SectionTitle('Quick Actions'),
+            SectionTitle(context.l10n('Quick Actions', 'فوری اقدامات')),
             const SizedBox(height: 12),
             Row(
               children: [
                 Expanded(
                   child: _ActionCard(
                     icon: Icons.storefront_outlined,
-                    title: 'Browse Market',
-                    subtitle: 'All products',
+                    title: context.l10n('Browse Market', 'مارکیٹ دیکھیں'),
+                    subtitle: context.l10n('All products', 'تمام مصنوعات'),
                     onTap: () => _switchTab(context, 1),
                   ),
                 ),
@@ -152,8 +176,8 @@ class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
                 Expanded(
                   child: _ActionCard(
                     icon: Icons.shopping_cart_outlined,
-                    title: 'My Cart',
-                    subtitle: 'Review items',
+                    title: context.l10n('My Cart', 'میری ٹوکری'),
+                    subtitle: context.l10n('Review items', 'اشیاء دیکھیں'),
                     color: AppColors.accentDark,
                     onTap: () => _switchTab(context, 2),
                   ),
@@ -162,32 +186,41 @@ class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
                 Expanded(
                   child: _ActionCard(
                     icon: Icons.receipt_long_outlined,
-                    title: 'My Orders',
-                    subtitle: 'Track orders',
+                    title: context.l10n('My Orders', 'میرے آرڈرز'),
+                    subtitle: context.l10n('Track orders', 'آرڈرز ٹریک کریں'),
                     onTap: () => _switchTab(context, 3),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 24),
-            const SectionTitle('Recent Activity', trailing: Icon(Icons.history, color: AppColors.outline)),
+            SectionTitle(
+              context.l10n('Recent Activity', 'حالیہ سرگرمی'),
+              trailing: const Icon(Icons.history, color: AppColors.outline),
+            ),
             const SizedBox(height: 12),
             if (_isLoading)
               const Center(child: CircularProgressIndicator())
             else if (_isActivityEmpty())
-              const TonalCard(
+              TonalCard(
                 color: AppColors.surfaceLow,
-                child: Text('No recent orders yet.', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                child: Text(
+                  context.l10n('No recent orders yet.', 'ابھی کوئی حالیہ آرڈر نہیں ہے۔'),
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                ),
               )
             else
-              TonalCard(color: AppColors.surfaceLow, child: Column(children: _buildActivityItems())),
+              TonalCard(color: AppColors.surfaceLow, child: Column(children: _buildActivityItems(context))),
             const SizedBox(height: 24),
-            const SectionTitle('Featured Products'),
+            SectionTitle(context.l10n('Featured Products', 'نمایاں مصنوعات')),
             const SizedBox(height: 12),
             if (_isLoading)
               const Center(child: CircularProgressIndicator())
             else if (_listings.isEmpty)
-              const Text('No products available yet.', style: TextStyle(color: AppColors.textSecondary, fontSize: 12))
+              Text(
+                context.l10n('No products available yet.', 'ابھی کوئی مصنوعات دستیاب نہیں ہیں۔'),
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+              )
             else
               GridView.builder(
                 shrinkWrap: true,
@@ -227,8 +260,10 @@ class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
                               children: [
                                 Text(p['title'] ?? '', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                                 const SizedBox(height: 4),
-                                Text('PKR ${p['price']} / ${p['quantity_unit'] ?? ''}',
-                                    style: const TextStyle(fontSize: 12, color: AppColors.accentDark, fontWeight: FontWeight.w600)),
+                                Text(
+                                  '${context.money(p['price'])} / ${context.unitLabel(p['quantity_unit'])}',
+                                  style: const TextStyle(fontSize: 12, color: AppColors.accentDark, fontWeight: FontWeight.w600),
+                                ),
                               ],
                             ),
                           ),

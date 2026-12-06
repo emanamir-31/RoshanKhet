@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../Core/Validation/input_validators.dart';
 
 import '../../Core/Constants/AppColors.dart';
+import '../../Core/Localization/app_language.dart';
+import '../../Core/Localization/app_strings.dart';
 import '../../Core/Network/DiseaseService.dart';
 import '../../Core/Widgets/AppCard.dart';
 import '../../Core/Widgets/AppEmptyState.dart';
@@ -48,62 +50,68 @@ class _DiagnosisHistoryScreenState extends State<DiagnosisHistoryScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: AppColors.background,
-    appBar: AppBar(
+  Widget build(BuildContext context) {
+    final isUrdu = context.isUrdu;
+    return Scaffold(
       backgroundColor: AppColors.background,
-      title: const Text('Diagnosis History'),
-    ),
-    body: _loading
-        ? const AppLoader()
-        : _error != null
-        ? AppErrorState(message: _error!, onRetry: _load)
-        : _history.isEmpty
-        ? const AppEmptyState(
-            icon: Icons.history_outlined,
-            title: 'No diagnosis history',
-            message: 'Completed analyses will appear here.',
-          )
-        : RefreshIndicator(
-            onRefresh: _load,
-            child: ListView.separated(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(16),
-              itemCount: _history.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (_, index) {
-                final item = _history[index];
-                final confidence = double.tryParse(
-                  item['confidence']?.toString() ?? '',
-                );
-                final classified = item['inference_status'] == 'CLASSIFIED';
-                return AppCard(
-                  child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const CircleAvatar(
-                      backgroundColor: AppColors.primaryLight,
-                      child: Icon(Icons.eco_outlined, color: AppColors.primary),
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        title: Text(context.l10n('Diagnosis History', 'تشخیص کی تاریخ')),
+      ),
+      body: _loading
+          ? const AppLoader()
+          : _error != null
+          ? AppErrorState(message: _error!, onRetry: _load)
+          : _history.isEmpty
+          ? AppEmptyState(
+              icon: Icons.history_outlined,
+              title: context.l10n('No diagnosis history', 'تشخیص کی کوئی تاریخ نہیں'),
+              message: context.l10n('Completed analyses will appear here.', 'مکمل ہونے والے تجزیے یہاں ظاہر ہوں گے۔'),
+            )
+          : RefreshIndicator(
+              onRefresh: _load,
+              child: ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(16),
+                itemCount: _history.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
+                itemBuilder: (_, index) {
+                  final item = _history[index];
+                  final confidence = double.tryParse(
+                    item['confidence']?.toString() ?? '',
+                  );
+                  final classified = item['inference_status'] == 'CLASSIFIED';
+                  final statusStr = item['inference_status']?.toString() ?? '';
+                  return AppCard(
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const CircleAvatar(
+                        backgroundColor: AppColors.primaryLight,
+                        child: Icon(Icons.eco_outlined, color: AppColors.primary),
+                      ),
+                      title: Text(
+                        classified
+                            ? (item['predicted_disease'] == null
+                                ? context.l10n('Diagnosis', 'تشخیص')
+                                : AppStrings.diseaseName(item['predicted_disease'].toString(), isUrdu: isUrdu))
+                            : (item['image_valid'] == false
+                                  ? context.l10n('Rejected image', 'مسترد شدہ تصویر')
+                                  : context.l10n('Uncertain result', 'غیر یقینی نتیجہ')),
+                      ),
+                      subtitle: Text(
+                        [
+                          if (classified && confidence != null)
+                            '${(confidence * 100).toStringAsFixed(1)}%',
+                          if (statusStr.isNotEmpty)
+                            AppStrings.inferenceStatus(statusStr, isUrdu: isUrdu),
+                          item['created_at']?.toString() ?? '',
+                        ].where((value) => value.isNotEmpty).join(' · '),
+                      ),
                     ),
-                    title: Text(
-                      classified
-                          ? (item['predicted_disease']?.toString() ??
-                                'Diagnosis')
-                          : (item['image_valid'] == false
-                                ? 'Rejected image'
-                                : 'Uncertain result'),
-                    ),
-                    subtitle: Text(
-                      [
-                        if (classified && confidence != null)
-                          '${(confidence * 100).toStringAsFixed(1)}%',
-                        item['inference_status']?.toString() ?? '',
-                        item['created_at']?.toString() ?? '',
-                      ].where((value) => value.isNotEmpty).join(' · '),
-                    ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
-          ),
-  );
+    );
+  }
 }

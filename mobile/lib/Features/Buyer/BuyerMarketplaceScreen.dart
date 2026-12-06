@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../Core/Localization/app_language.dart';
+import '../../Core/Localization/language_toggle_button.dart';
 import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppLoader.dart';
@@ -44,7 +46,16 @@ class BuyerMarketplaceScreenState extends State<BuyerMarketplaceScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Marketplace')),
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        title: Text(context.l10n('Marketplace', 'مارکیٹ پلیس')),
+        actions: const [
+          Padding(
+            padding: EdgeInsetsDirectional.only(end: 12),
+            child: Center(child: LanguageToggleButton(compact: true)),
+          ),
+        ],
+      ),
       body: _isLoading
           ? const AppLoader()
           : _error != null
@@ -52,14 +63,14 @@ class BuyerMarketplaceScreenState extends State<BuyerMarketplaceScreen> {
           : _listings.isEmpty
           ? RefreshIndicator(
         onRefresh: _load,
-        child: const CustomScrollView(
-          physics: AlwaysScrollableScrollPhysics(),
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverFillRemaining(
               child: AppEmptyState(
                 icon: Icons.storefront_outlined,
-                title: 'No products available yet',
-                message: 'Pull down to refresh the marketplace.',
+                title: context.l10n('No products available yet', 'ابھی کوئی مصنوعات دستیاب نہیں'),
+                message: context.l10n('Pull down to refresh the marketplace.', 'مارکیٹ پلیس تازہ کرنے کے لیے نیچے کھینچیں۔'),
               ),
             ),
           ],
@@ -104,7 +115,7 @@ class BuyerMarketplaceScreenState extends State<BuyerMarketplaceScreen> {
                         children: [
                           Text(p['title'] ?? '', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                           const SizedBox(height: 4),
-                          Text('PKR ${p['price']} / ${p['quantity_unit'] ?? ''}',
+                          Text('${context.money(p['price'])} / ${context.unitLabel(p['quantity_unit'])}',
                               style: const TextStyle(fontSize: 12, color: AppColors.accentDark, fontWeight: FontWeight.w600)),
                         ],
                       ),

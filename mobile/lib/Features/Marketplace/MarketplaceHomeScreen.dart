@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../Core/Localization/app_language.dart';
+import '../../Core/Localization/language_toggle_button.dart';
 import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppCard.dart';
@@ -54,17 +56,21 @@ class MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
-        title: const Text('Marketplace'),
+        title: Text(context.l10n('Marketplace', 'منڈی / مارکیٹ پلیس')),
         actions: [
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: LanguageToggleButton(compact: true),
+          ),
           IconButton(
             icon: const Icon(Icons.list_alt),
-            tooltip: 'My Listings',
+            tooltip: context.l10n('My Listings', 'میری فہرستیں'),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const MyListingsScreen()),
             ),
           ),
         ],
-      ), // <-- Yahan missing parenthesis add kar di gayi hai
+      ),
       body: _isLoading
           ? const AppLoader()
           : _error != null
@@ -72,14 +78,17 @@ class MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
           : _listings.isEmpty
           ? RefreshIndicator(
         onRefresh: _loadListings,
-        child: const CustomScrollView(
-          physics: AlwaysScrollableScrollPhysics(),
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverFillRemaining(
               child: AppEmptyState(
                 icon: Icons.storefront_outlined,
-                title: 'No approved listings yet',
-                message: 'Pull down to refresh. New listings appear after admin approval.',
+                title: context.l10n('No approved listings yet', 'ابھی کوئی منظور شدہ اشتہار موجود نہیں'),
+                message: context.l10n(
+                  'Pull down to refresh. New listings appear after admin approval.',
+                  'تازہ کرنے کے لیے نیچے کھینچیں۔ نئے اشتہارات ایڈمن کی منظوری کے بعد ظاہر ہوتے ہیں۔',
+                ),
               ),
             ),
           ],
@@ -93,6 +102,7 @@ class MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
           separatorBuilder: (_, __) => const SizedBox(height: 10),
           itemBuilder: (context, i) {
             final item = _listings[i];
+            final unit = context.unitLabel(item['quantity_unit']);
             return AppCard(
               child: Row(
                 children: [
@@ -123,7 +133,7 @@ class MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'PKR ${item['price']} / ${item['quantity_unit'] ?? ''}',
+                          '${context.money(item['price'])} / $unit',
                           style: const TextStyle(
                             fontSize: 13,
                             color: AppColors.accentDark,
@@ -132,7 +142,10 @@ class MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${item['quantity']} ${item['quantity_unit'] ?? ''} available',
+                          context.l10n(
+                            '${item['quantity']} ${item['quantity_unit'] ?? ''} available',
+                            '${item['quantity']} $unit دستیاب',
+                          ),
                           style: const TextStyle(
                             fontSize: 11,
                             color: AppColors.textSecondary,
@@ -172,9 +185,9 @@ class MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
           if (created == true) _loadListings();
         },
         icon: const Icon(Icons.add, color: Colors.white),
-        label: const Text(
-          'New Listing',
-          style: TextStyle(color: Colors.white),
+        label: Text(
+          context.l10n('New Listing', 'نیا اشتہار'),
+          style: const TextStyle(color: Colors.white),
         ),
       ),
     );

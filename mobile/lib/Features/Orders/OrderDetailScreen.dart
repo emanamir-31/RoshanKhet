@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../Core/Localization/app_language.dart';
+import '../../Core/Localization/app_strings.dart';
 import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppButton.dart';
@@ -36,23 +38,26 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Cancel Order?'),
-        content: const Text(
-          'Are you sure you want to cancel this order? This cannot be undone.',
+        title: Text(context.l10n('Cancel Order?', 'آرڈر منسوخ کریں؟')),
+        content: Text(
+          context.l10n(
+            'Are you sure you want to cancel this order? This cannot be undone.',
+            'کیا آپ واقعی یہ آرڈر منسوخ کرنا چاہتے ہیں؟ یہ عمل واپس نہیں ہو سکتا۔',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('No'),
+            child: Text(context.l10n('No', 'نہیں')),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(context);
               _cancel();
             },
-            child: const Text(
-              'Yes, Cancel',
-              style: TextStyle(color: AppColors.error),
+            child: Text(
+              context.l10n('Yes, Cancel', 'جی ہاں، منسوخ کریں'),
+              style: const TextStyle(color: AppColors.error),
             ),
           ),
         ],
@@ -79,12 +84,15 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Quantity: ${widget.order['quantity']}',
+                context.l10n(
+                  'Quantity: ${widget.order['quantity']}',
+                  'مقدار: ${widget.order['quantity']}',
+                ),
                 style: const TextStyle(fontSize: 14),
               ),
               const SizedBox(height: 4),
               Text(
-                'PKR ${widget.order['total_amount']}',
+                context.money(widget.order['total_amount']),
                 style: const TextStyle(
                   fontSize: 16,
                   color: AppColors.accentDark,
@@ -93,7 +101,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Delivery: ${widget.order['delivery_address'] ?? ''}',
+                context.l10n(
+                  'Delivery: ${widget.order['delivery_address'] ?? ''}',
+                  'ترسیل: ${widget.order['delivery_address'] ?? ''}',
+                ),
                 style: const TextStyle(
                   fontSize: 12,
                   color: AppColors.textSecondary,
@@ -102,9 +113,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               const SizedBox(height: 28),
 
               if (isCancelled)
-                const Text(
-                  'This order was cancelled.',
-                  style: TextStyle(
+                Text(
+                  context.l10n('This order was cancelled.', 'یہ آرڈر منسوخ کر دیا گیا تھا۔'),
+                  style: const TextStyle(
                     color: AppColors.error,
                     fontWeight: FontWeight.w600,
                   ),
@@ -113,6 +124,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 Column(
                   children: List.generate(_stages.length, (i) {
                     final done = i <= currentStage;
+                    final stageText = context.isUrdu
+                        ? AppStrings.orderStatus(_stages[i], isUrdu: true)
+                        : _stages[i][0] + _stages[i].substring(1).toLowerCase();
                     return Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -149,8 +163,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         Padding(
                           padding: const EdgeInsets.only(top: 2),
                           child: Text(
-                            _stages[i][0] +
-                                _stages[i].substring(1).toLowerCase(),
+                            stageText,
                             style: TextStyle(
                               fontWeight: done
                                   ? FontWeight.bold
@@ -169,7 +182,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
               if (status == 'PLACED')
                 AppButton(
-                  label: 'Cancel Order',
+                  label: context.l10n('Cancel Order', 'آرڈر منسوخ کریں'),
                   isOutlined: true,
                   isLoading: _isCancelling,
                   onPressed: _showCancelDialog,

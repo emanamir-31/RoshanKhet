@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'Auth/LoginScreen.dart';
 import 'Auth/SignupScreen.dart';
 import 'Auth/forgot_password_screen.dart';
+import 'Core/Localization/app_language.dart';
 import 'Core/Routing/RouteNames.dart';
 import 'Core/Theme/AppTheme.dart';
 import 'Features/Buyer/CheckoutScreen.dart';
@@ -17,15 +19,36 @@ class RoshanKhetApp extends StatelessWidget {
   const RoshanKhetApp({super.key});
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'Roshan Khet',
-    debugShowCheckedModeBanner: false,
-    theme: AppTheme.lightTheme,
-    initialRoute: RouteNames.splash,
-    onGenerateRoute: _onGenerateRoute,
-    onUnknownRoute: (_) =>
-        MaterialPageRoute<void>(builder: (_) => const _UnknownRouteScreen()),
-  );
+  Widget build(BuildContext context) {
+    final controller = AppLanguageController.instance;
+    return AppLanguageScope(
+      notifier: controller,
+      child: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) => MaterialApp(
+          title: controller.isUrdu ? 'روشن کھیت' : 'Roshan Khet',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          locale: controller.locale,
+          supportedLocales: const [Locale('en'), Locale('ur')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          builder: (context, child) => Directionality(
+            textDirection: controller.textDirection,
+            child: child ?? const SizedBox.shrink(),
+          ),
+          initialRoute: RouteNames.splash,
+          onGenerateRoute: _onGenerateRoute,
+          onUnknownRoute: (_) => MaterialPageRoute<void>(
+            builder: (_) => const _UnknownRouteScreen(),
+          ),
+        ),
+      ),
+    );
+  }
 
   static Route<dynamic> _onGenerateRoute(RouteSettings settings) {
     Widget screen;
@@ -96,16 +119,22 @@ class _UnknownRouteScreen extends StatelessWidget {
             children: [
               const Icon(Icons.explore_off_outlined, size: 64),
               const SizedBox(height: 16),
-              const Text(
-                'This page could not be found.',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+              Text(
+                context.l10n(
+                  'This page could not be found.',
+                  'یہ صفحہ نہیں مل سکا۔',
+                ),
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: () => Navigator.of(
                   context,
                 ).pushNamedAndRemoveUntil(RouteNames.dashboard, (_) => false),
-                child: const Text('Go to Dashboard'),
+                child: Text(context.l10n('Go to Dashboard', 'ڈیش بورڈ پر جائیں')),
               ),
             ],
           ),

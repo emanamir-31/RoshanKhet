@@ -1,3 +1,4 @@
+import '../../Core/Localization/app_language.dart';
 import '../../Core/Validation/input_validators.dart';
 import '../../Core/Widgets/pakistan_location_fields.dart';
 import 'package:flutter/material.dart';
@@ -72,7 +73,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
-        title: const Text('Edit Profile'),
+        title: Text(context.l10n('Edit Profile', 'پروفائل میں ترمیم کریں')),
       ),
       body: Padding(
         padding: const EdgeInsets.all(20),
@@ -81,12 +82,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       autovalidateMode: AutovalidateMode.onUserInteraction,
           child: ListView(
             children: [
-              _field('Full Name', _nameController),
-              _field('Phone', _phoneController),
+              _field(context.l10n('Full Name', 'پورا نام'), _nameController),
+              _field(context.l10n('Phone', 'فون نمبر'), _phoneController),
               PakistanLocationFields(province: _provinceController, district: _districtController, city: _cityController, enabled: !_isSaving),
               const SizedBox(height: 20),
               AppButton(
-                label: 'Save Changes',
+                label: context.l10n('Save Changes', 'تبدیلیاں محفوظ کریں'),
                 isLoading: _isSaving,
                 onPressed: _save,
               ),

@@ -1,3 +1,5 @@
+import '../../Core/Localization/app_language.dart';
+import '../../Core/Localization/app_strings.dart';
 import '../../Core/Validation/input_validators.dart';
 import '../../Core/Widgets/pakistan_location_fields.dart';
 import 'dart:typed_data';
@@ -56,12 +58,12 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
             const SizedBox(height: 8),
             ListTile(
               leading: const Icon(Icons.photo_camera, color: AppColors.primary),
-              title: const Text('Take Photo'),
+              title: Text(context.l10n('Take Photo', 'تصویر لیں')),
               onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
             ),
             ListTile(
               leading: const Icon(Icons.photo_library, color: AppColors.primary),
-              title: const Text('Choose from Gallery'),
+              title: Text(context.l10n('Choose from Gallery', 'گیلری سے منتخب کریں')),
               onTap: () => Navigator.of(sheetContext).pop(ImageSource.gallery),
             ),
             const SizedBox(height: 8),
@@ -87,7 +89,18 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
       }
     }
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not select photos. Check permissions and retry.')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.l10n(
+                'Could not select photos. Check permissions and retry.',
+                'تصاویر منتخب نہیں ہو سکیں۔ اجازتیں چیک کریں اور دوبارہ کوشش کریں۔',
+              ),
+            ),
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isPicking = false);
     }
@@ -121,8 +134,13 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
         } catch (_) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Listing created, but photos failed to upload. You can add them later.'),
+              SnackBar(
+                content: Text(
+                  context.l10n(
+                    'Listing created, but photos failed to upload. You can add them later.',
+                    'اشتہار بن گیا، لیکن تصاویر اپ لوڈ نہیں ہو سکیں۔ آپ انہیں بعد میں شامل کر سکتے ہیں۔',
+                  ),
+                ),
               ),
             );
           }
@@ -203,12 +221,15 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AppColors.border, style: BorderStyle.solid),
         ),
-        child: const Column(
+        child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.add_a_photo_outlined, color: AppColors.primary),
-            SizedBox(height: 4),
-            Text('Add', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            const Icon(Icons.add_a_photo_outlined, color: AppColors.primary),
+            const SizedBox(height: 4),
+            Text(
+              context.l10n('Add', 'شامل کریں'),
+              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            ),
           ],
         ),
       ),
@@ -233,7 +254,10 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(backgroundColor: AppColors.background, title: const Text('Create Listing')),
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        title: Text(context.l10n('Create Listing', 'نیا اشتہار بنائیں')),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -243,50 +267,78 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Photos (up to $_maxImages, optional)',
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                Text(
+                  context.l10n(
+                    'Photos (up to $_maxImages, optional)',
+                    'تصاویر (زیادہ سے زیادہ $_maxImages، اختیاری)',
+                  ),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 8),
                 _buildImagePicker(),
                 const SizedBox(height: 16),
 
-                const Text('Category', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                Text(
+                  context.l10n('Category', 'زمرہ'),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   initialValue: _category,
-                  items: _categories.entries
-                      .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value)))
+                  items: _categories.keys
+                      .map(
+                        (key) => DropdownMenuItem(
+                          value: key,
+                          child: Text(AppStrings.category(key, isUrdu: context.isUrdu)),
+                        ),
+                      )
                       .toList(),
                   onChanged: (v) => setState(() => _category = v!),
                 ),
                 const SizedBox(height: 16),
 
-                const Text('Crop / Item Type', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                Text(
+                  context.l10n('Crop / Item Type', 'فصل / چیز کی قسم'),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _cropTypeController,
                   maxLength: 100,
-                  decoration: const InputDecoration(hintText: 'e.g. Wheat'),
+                  decoration: InputDecoration(
+                    hintText: context.l10n('e.g. Wheat', 'مثلاً گندم'),
+                  ),
                   validator: (v) => InputValidators.requiredText(v, max: 100),
                 ),
                 const SizedBox(height: 16),
 
-                const Text('Listing Title', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                Text(
+                  context.l10n('Listing Title', 'اشتہار کا عنوان'),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _nameController,
                   maxLength: 180,
-                  decoration: const InputDecoration(hintText: 'e.g. Fresh Wheat'),
+                  decoration: InputDecoration(
+                    hintText: context.l10n('e.g. Fresh Wheat', 'مثلاً تازہ گندم'),
+                  ),
                   validator: (v) => InputValidators.requiredText(v, max: 180),
                 ),
                 const SizedBox(height: 16),
 
-                const Text('Description', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                Text(
+                  context.l10n('Description', 'تفصیل'),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _descController,
                   maxLength: 5000,
                   maxLines: 3,
-                  decoration: const InputDecoration(hintText: 'Describe your product...'),
+                  decoration: InputDecoration(
+                    hintText: context.l10n('Describe your product...', 'اپنی مصنوعات کی تفصیل لکھیں...'),
+                  ),
                   validator: (v) => InputValidators.requiredText(v, max: 5000),
                 ),
                 const SizedBox(height: 16),
@@ -297,7 +349,10 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Price (PKR)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                          Text(
+                            context.l10n('Price (PKR)', 'قیمت (روپے)'),
+                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                          ),
                           const SizedBox(height: 8),
                           TextFormField(
                             controller: _priceController,
@@ -314,7 +369,10 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Quantity', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                          Text(
+                            context.l10n('Quantity', 'مقدار'),
+                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                          ),
                           const SizedBox(height: 8),
                           TextFormField(
                             controller: _qtyController,
@@ -330,12 +388,17 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                const Text('Quantity Unit', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                Text(
+                  context.l10n('Quantity Unit', 'مقدار کی اکائی'),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _qtyUnitController,
                   maxLength: 30,
-                  decoration: const InputDecoration(hintText: 'e.g. kg, bags'),
+                  decoration: InputDecoration(
+                    hintText: context.l10n('e.g. kg, bags', 'مثلاً کلوگرام، بوری'),
+                  ),
                   validator: (v) => InputValidators.requiredText(v, max: 30),
                 ),
                 const SizedBox(height: 16),
@@ -344,7 +407,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                 const SizedBox(height: 28),
 
                 AppButton(
-                  label: 'Create Listing',
+                  label: context.l10n('Create Listing', 'اشتہار بنائیں'),
                   isLoading: _isSaving,
                   onPressed: _isPicking ? null : _submit,
                 ),

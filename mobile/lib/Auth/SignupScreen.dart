@@ -1,3 +1,5 @@
+import '../Core/Localization/app_language.dart';
+import '../Core/Localization/language_toggle_button.dart';
 import '../Core/Validation/input_validators.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -64,9 +66,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
         if (!mounted) return;
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Server is unavailable. Registration is disabled until the backend is running.',
+              context.l10n(
+                'Server is unavailable. Registration is disabled until the backend is running.',
+                'سرور دستیاب نہیں ہے۔ بیک اینڈ شروع ہونے تک رجسٹریشن معطل ہے۔',
+              ),
             ),
           ),
         );
@@ -95,15 +100,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
         setState(() => _isLoading = false);
         final message = InputValidators.firebaseError(e.code);
         if (e.code == 'email-already-in-use') {
-          setState(() => _emailAuthError = 'This email is already registered.');
+          setState(() => _emailAuthError = context.l10n('This email is already registered.', 'یہ ای میل پہلے سے رجسٹرڈ ہے۔'));
           return;
         }
         if (e.code == 'weak-password') {
-          setState(() => _passwordAuthError = 'Choose a stronger password.');
+          setState(() => _passwordAuthError = context.l10n('Choose a stronger password.', 'مضبوط پاس ورڈ منتخب کریں۔'));
           return;
         }
         if (e.code == 'invalid-email') {
-          setState(() => _emailAuthError = 'Enter a valid email address.');
+          setState(() => _emailAuthError = context.l10n('Enter a valid email address.', 'درست ای میل ایڈریس درج کریں۔'));
           return;
         }
         ScaffoldMessenger.of(
@@ -113,8 +118,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
         if (!mounted) return;
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Registration failed. Please try again.'),
+          SnackBar(
+            content: Text(
+              context.l10n(
+                'Registration failed. Please try again.',
+                'رجسٹریشن ناکام ہو گئی۔ براہ کرم دوبارہ کوشش کریں۔',
+              ),
+            ),
           ),
         );
       }
@@ -141,9 +151,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       const SizedBox(height: 16),
                       const _SignupHero(),
                       const SizedBox(height: 32),
-                      const Text(
-                        'ARE YOU A...',
-                        style: TextStyle(
+                      Text(
+                        context.l10n('ARE YOU A...', 'آپ کون ہیں...'),
+                        style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textSecondary,
@@ -154,7 +164,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         children: [
                           Expanded(
                             child: _RoleCard(
-                              label: 'Farmer',
+                              label: context.l10n('Farmer', 'کسان'),
                               icon: Icons.psychology_alt_outlined,
                               selected: _role == 'farmer',
                               onTap: () => setState(() => _role = 'farmer'),
@@ -163,7 +173,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           const SizedBox(width: 16),
                           Expanded(
                             child: _RoleCard(
-                              label: 'Buyer',
+                              label: context.l10n('Buyer', 'خریدار'),
                               icon: Icons.storefront_outlined,
                               selected: _role == 'buyer',
                               onTap: () => setState(() => _role = 'buyer'),
@@ -172,21 +182,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ],
                       ),
                       const SizedBox(height: 32),
-                      const _FieldLabel('Full Name'),
+                      _FieldLabel(context.l10n('Full Name', 'پورا نام')),
                       const SizedBox(height: 4),
                       TextFormField(
                         controller: _nameController,
                         textInputAction: TextInputAction.next,
                         maxLength: 50,
-                        decoration: const InputDecoration(
-                          hintText: 'Enter your full name',
-                          prefixIcon: Icon(Icons.person_outline),
+                        decoration: InputDecoration(
+                          hintText: context.l10n('Enter your full name', 'اپنا پورا نام درج کریں'),
+                          prefixIcon: const Icon(Icons.person_outline),
                         ),
                         validator: (v) =>
                             InputValidators.fullName(v),
                       ),
                       const SizedBox(height: 16),
-                      const _FieldLabel('Phone Number'),
+                      _FieldLabel(context.l10n('Phone Number', 'فون نمبر')),
                       const SizedBox(height: 4),
                       TextFormField(
                         controller: _phoneController,
@@ -203,8 +213,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      // Code mein Phone Number ke neche ya jagah par Email Field add karein:
-                      const _FieldLabel('Email Address'),
+                      _FieldLabel(context.l10n('Email Address', 'ای میل ایڈریس')),
                       const SizedBox(height: 4),
                       TextFormField(
                         controller: _emailController,
@@ -224,19 +233,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         },
                       ),
                       const SizedBox(height: 16),
-                      const _FieldLabel('Password'),
+                      _FieldLabel(context.l10n('Password', 'پاس ورڈ')),
                       const SizedBox(height: 4),
                       TextFormField(
                         controller: _passwordController,
                         textInputAction: TextInputAction.next,
                         obscureText: _obscurePassword,
                         decoration: InputDecoration(
-                          hintText: 'Create a strong password',
+                          hintText: context.l10n('Create a strong password', 'مضبوط پاس ورڈ بنائیں'),
                           prefixIcon: const Icon(Icons.lock_outline),
                           suffixIcon: IconButton(
                             tooltip: _obscurePassword
-                                ? 'Show password'
-                                : 'Hide password',
+                                ? context.l10n('Show password', 'پاس ورڈ دکھائیں')
+                                : context.l10n('Hide password', 'پاس ورڈ چھپائیں'),
                             onPressed: () => setState(
                               () => _obscurePassword = !_obscurePassword,
                             ),
@@ -262,9 +271,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         obscureText: _obscurePassword,
                         textInputAction: TextInputAction.done,
                         decoration: InputDecoration(
-                          labelText: 'Confirm Password',
+                          labelText: context.l10n('Confirm Password', 'پاس ورڈ کی تصدیق کریں'),
                           suffixIcon: IconButton(
-                            tooltip: _obscurePassword ? 'Show password' : 'Hide password',
+                            tooltip: _obscurePassword
+                                ? context.l10n('Show password', 'پاس ورڈ دکھائیں')
+                                : context.l10n('Hide password', 'پاس ورڈ چھپائیں'),
                             onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                             icon: Icon(_obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
                           ),
@@ -300,21 +311,39 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   color: AppColors.textSecondary,
                                 ),
                                 children: [
-                                  const TextSpan(text: 'I agree to the '),
+                                  TextSpan(text: context.l10n('I agree to the ', 'میں روشن کھیت کی ')),
                                   TextSpan(
-                                    text: 'Terms of Service',
+                                    text: context.l10n('Terms of Service', 'شرائطِ خدمت'),
                                     style: _linkStyle,
                                     recognizer: TapGestureRecognizer()
-                                      ..onTap = () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('This document is not available yet. Please contact support@roshankhet.pk.'))),
+                                      ..onTap = () => ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            context.l10n(
+                                              'This document is not available yet. Please contact support@roshankhet.pk.',
+                                              'یہ دستاویز ابھی دستیاب نہیں ہے۔ براہ کرم support@roshankhet.pk پر رابطہ کریں۔',
+                                            ),
+                                          ),
+                                        ),
+                                      ),
                                   ),
-                                  const TextSpan(text: ' and '),
+                                  TextSpan(text: context.l10n(' and ', ' اور ')),
                                   TextSpan(
-                                    text: 'Privacy Policy',
+                                    text: context.l10n('Privacy Policy', 'رازداری کی پالیسی'),
                                     style: _linkStyle,
                                     recognizer: TapGestureRecognizer()
-                                      ..onTap = () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('This document is not available yet. Please contact support@roshankhet.pk.'))),
+                                      ..onTap = () => ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            context.l10n(
+                                              'This document is not available yet. Please contact support@roshankhet.pk.',
+                                              'یہ دستاویز ابھی دستیاب نہیں ہے۔ براہ کرم support@roshankhet.pk پر رابطہ کریں۔',
+                                            ),
+                                          ),
+                                        ),
+                                      ),
                                   ),
-                                  const TextSpan(text: ' of Roshan Khet.'),
+                                  TextSpan(text: context.l10n(' of Roshan Khet.', ' سے اتفاق کرتا/کرتی ہوں۔')),
                                 ],
                               ),
                             ),
@@ -327,7 +356,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           child: Semantics(
                             liveRegion: true,
                             child: Text(
-                              'Please agree to the Terms of Service and Privacy Policy to continue.',
+                              context.l10n(
+                                'Please agree to the Terms of Service and Privacy Policy to continue.',
+                                'آگے بڑھنے کے لیے براہ کرم شرائطِ خدمت اور رازداری کی پالیسی سے اتفاق کریں۔',
+                              ),
                               style: TextStyle(
                                 color: AppColors.error,
                                 fontSize: 12,
@@ -337,7 +369,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                       const SizedBox(height: 24),
                       AppButton(
-                        label: 'Create Account',
+                        label: context.l10n('Create Account', 'اکاؤنٹ بنائیں'),
                         onPressed: _handleRegister,
                         isLoading: _isLoading,
                         trailingIcon: Icons.arrow_forward,
@@ -347,9 +379,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         alignment: WrapAlignment.center,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          const Text(
-                            'Already have an account? ',
-                            style: TextStyle(
+                          Text(
+                            context.l10n('Already have an account? ', 'پہلے سے اکاؤنٹ موجود ہے؟ '),
+                            style: const TextStyle(
                               fontSize: 16,
                               color: AppColors.textSecondary,
                             ),
@@ -362,9 +394,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 horizontal: 2,
                               ),
                             ),
-                            child: const Text(
-                              'Login Screen',
-                              style: TextStyle(fontWeight: FontWeight.w700),
+                            child: Text(
+                              context.l10n('Login Screen', 'لاگ ان اسکرین'),
+                              style: const TextStyle(fontWeight: FontWeight.w700),
                             ),
                           ),
                         ],
@@ -392,18 +424,18 @@ class _BrandHeader extends StatelessWidget {
   const _BrandHeader();
 
   @override
-  Widget build(BuildContext context) => const SizedBox(
+  Widget build(BuildContext context) => SizedBox(
     height: 64,
     child: Row(
       children: [
-        Icon(Icons.agriculture, color: AppColors.primary, size: 32),
-        SizedBox(width: 8),
+        const Icon(Icons.agriculture, color: AppColors.primary, size: 32),
+        const SizedBox(width: 8),
         Expanded(
           child: Text(
-            'Roshan Khet',
+            context.l10n('Roshan Khet', 'روشن کھیت'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 28,
               height: 36 / 28,
               fontWeight: FontWeight.w700,
@@ -411,6 +443,7 @@ class _BrandHeader extends StatelessWidget {
             ),
           ),
         ),
+        const LanguageToggleButton(compact: true),
       ],
     ),
   );
@@ -447,13 +480,13 @@ class _SignupHero extends StatelessWidget {
           colors: [Colors.transparent, Color(0x99012D1D)],
         ),
       ),
-      child: const Column(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Join the Community',
-            style: TextStyle(
+            context.l10n('Join the Community', 'کمیونٹی میں شامل ہوں'),
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 24,
               height: 32 / 24,
@@ -461,8 +494,8 @@ class _SignupHero extends StatelessWidget {
             ),
           ),
           Text(
-            'Your partner in modern farming',
-            style: TextStyle(
+            context.l10n('Your partner in modern farming', 'جدید کاشتکاری میں آپ کا ساتھی'),
+            style: const TextStyle(
               color: AppColors.primaryLight,
               fontSize: 14,
               fontWeight: FontWeight.w600,

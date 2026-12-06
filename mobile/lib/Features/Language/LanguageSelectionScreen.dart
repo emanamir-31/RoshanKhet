@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
+import '../../Core/Localization/app_language.dart';
 import '../../Core/Widgets/AppButton.dart';
 import '../../Core/Routing/RouteNames.dart';
 
@@ -12,7 +13,12 @@ class LanguageSelectionScreen extends StatefulWidget {
 }
 
 class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
-  String _selected = 'en';
+  String _selected = AppLanguageController.instance.languageCode;
+
+  void _select(String code) {
+    setState(() => _selected = code);
+    AppLanguageController.instance.setLanguage(code);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,10 +33,10 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
             children: [
               const Icon(Icons.language, size: 64, color: AppColors.primary),
               const SizedBox(height: 16),
-              const Text(
-                'Choose your language',
+              Text(
+                context.l10n('Choose your language', 'اپنی زبان منتخب کریں'),
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
@@ -40,18 +46,19 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
               _LanguageOption(
                 label: 'English',
                 selected: _selected == 'en',
-                onTap: () => setState(() => _selected = 'en'),
+                onTap: () => _select('en'),
               ),
               const SizedBox(height: 16),
               _LanguageOption(
                 label: 'اردو',
                 selected: _selected == 'ur',
-                onTap: () => setState(() => _selected = 'ur'),
+                onTap: () => _select('ur'),
               ),
               const SizedBox(height: 40),
               AppButton(
-                label: 'Continue',
+                label: context.l10n('Continue', 'جاری رکھیں'),
                 onPressed: () {
+                  AppLanguageController.instance.setLanguage(_selected);
                   Navigator.of(
                     context,
                   ).pushReplacementNamed(RouteNames.onboarding);

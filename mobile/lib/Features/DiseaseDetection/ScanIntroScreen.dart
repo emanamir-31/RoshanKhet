@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../Core/Constants/AppColors.dart';
+import '../../Core/Localization/app_language.dart';
+import '../../Core/Localization/language_toggle_button.dart';
 import '../../Core/Widgets/AppButton.dart';
 import 'ImagePreviewScreen.dart';
 import 'package:image_picker/image_picker.dart';
@@ -31,9 +33,12 @@ class ScanIntroScreen extends StatelessWidget {
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Could not open camera or gallery. Check permissions and retry.',
+              context.l10n(
+                'Could not open camera or gallery. Check permissions and retry.',
+                'کیمرہ یا گیلری نہیں کھل سکی۔ اجازتیں چیک کریں اور دوبارہ کوشش کریں۔',
+              ),
             ),
           ),
         );
@@ -47,10 +52,14 @@ class ScanIntroScreen extends StatelessWidget {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
-        title: const Text('Disease Scan'),
+        title: Text(context.l10n('Disease Scan', 'بیماری کی تشخیص')),
         actions: [
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: LanguageToggleButton(compact: true),
+          ),
           IconButton(
-            tooltip: 'Diagnosis history',
+            tooltip: context.l10n('Diagnosis history', 'تشخیص کی تاریخ'),
             icon: const Icon(Icons.history),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const DiagnosisHistoryScreen()),
@@ -83,20 +92,23 @@ class ScanIntroScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
-                const Text(
-                  'Scan Your Wheat Plant',
+                Text(
+                  context.l10n('Scan Your Wheat Plant', 'اپنے گندم کے پودے کی جانچ کریں'),
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Take or upload a clear photo of the affected leaf to detect possible diseases.',
+                Text(
+                  context.l10n(
+                    'Take or upload a clear photo of the affected leaf to detect possible diseases.',
+                    'ممکنہ بیماریوں کی شناخت کے لیے متاثرہ پتے کی صاف تصویر لیں یا اپ لوڈ کریں۔',
+                  ),
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 13,
                     color: AppColors.textSecondary,
                   ),
@@ -112,21 +124,24 @@ class ScanIntroScreen extends StatelessWidget {
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
+                    children: [
                       Text(
-                        'Photo Guidelines',
-                        style: TextStyle(
+                        context.l10n('Photo Guidelines', 'تصویر لینے کی ہدایات'),
+                        style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
                           color: AppColors.textPrimary,
                         ),
                       ),
-                      SizedBox(height: 10),
-                      _GuidelineRow(text: 'Use daylight for best results'),
-                      _GuidelineRow(text: 'Keep the leaf in focus'),
-                      _GuidelineRow(text: 'Avoid blurry photos'),
+                      const SizedBox(height: 10),
+                      _GuidelineRow(text: context.l10n('Use daylight for best results', 'بہترین نتائج کے لیے دن کی روشنی استعمال کریں')),
+                      _GuidelineRow(text: context.l10n('Keep the leaf in focus', 'پتے کو فوکس میں رکھیں')),
+                      _GuidelineRow(text: context.l10n('Avoid blurry photos', 'دھندلی تصاویر سے گریز کریں')),
                       _GuidelineRow(
-                        text: 'Fill most of the frame with the leaf',
+                        text: context.l10n(
+                          'Fill most of the frame with the leaf',
+                          'فریم کا زیادہ تر حصہ پتے سے بھریں',
+                        ),
                       ),
                     ],
                   ),
@@ -134,12 +149,12 @@ class ScanIntroScreen extends StatelessWidget {
                 const SizedBox(height: 28),
 
                 AppButton(
-                  label: 'Take Photo',
+                  label: context.l10n('Take Photo', 'تصویر لیں'),
                   onPressed: () => _pickImage(context, ImageSource.camera),
                 ),
                 const SizedBox(height: 12),
                 AppButton(
-                  label: 'Upload from Gallery',
+                  label: context.l10n('Upload from Gallery', 'گیلری سے اپ لوڈ کریں'),
                   isOutlined: true,
                   onPressed: () => _pickImage(context, ImageSource.gallery),
                 ),

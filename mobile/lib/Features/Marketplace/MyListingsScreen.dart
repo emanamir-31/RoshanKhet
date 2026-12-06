@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../Core/Localization/app_language.dart';
+import '../../Core/Localization/app_strings.dart';
 import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppCard.dart';
@@ -50,28 +52,28 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
     }
   }
 
-  String _labelFor(String status) {
-    switch (status) {
-      case 'PENDING_APPROVAL': return 'Pending';
-      case 'ACTIVE': return 'Active';
-      case 'REJECTED': return 'Rejected';
-      case 'SOLD': return 'Sold';
-      case 'INACTIVE': return 'Inactive';
-      default: return status;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
+    final isUrdu = context.isUrdu;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(backgroundColor: AppColors.background, title: const Text('My Listings')),
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        title: Text(context.l10n('My Listings', 'میری فہرستیں')),
+      ),
       body: _isLoading
           ? const AppLoader()
           : _error != null
           ? AppErrorState(message: _error!, onRetry: _load)
           : _listings.isEmpty
-          ? const AppEmptyState(icon: Icons.list_alt, title: 'No listings yet', message: 'Create your first listing from the Marketplace tab.')
+          ? AppEmptyState(
+              icon: Icons.list_alt,
+              title: context.l10n('No listings yet', 'ابھی کوئی اشتہار نہیں'),
+              message: context.l10n(
+                'Create your first listing from the Marketplace tab.',
+                'مارکیٹ پلیس ٹیب سے اپنا پہلا اشتہار بنائیں۔',
+              ),
+            )
           : RefreshIndicator(
         onRefresh: _load,
         child: ListView.separated(
@@ -96,17 +98,25 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                       children: [
                         Text(item['title'] ?? '', style: const TextStyle(fontWeight: FontWeight.w600)),
                         const SizedBox(height: 2),
-                        Text('PKR ${item['price']} / ${item['quantity_unit'] ?? ''}',
+                        Text('${context.money(item['price'])} / ${context.unitLabel(item['quantity_unit'])}',
                             style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                         if (status == 'REJECTED' && item['rejection_reason'] != null) ...[
                           const SizedBox(height: 2),
-                          Text('Reason: ${item['rejection_reason']}',
-                              style: const TextStyle(fontSize: 11, color: AppColors.error)),
+                          Text(
+                            context.l10n(
+                              'Reason: ${item['rejection_reason']}',
+                              'وجہ: ${item['rejection_reason']}',
+                            ),
+                            style: const TextStyle(fontSize: 11, color: AppColors.error),
+                          ),
                         ],
                       ],
                     ),
                   ),
-                  AppStatusChip(label: _labelFor(status), type: _typeFor(status)),
+                  AppStatusChip(
+                    label: AppStrings.listingStatus(status, isUrdu: isUrdu),
+                    type: _typeFor(status),
+                  ),
                 ],
               ),
             );

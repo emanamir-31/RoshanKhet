@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../Core/Localization/app_language.dart';
 import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/AppLoader.dart';
@@ -77,7 +78,7 @@ class _NotificationListScreenState extends State<NotificationListScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
-        title: const Text('Notifications'),
+        title: Text(context.l10n('Notifications', 'اطلاعات')),
         actions: [
           IconButton(
             icon: const Icon(Icons.settings_outlined),
@@ -92,14 +93,17 @@ class _NotificationListScreenState extends State<NotificationListScreen> {
           : _error != null
           ? AppErrorState(message: _error!, onRetry: _load)
           : _notifications.isEmpty
-          ? const AppEmptyState(icon: Icons.notifications_none, title: 'No notifications yet')
+          ? AppEmptyState(
+              icon: Icons.notifications_none,
+              title: context.l10n('No notifications yet', 'ابھی کوئی اطلاع نہیں ہے'),
+            )
           : Column(
         children: [
           Align(
-            alignment: Alignment.centerRight,
+            alignment: AlignmentDirectional.centerEnd,
             child: TextButton(
               onPressed: _markingRead ? null : _markAllRead,
-              child: const Text('Mark all as read'),
+              child: Text(context.l10n('Mark all as read', 'سب کو پڑھا ہوا نشان زد کریں')),
             ),
           ),
           Expanded(
