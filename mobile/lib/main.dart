@@ -5,6 +5,7 @@ import 'firebase_options.dart';
 import 'app.dart';
 import 'Core/Config/auth_environment.dart';
 import 'Core/Network/DeviceTokenService.dart';
+import 'Core/Notifications/push_notification_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,6 +25,7 @@ void main() async {
     AuthEnvironment.markEmulatorConnected(firebaseApp);
   }
   if (!useAuthEmulator) {
+    await PushNotificationService.instance.start();
     await PushTokenService().start();
   }
   runApp(const RoshanKhetApp());

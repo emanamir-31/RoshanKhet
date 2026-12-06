@@ -17,4 +17,5 @@ class RouteNames {
   static const forums = '/forums';
   static const checkout = '/checkout';
   static const inventory = '/inventory';
+  static const notifications = '/notifications';
 }

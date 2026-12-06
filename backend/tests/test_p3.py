@@ -58,7 +58,7 @@ def test_mock_push_is_deterministic_and_failure_does_not_rollback_database_notif
         def send(self,*args,**kwargs): raise RuntimeError("push unavailable")
     item=NotificationService(FailingProvider()).create_notification(owner,"SYSTEM","Saved","Still saved",send_push=True); assert Notification.objects.filter(pk=item.pk).exists()
 
-def test_order_transition_and_payment_notifications():
+def test_order_transition_and_payment_notifications(development_payment_settings):
     farmer=user("farmer@example.com"); buyer=user("buyer@example.com","BUYER"); placed=order(buyer,farmer); assert Notification.objects.filter(user=farmer,type="ORDER",metadata__order=str(placed.public_id)).exists()
     c=auth(farmer); c.post(f"/api/orders/{placed.public_id}/confirm/"); assert Notification.objects.filter(user=buyer,type="ORDER",metadata__status="CONFIRMED").exists()
     c.post(f"/api/orders/{placed.public_id}/dispatch/"); assert Notification.objects.filter(user=buyer,type="ORDER",metadata__status="DISPATCHED").exists()

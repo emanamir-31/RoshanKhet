@@ -2,7 +2,8 @@ from rest_framework import serializers
 from apps.orders.models import Order
 from .models import PaymentTransaction
 class InitiateSerializer(serializers.Serializer):
-    order=serializers.SlugRelatedField(slug_field="public_id",queryset=Order.objects.all()); test_scenario=serializers.ChoiceField(choices=("SUCCESS","FAILED"),default="SUCCESS")
+    order=serializers.SlugRelatedField(slug_field="public_id",queryset=Order.objects.all()); test_scenario=serializers.ChoiceField(choices=("SUCCESS","FAILED"),required=False)
+    payment_method=serializers.ChoiceField(choices=("easypaisa","payfast"),required=False)
 class CallbackSerializer(serializers.Serializer):
     reference=serializers.CharField(); test_scenario=serializers.ChoiceField(choices=("SUCCESS","FAILED"),required=False); success=serializers.BooleanField(required=False)
 class PaymentSerializer(serializers.ModelSerializer):

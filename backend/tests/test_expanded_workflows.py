@@ -35,7 +35,7 @@ def test_order_transitions_price_snapshot_and_scoping():
     assert client(farmer).post(f"/api/orders/{order.public_id}/deliver/").status_code==200
     assert client(farmer).post(f"/api/orders/{order.public_id}/confirm/").status_code==400
 
-def test_mock_payment_callback_is_idempotent():
+def test_mock_payment_callback_is_idempotent(development_payment_settings):
     farmer=make_user("farmer@example.com","FARMER"); buyer=make_user("buyer@example.com","BUYER"); order=Order.objects.create(buyer=buyer,seller=farmer,listing=listing(farmer,"ACTIVE"),quantity=1,unit_price=100,total_amount=100,delivery_address="x",contact_phone="x")
     initiated=client(buyer).post("/api/payments/initiate/",{"order":str(order.public_id)}); assert initiated.status_code==201; ref=initiated.data["transaction"]["provider_reference"]
     c=APIClient(); assert c.post("/api/payments/callback/mock/",{"reference":ref,"success":True}).status_code==200; assert c.post("/api/payments/callback/mock/",{"reference":ref,"success":True}).status_code==200; assert PaymentTransaction.objects.filter(provider_reference=ref).count()==1

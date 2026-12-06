@@ -23,7 +23,7 @@ Remove-Item Env:ROSHAN_POSTGRES_TEST_URL
 
 The smoke script refuses missing/non-PostgreSQL URLs, the wrong maintenance database, and privileged roles. Firebase emulator checks require the emulator to be running separately; the script never falls back to SQLite.
 
-The disease predictor, market source, and FCM sender are adapter placeholders. Weather supports the live Open-Meteo provider described below.
+The disease predictor uses the bundled TFLite model, mandi prices use AMIS ingestion, and push notifications use Firebase Cloud Messaging. Weather supports the live Open-Meteo provider described below.
 
 ## Weather provider
 
@@ -61,11 +61,21 @@ On a UTC scheduler, use `0 3 * * *` (08:00 Pakistan Standard Time is 03:00 UTC).
 
 ## P3 notifications and inventory
 
-- Database notifications are always persisted before best-effort push delivery. The default push provider is deterministic and local-only; Firebase/FCM is not configured.
+- Database notifications are persisted before best-effort FCM submission, which runs after the surrounding transaction commits. A push failure never removes the inbox notification or rolls back the business transaction. Submission is synchronous after commit; a durable background retry queue is not implemented.
 - Users can manage category preferences and register/deactivate their own Android, iOS, or web device tokens. Tokens are never exposed through list APIs.
 - Order placement, fulfillment transitions, cancellations, and payment outcomes create scoped transactional notifications through `NotificationService`.
 - Inventory quantity is read-only through normal item updates. Stock changes use explicit actions, lock the item row, create an immutable before/after transaction record, and reject negative results.
 - Low-stock notifications fire once when an item enters the low-stock condition, reset after replenishment, and can fire again on a later threshold crossing.
+
+### Firebase push setup and verification
+
+Set `PUSH_PROVIDER=fcm` and use the existing `FIREBASE_CREDENTIALS_PATH` or `FIREBASE_CREDENTIALS_JSON` on the backend. Credentials, `FIREBASE_PROJECT_ID`, and the mobile Firebase configuration must belong to the same project, with Firebase Cloud Messaging API v1 enabled and messaging permission granted to the service account. Keep service-account keys on the backend only. Restart the server after changing environment variables.
+
+On Android, rebuild the app using a backend URL reachable from the phone, sign in, and allow notification permission. For example, `flutter build apk --debug --dart-define=API_BASE_URL=https://YOUR-BACKEND/api/` from `mobile/`. The default Android API URL is for an emulator and will not reach your computer from another physical phone.
+
+An order placed by another test account should notify its seller. Check foreground display, a background tray notification, and tapping a notification after the app was closed. Taps open the authenticated notification inbox after session restoration. Preference switches control push delivery; inbox records remain available. FCM acceptance alone is not proof of phone delivery. Force-stopped apps and denied notification permission can prevent display.
+
+The sender supports multiple devices, batches up to 500 tokens, and disables tokens only when FCM reports them unregistered. It never sends in Firebase Auth Emulator/demo-project mode. `mock` remains an explicit local/test option gated by `ALLOW_MOCK_PROVIDERS`. Android uses the `roshan_khet_updates` channel; foreground messages show an in-app banner with a View action. iOS still requires APNs credentials/capabilities and physical-device verification; web push requires a service worker/VAPID setup and is not configured here.
 
 
 ## Mobile device weather

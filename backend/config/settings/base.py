@@ -83,7 +83,7 @@ FIREBASE_PUBLIC_CERT_VERIFICATION = False
 AI_SERVICE_URL=env("AI_SERVICE_URL",default=""); AI_MODEL_VERSION=env("AI_MODEL_VERSION",default="1.0.0")
 MANDI_PROVIDER=env("MANDI_PROVIDER",default="amis"); OTP_PROVIDER=env("OTP_PROVIDER",default="development"); PAYMENT_PROVIDER=env("PAYMENT_PROVIDER",default="mock")
 PRICE_ALERT_DEFAULT_PERCENT_THRESHOLD=env.float("PRICE_ALERT_DEFAULT_PERCENT_THRESHOLD",default=5.0)
-PUSH_PROVIDER=env("PUSH_PROVIDER",default="mock")
+PUSH_PROVIDER=env("PUSH_PROVIDER",default="fcm")
 EMAIL_BACKEND=env("EMAIL_BACKEND",default="django.core.mail.backends.console.EmailBackend")
 EMAIL_HOST=env("EMAIL_HOST",default="")
 EMAIL_PORT=env.int("EMAIL_PORT",default=587)
@@ -92,3 +92,6 @@ EMAIL_HOST_PASSWORD=env("EMAIL_HOST_PASSWORD",default="")
 EMAIL_USE_TLS=env.bool("EMAIL_USE_TLS",default=True)
 LOG_LEVEL=env("LOG_LEVEL",default="INFO")
 LOGGING={"version":1,"disable_existing_loggers":False,"formatters":{"structured":{"format":"{asctime} {levelname} {name} {message}","style":"{"}},"handlers":{"console":{"class":"logging.StreamHandler","formatter":"structured"}},"loggers":{"api.request":{"handlers":["console"],"level":LOG_LEVEL,"propagate":False},"apps.disease_detection":{"handlers":["console"],"level":LOG_LEVEL,"propagate":False},"apps.market_prices":{"handlers":["console"],"level":LOG_LEVEL,"propagate":False},"django":{"handlers":["console"],"level":LOG_LEVEL,"propagate":False}}}
+LOGGING["loggers"]["apps.notifications"] = {
+    "handlers": ["console"], "level": LOG_LEVEL, "propagate": False,
+}

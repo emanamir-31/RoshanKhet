@@ -7,6 +7,8 @@ import 'Auth/forgot_password_screen.dart';
 import 'Core/Localization/app_language.dart';
 import 'Core/Routing/RouteNames.dart';
 import 'Core/Theme/AppTheme.dart';
+import 'Core/Notifications/push_notification_service.dart';
+import 'Features/Notifications/NotificationListScreen.dart';
 import 'Features/Buyer/CheckoutScreen.dart';
 import 'Features/Buyer/BuyerMainScreen.dart';
 import 'Features/Home/farmer_shell.dart';
@@ -26,6 +28,9 @@ class RoshanKhetApp extends StatelessWidget {
       child: ListenableBuilder(
         listenable: controller,
         builder: (context, _) => MaterialApp(
+          navigatorKey: PushNotificationService.navigatorKey,
+          scaffoldMessengerKey: PushNotificationService.messengerKey,
+          navigatorObservers: [PushNavigationObserver()],
           title: controller.isUrdu ? 'روشن کھیت' : 'Roshan Khet',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
@@ -94,6 +99,9 @@ class RoshanKhetApp extends StatelessWidget {
       case RouteNames.inventory:
         screen = const InventoryScreen();
         break;
+      case RouteNames.notifications:
+        screen = const NotificationListScreen();
+        break;
       case RouteNames.dashboard:
       case RouteNames.farmerHome:
         screen = const FarmerShell(initialIndex: 0);
@@ -134,7 +142,9 @@ class _UnknownRouteScreen extends StatelessWidget {
                 onPressed: () => Navigator.of(
                   context,
                 ).pushNamedAndRemoveUntil(RouteNames.dashboard, (_) => false),
-                child: Text(context.l10n('Go to Dashboard', 'ڈیش بورڈ پر جائیں')),
+                child: Text(
+                  context.l10n('Go to Dashboard', 'ڈیش بورڈ پر جائیں'),
+                ),
               ),
             ],
           ),

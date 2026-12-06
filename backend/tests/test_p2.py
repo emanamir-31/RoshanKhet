@@ -62,7 +62,7 @@ def test_order_state_machine_and_cancellation_restores_once():
     assert auth(buyer).post(f"/api/orders/{second.public_id}/cancel/").status_code==200; item.refresh_from_db(); assert item.quantity==before+1
     assert auth(buyer).post(f"/api/orders/{second.public_id}/cancel/").status_code in (400,403); item.refresh_from_db(); assert item.quantity==before+1
 
-def test_deterministic_payment_success_receipt_and_single_settlement():
+def test_deterministic_payment_success_receipt_and_single_settlement(development_payment_settings):
     farmer=user("farmer@example.com","FARMER"); buyer=user("buyer@example.com","BUYER"); other=user("other@example.com","BUYER"); order=Order.objects.get(public_id=place(buyer,listing(farmer,"ACTIVE"),"2").data["public_id"])
     assert auth(other).post("/api/payments/initiate/",{"order":str(order.public_id),"test_scenario":"SUCCESS","amount":"1"}).status_code==400
     result=auth(buyer).post("/api/payments/initiate/",{"order":str(order.public_id),"test_scenario":"SUCCESS","amount":"1"}); assert result.status_code==201; tx=PaymentTransaction.objects.get(public_id=result.data["transaction"]["public_id"]); order.refresh_from_db()
@@ -72,13 +72,13 @@ def test_deterministic_payment_success_receipt_and_single_settlement():
     assert auth(other).get(f"/api/payments/{tx.public_id}/").status_code==404
     callback=APIClient().post("/api/payments/callback/mock/",{"reference":tx.provider_reference,"test_scenario":"SUCCESS"}); assert callback.status_code==200 and PaymentTransaction.objects.filter(order=order,status="SUCCESS").count()==1
 
-def test_failed_payment_persists_and_retry_succeeds_without_cancelling_order():
+def test_failed_payment_persists_and_retry_succeeds_without_cancelling_order(development_payment_settings):
     farmer=user("farmer@example.com","FARMER"); buyer=user("buyer@example.com","BUYER"); order=Order.objects.get(public_id=place(buyer,listing(farmer,"ACTIVE"),"1").data["public_id"]); c=auth(buyer)
     failed=c.post("/api/payments/initiate/",{"order":str(order.public_id),"test_scenario":"FAILED"}); assert failed.status_code==201 and failed.data["transaction"]["status"]=="FAILED"
     order.refresh_from_db(); assert order.status=="PLACED" and order.payment_status=="UNPAID"
     success=c.post("/api/payments/initiate/",{"order":str(order.public_id),"test_scenario":"SUCCESS"}); assert success.status_code==201 and success.data["transaction"]["status"]=="SUCCESS" and order.payments.count()==2
 
-def test_admin_payment_list_is_available_and_scoped_to_admins():
+def test_admin_payment_list_is_available_and_scoped_to_admins(development_payment_settings):
     farmer=user("farmer@example.com","FARMER"); buyer=user("buyer@example.com","BUYER"); admin=user("admin@example.com","ADMIN"); super_admin=user("super@example.com","SUPER_ADMIN")
     order=Order.objects.get(public_id=place(buyer,listing(farmer,"ACTIVE"),"1").data["public_id"])
     assert auth(buyer).post("/api/payments/initiate/",{"order":str(order.public_id)}).status_code==201

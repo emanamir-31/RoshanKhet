@@ -1,10 +1,10 @@
-from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 from .mock_provider import DeterministicMockPaymentProvider
 from ..models import PaymentTransaction
 from apps.notifications.services import NotificationService
+from .methods import require_payment_provider
 
 @transaction.atomic
 def _settle(transaction_id,status,failure_reason=""):
@@ -23,12 +23,15 @@ def _settle(transaction_id,status,failure_reason=""):
     return tx
 
 @transaction.atomic
-def initiate(order,payer,test_scenario="SUCCESS"):
+def initiate(order,payer,test_scenario=None,payment_method=None):
     order=type(order).objects.select_for_update().get(pk=order.pk)
     if order.buyer_id!=payer.id: raise ValidationError({"order":"Only the order buyer may initiate payment."})
     if order.status==order.Status.CANCELLED: raise ValidationError({"order":"Cancelled orders cannot be paid."})
     if order.payment_status==order.PaymentStatus.PAID or order.payments.filter(status="SUCCESS").exists(): raise ValidationError({"order":"This order is already paid."})
-    if settings.PAYMENT_PROVIDER!="mock" and test_scenario: raise ValidationError({"test_scenario":"Development scenarios are available only with the mock provider."})
+    if payment_method is not None and test_scenario is not None:
+        raise ValidationError({"test_scenario":"Development scenarios cannot be used with a named payment gateway."})
+    require_payment_provider(payment_method)
+    test_scenario=test_scenario or "SUCCESS"
     provider=DeterministicMockPaymentProvider(); tx=PaymentTransaction(order=order,payer=payer,amount=order.total_amount,currency="PKR",provider=provider.name,status="PROCESSING"); tx.provider_reference=f"mock-{tx.public_id}"; tx.save()
     try: result=provider.initiate_payment(tx,test_scenario)
     except ValueError as exc: raise ValidationError({"test_scenario":str(exc)})
@@ -38,6 +41,7 @@ def initiate(order,payer,test_scenario="SUCCESS"):
 @transaction.atomic
 def callback(payload,headers,provider_name="mock"):
     if provider_name!="mock": raise ValidationError({"provider":"Payment provider is not configured."})
+    require_payment_provider()
     result=DeterministicMockPaymentProvider().verify_callback(payload,headers)
     if not result["valid"] or not result["reference"]: raise ValidationError({"detail":"Invalid mock callback."})
     try: tx=PaymentTransaction.objects.get(provider_reference=result["reference"],provider="mock")
