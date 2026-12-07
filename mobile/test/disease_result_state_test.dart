@@ -5,6 +5,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:roshan_khet/Features/DiseaseDetection/DiagnosisResultScreen.dart';
 
 void main() {
+  testWidgets('ambiguous crop is shown as unverified wheat, not a non-wheat rejection', (tester) async {
+    final image = File('assets/images/scan-wheat-leaf.jpg').absolute;
+    await tester.pumpWidget(MaterialApp(home: DiagnosisResultScreen(
+      imagePath: image.path,
+      result: {
+        'accepted': false,
+        'status': 'uncertain',
+        'code': 'WHEAT_VALIDATION_UNCERTAIN',
+        'diagnosis': null,
+        'message': 'Upload the original image or include the head, leaves and stem.',
+        'scan': {'inference_status': 'UNCLASSIFIED', 'confidence': null},
+      },
+    )));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Wheat could not be verified'), findsOneWidget);
+    expect(find.text('Invalid or Non-Wheat Image'), findsNothing);
+    expect(find.textContaining('Confidence:'), findsNothing);
+  });
+
   testWidgets(
     'uncertain result shows no diagnosis, model, confidence, or advice',
     (tester) async {

@@ -103,7 +103,7 @@ class CompositeImageScreeningProvider(ImageScreeningProvider):
                 rejection_reason = "Wheat verification is currently unavailable. A diagnosis cannot be provided until this service is available."
             else:
                 rejection_code = "WHEAT_VALIDATION_UNCERTAIN"
-                rejection_reason = "We could not verify that this photo shows wheat. Please take a clear photo showing identifying wheat features."
+                rejection_reason = "We could not verify that this photo shows wheat. Include the head, leaves and stem in a clear photo. For a photo of a screen, upload the original image from your gallery or reduce glare and screen patterns."
         return ScreeningResult(
             True,
             crop_detected="Wheat" if wheat.is_wheat is True else "",

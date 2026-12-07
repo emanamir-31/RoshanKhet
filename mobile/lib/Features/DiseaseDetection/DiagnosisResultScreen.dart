@@ -39,6 +39,8 @@ class DiagnosisResultScreen extends StatelessWidget {
     final invalidImage = status == 'invalid_image';
     final verificationUnavailable =
         result['code'] == 'WHEAT_VALIDATION_UNAVAILABLE';
+    final verificationUncertain =
+        result['code'] == 'WHEAT_VALIDATION_UNCERTAIN';
     final diagnosis = _map(result['diagnosis']);
     final diagnosisName =
         diagnosis['class']?.toString() ??
@@ -93,6 +95,8 @@ class DiagnosisResultScreen extends StatelessWidget {
                           ? context.l10n('Invalid or Non-Wheat Image', 'غلط یا غیر گندم کی تصویر')
                           : verificationUnavailable
                           ? context.l10n('Wheat verification unavailable', 'گندم کی تصدیق دستیاب نہیں')
+                          : verificationUncertain
+                          ? context.l10n('Wheat could not be verified', 'گندم کی تصدیق نہیں ہو سکی')
                           : uncertain
                           ? context.l10n('Unable to Identify Disease', 'بیماری کی شناخت نہیں ہو سکی')
                           : (diagnosisName == null

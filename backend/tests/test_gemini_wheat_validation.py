@@ -31,7 +31,7 @@ def image_file():
 
 def completion(classification):
     return {"status": "completed", "model": "test-vision-model", "steps": [{
-        "type": "model_output", "content": [{"type": "text", "text": json.dumps({"classification": classification})}],
+        "type": "model_output", "content": [{"type": "text", "text": json.dumps({"classification": classification, "visible_evidence": "Visible subject features assessed."})}],
     }]}
 
 
@@ -58,6 +58,19 @@ def test_strict_vision_labels_never_invent_crop_confidence(post, label, expected
     assert result.confidence is None
     assert not result.unavailable
     assert result.model_version == "gemini:test-vision-model"
+
+
+@pytest.mark.parametrize("decision", [
+    {"classification": "WHEAT"},
+    {"classification": "NOT_WHEAT", "visible_evidence": ""},
+    {"classification": "WHEAT", "visible_evidence": None},
+])
+def test_crop_decision_without_visual_evidence_cannot_enable_diagnosis(post, decision):
+    body = completion("WHEAT")
+    body["steps"][0]["content"][0]["text"] = json.dumps(decision)
+    post.return_value.json.return_value = body
+    result = GeminiWheatRelevanceValidator().validate(image_file())
+    assert result.is_wheat is None and result.unavailable
 
 
 def test_request_sends_only_reencoded_pixels_and_restores_image_position(post):
