@@ -38,10 +38,24 @@ TIME_ZONE = "Asia/Karachi"
 USE_I18N = True
 USE_TZ = True
 STATIC_URL = "/static/"
+STATIC_ROOT = Path(env("STATIC_ROOT", default=str(BASE_DIR / "staticfiles")))
 MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_ROOT = Path(env("MEDIA_ROOT", default=str(BASE_DIR / "media")))
 STORAGE_BACKEND=env("STORAGE_BACKEND",default="django.core.files.storage.FileSystemStorage")
 STORAGES={"default":{"BACKEND":STORAGE_BACKEND},"staticfiles":{"BACKEND":"django.contrib.staticfiles.storage.StaticFilesStorage"}}
+if STORAGE_BACKEND == "storages.backends.s3.S3Storage":
+    STORAGES["default"]["OPTIONS"] = {
+        "bucket_name": env("S3_BUCKET_NAME"),
+        "access_key": env("S3_ACCESS_KEY_ID", default=None) or None,
+        "secret_key": env("S3_SECRET_ACCESS_KEY", default=None) or None,
+        "endpoint_url": env("S3_ENDPOINT_URL", default=None) or None,
+        "region_name": env("S3_REGION_NAME", default=None) or None,
+        "addressing_style": env("S3_ADDRESSING_STYLE", default="path"),
+        "default_acl": None,
+        "querystring_auth": True,
+        "querystring_expire": 3600,
+        "file_overwrite": False,
+    }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 AUTH_USER_MODEL = "accounts.User"
 REST_FRAMEWORK = {"DEFAULT_AUTHENTICATION_CLASSES": ["common.authentication.FirebaseAuthentication"], "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"], "DEFAULT_PAGINATION_CLASS": "common.pagination.StandardPagination", "PAGE_SIZE": 20, "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"], "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema", "EXCEPTION_HANDLER": "common.exceptions.exception_handler", "DEFAULT_THROTTLE_CLASSES":["rest_framework.throttling.AnonRateThrottle","rest_framework.throttling.UserRateThrottle","rest_framework.throttling.ScopedRateThrottle"], "DEFAULT_THROTTLE_RATES":{"anon":env("THROTTLE_ANON_RATE",default="120/hour"),"user":env("THROTTLE_USER_RATE",default="1200/hour"),"disease_analysis":env("THROTTLE_DISEASE_RATE",default="30/hour"),"feedback":env("THROTTLE_FEEDBACK_RATE",default="20/hour")}}

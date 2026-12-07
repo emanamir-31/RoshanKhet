@@ -149,14 +149,10 @@ class DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObs
           ),
           icon: const Icon(Icons.notifications_outlined),
         ),
-        PopupMenuButton<String>(
-          onSelected: (value) => Navigator.of(context).pushNamed(value),
-          itemBuilder: (ctx) => [
-            PopupMenuItem(
-              value: RouteNames.inventory,
-              child: Text(ctx.l10n('Inventory', 'اسٹاک / انوینٹری')),
-            ),
-          ],
+        IconButton(
+          tooltip: context.l10n('Inventory', 'اسٹاک / انوینٹری'),
+          onPressed: () => Navigator.of(context).pushNamed(RouteNames.inventory),
+          icon: const Icon(Icons.inventory_2_outlined),
         ),
       ],
     ),

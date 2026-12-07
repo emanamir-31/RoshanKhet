@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from .models import InventoryItem,InventoryTransaction
-from .services import create_item
+from .services import create_item,update_item
 class TransactionSerializer(serializers.ModelSerializer):
     class Meta: model=InventoryTransaction; fields=("public_id","transaction_type","quantity","previous_quantity","resulting_quantity","reference","notes","created_at"); read_only_fields=("public_id","previous_quantity","resulting_quantity","created_at")
 class StockActionSerializer(serializers.Serializer):
@@ -12,3 +12,4 @@ class InventorySerializer(serializers.ModelSerializer):
         if value is not None and value<0: raise serializers.ValidationError("Cannot be negative.")
         return value
     def create(self,data): return create_item(owner=self.context["request"].user,**data)
+    def update(self,instance,data): return update_item(instance,**data)

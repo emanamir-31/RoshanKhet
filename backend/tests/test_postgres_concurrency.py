@@ -74,7 +74,7 @@ def test_concurrent_stock_out_never_goes_negative_and_history_matches():
     assert item.quantity==1 and InventoryTransaction.objects.filter(inventory_item=item).count()==1
 
 
-def test_concurrent_payment_initiation_allows_one_success():
+def test_concurrent_payment_initiation_allows_one_success(development_payment_settings):
     seller=make_user("seller@example.com","FARMER"); buyer=make_user("buyer@example.com","BUYER"); listing=make_listing(seller,2); order=Order.objects.create(buyer=buyer,seller=seller,listing=listing,quantity=1,unit_price=100,total_amount=100)
     results=run_concurrently(lambda: initiate(order,buyer,"SUCCESS"),lambda: initiate(order,buyer,"SUCCESS"))
     order.refresh_from_db()

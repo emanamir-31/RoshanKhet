@@ -6,7 +6,11 @@ from .models import InventoryItem,InventoryTransaction
 
 def _low_stock(item,previous):
     threshold=item.low_stock_threshold
-    if threshold is None: return
+    if threshold is None:
+        if item.low_stock_notified:
+            item.low_stock_notified = False
+            item.save(update_fields=("low_stock_notified",))
+        return
     is_low=item.quantity<=threshold
     if is_low and not item.low_stock_notified:
         NotificationService().create_notification(item.owner,"INVENTORY","Low stock",f"{item.name} is at or below its low-stock threshold.",{"item":str(item.public_id),"quantity":str(item.quantity),"threshold":str(threshold)})
@@ -20,6 +24,17 @@ def create_item(*,owner,initial_quantity=Decimal("0"),**data):
     item=InventoryItem.objects.create(owner=owner,quantity=initial_quantity,**data)
     if initial_quantity>0: InventoryTransaction.objects.create(inventory_item=item,transaction_type="STOCK_IN",quantity=initial_quantity,previous_quantity=0,resulting_quantity=initial_quantity,notes="Initial stock")
     _low_stock(item,None); return item
+
+@transaction.atomic
+def update_item(item, **data):
+    item = InventoryItem.objects.select_for_update().get(pk=item.pk)
+    data.pop("initial_quantity", None)
+    for field, value in data.items():
+        setattr(item, field, value)
+    item.save()
+    _low_stock(item, item.quantity)
+    return item
+
 
 @transaction.atomic
 def mutate(item,transaction_type,quantity,reference="",notes=""):

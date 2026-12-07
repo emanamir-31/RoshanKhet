@@ -101,7 +101,7 @@ def test_failed_price_provider_preserves_existing_prices():
     assert summary["provider_error"] is True and MarketPrice.objects.count()==1
 
 
-def test_successful_payment_has_safe_receipt_and_inventory_storage_metadata():
+def test_successful_payment_has_safe_receipt_and_inventory_storage_metadata(development_payment_settings):
     seller=user("seller@example.com"); buyer=user("buyer@example.com","BUYER")
     listing=Listing.objects.create(seller=seller,title="Wheat",category="CROP",price=100,quantity=10,quantity_unit="kg",city="Lahore",district="Lahore",province="Punjab",status="ACTIVE")
     order=Order.objects.create(buyer=buyer,seller=seller,listing=listing,quantity=1,unit_price=100,total_amount=100)

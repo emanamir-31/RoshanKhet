@@ -22,7 +22,7 @@ def place_order(*,buyer,listing,quantity,delivery_address="",contact_phone=""):
     return order
 
 def _authorized(order,user,action):
-    if user.role=="ADMIN": return True
+    if user.role in ("ADMIN", "SUPER_ADMIN"): return True
     if action in ("confirm","dispatch"): return user.id==order.seller_id
     if action=="deliver": return user.id==order.seller_id
     if action=="cancel":

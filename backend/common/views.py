@@ -11,6 +11,7 @@ class HealthSerializer(serializers.Serializer):
 class HealthView(views.APIView):
     permission_classes = [permissions.AllowAny]
     authentication_classes = []
+    throttle_classes = []
 
     @extend_schema(responses=HealthSerializer)
     def get(self, request):
@@ -20,6 +21,7 @@ class HealthView(views.APIView):
 class ReadinessView(views.APIView):
     permission_classes = [permissions.AllowAny]
     authentication_classes = []
+    throttle_classes = []
 
     @extend_schema(responses={200: HealthSerializer, 503: HealthSerializer})
     def get(self, request):

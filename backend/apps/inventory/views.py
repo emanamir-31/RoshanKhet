@@ -10,7 +10,7 @@ class InventoryViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         qs=InventoryItem.objects.select_related("owner")
         if getattr(self,"swagger_fake_view",False): return qs.none()
-        return qs if self.request.user.role=="ADMIN" else qs.filter(owner=self.request.user)
+        return qs if self.request.user.role in ("ADMIN", "SUPER_ADMIN") else qs.filter(owner=self.request.user)
     def _mutation(self,request,kind):
         serializer=StockActionSerializer(data=request.data); serializer.is_valid(raise_exception=True); data=serializer.validated_data; requested=data.pop("transaction_type",None)
         if kind=="ADJUSTMENT" and requested: kind=requested  # Compatibility with the earlier generic adjustment endpoint.

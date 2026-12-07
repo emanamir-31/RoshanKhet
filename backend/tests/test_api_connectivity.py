@@ -8,6 +8,13 @@ from apps.community.models import CommunityPost, PostComment
 pytestmark = pytest.mark.django_db
 
 
+def test_hosting_health_probes_are_not_blocked_by_user_rate_limits(monkeypatch):
+    monkeypatch.setattr('rest_framework.throttling.AnonRateThrottle.allow_request', lambda *args: False)
+    client = APIClient()
+    assert client.get('/api/health/').status_code == 200
+    assert client.get('/api/health/ready/').status_code == 200
+
+
 def test_admin_comment_collection_matches_react_admin_contract():
     admin = User.objects.create_user(
         email="connectivity-admin@example.com",
