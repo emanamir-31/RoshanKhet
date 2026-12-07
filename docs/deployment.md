@@ -152,7 +152,15 @@ Render's free backend sleeps after 15 idle minutes and can take about a minute t
 
 Online payments, measured field model accuracy, verified real-device FCM delivery, historical-key revocation, a configured bucket, backup restore, and hosted load tests still require the separate work described above. Preparing deployment files does not complete these checks.
 
-### Verification after remediation
+### Daily mandi scheduler activation
+
+`.github/workflows/mandi-sync.yml` prepares a daily AMIS refresh at `0 3 * * *` UTC (08:00 Asia/Karachi), with a manual-run trigger and overlap prevention. It runs separately from the Render web process, so Render sleeping/restarting does not remove the schedule. GitHub schedules can be delayed; this is a daily refresh, not a guaranteed exact-time feed. Workflow usage is subject to the repository's GitHub Actions allowance/billing.
+
+After the backend migrations have succeeded, push this workflow to the default branch. In GitHub **Settings → Secrets and variables → Actions**, add repository secrets `MANDI_DATABASE_URL` (the direct Neon application connection) and `FIREBASE_CREDENTIALS_JSON` (the server-only credential for existing price-watch pushes). Add repository variable `ENABLE_MANDI_SCHEDULER=true`. Until that variable is enabled, scheduled/manual jobs are skipped. Start **Actions → Daily mandi price sync → Run workflow** once and verify its logs and the hosted price data before relying on the schedule. Source errors cause a failed run rather than silent workflow success. Never configure a second scheduler for the same ingestion at the same time.
+
+Weather currently refreshes through API requests; order/payment/inventory notifications are event-driven. Automated database backups/restore checks depend on the selected Neon recovery plan and a separate tested backup process; this workflow does not implement those or scheduled weather push notifications.
+
+### Remediation verification results
 
 - Full PostgreSQL-backed backend rerun: **290 passed**. The subsequently added health-probe test and updated production configuration cases passed in a separate **6-test** targeted run; the current tree contains 291 backend tests.
 - Full Flutter suite: **90 passed**. Final startup-file analysis: no issues found.
