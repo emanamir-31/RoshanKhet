@@ -13,6 +13,7 @@ import '../../Core/Network/MandiService.dart';
 import '../../Core/Network/ActivityService.dart';
 import '../Orders/OrdersListScreen.dart';
 import '../../Core/Network/ProfileService.dart';
+import '../../Core/Widgets/profile_avatar.dart';
 import '../Notifications/NotificationListScreen.dart';
 import 'farmer_shell.dart';
 
@@ -23,37 +24,58 @@ class DashboardScreen extends StatefulWidget {
   State<DashboardScreen> createState() => DashboardScreenState();
 }
 
-class DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObserver {
+class DashboardScreenState extends State<DashboardScreen>
+    with WidgetsBindingObserver {
   final _weather = WeatherController();
   List<dynamic> _rates = [];
   Map<String, dynamic>? _activity;
   bool _isLoading = true;
   String _userName = '';
+  String? _profileImageUrl;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    ProfileService.changes.addListener(_refreshProfile);
     _weather.refresh();
     _loadData();
   }
 
-  void refreshWeather() => _weather.refresh(force: false, requestPermission: false);
+  void refreshWeather() =>
+      _weather.refresh(force: false, requestPermission: false);
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _weather.refresh(force: false, requestPermission: false);
+    if (state == AppLifecycleState.resumed) {
+      _weather.refresh(force: false, requestPermission: false);
+    }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    ProfileService.changes.removeListener(_refreshProfile);
     _weather.dispose();
     super.dispose();
   }
 
   Future<void> _refresh() async {
     await Future.wait([_loadData(), _weather.refresh()]);
+  }
+
+  Future<void> _refreshProfile() async {
+    try {
+      final profile = await ProfileService().getMe();
+      if (mounted) {
+        setState(() {
+          _userName = profile['full_name'] ?? '';
+          _profileImageUrl = profile['profile_image'] as String?;
+        });
+      }
+    } catch (_) {
+      // A later dashboard refresh can renew the profile URL after a network failure.
+    }
   }
 
   Future<void> _loadData() async {
@@ -70,6 +92,8 @@ class DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObs
         _rates = (results[0] as List).take(2).toList();
         _activity = results[1] as Map<String, dynamic>;
         _userName = (results[2] as Map<String, dynamic>)['full_name'] ?? '';
+        _profileImageUrl =
+            (results[2] as Map<String, dynamic>)['profile_image'] as String?;
         _isLoading = false;
       });
     } catch (e) {
@@ -107,13 +131,19 @@ class DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObs
         _Activity(
           icon: Icons.camera_alt_outlined,
           title: context.l10n('Wheat Scan', 'گندم کی جانچ'),
-          detail: AppStrings.diseaseName(d['predicted_disease']?.toString(), isUrdu: isUrdu),
+          detail: AppStrings.diseaseName(
+            d['predicted_disease']?.toString(),
+            isUrdu: isUrdu,
+          ),
           time: '',
         ),
       );
     }
     for (final o in orders.take(2)) {
-      final status = AppStrings.orderStatus('${o['status'] ?? ''}', isUrdu: isUrdu);
+      final status = AppStrings.orderStatus(
+        '${o['status'] ?? ''}',
+        isUrdu: isUrdu,
+      );
       items.add(
         _Activity(
           icon: Icons.receipt_long_outlined,
@@ -136,7 +166,7 @@ class DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObs
   Widget build(BuildContext context) => Scaffold(
     appBar: ScreenHeader(
       title: context.l10n('Roshan Khet', 'روشن کھیت'),
-      avatarAsset: 'assets/images/farmer-avatar.jpg',
+      avatar: ProfileAvatar(imageUrl: _profileImageUrl, size: 36),
       actions: [
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 14),
@@ -151,7 +181,8 @@ class DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObs
         ),
         IconButton(
           tooltip: context.l10n('Inventory', 'اسٹاک / انوینٹری'),
-          onPressed: () => Navigator.of(context).pushNamed(RouteNames.inventory),
+          onPressed: () =>
+              Navigator.of(context).pushNamed(RouteNames.inventory),
           icon: const Icon(Icons.inventory_2_outlined),
         ),
       ],
@@ -201,7 +232,9 @@ class DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObs
                     ),
                   ),
                   Text(
-                    _userName.isEmpty ? context.l10n('Farmer', 'کسان') : _userName,
+                    _userName.isEmpty
+                        ? context.l10n('Farmer', 'کسان')
+                        : _userName,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 28,
@@ -214,7 +247,10 @@ class DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObs
                       "Your farm's health is optimal today. Ready to manage your harvest?",
                       'آج آپ کے کھیت کی صحت بہترین ہے۔ کیا آپ اپنی فصل سنبھالنے کے لیے تیار ہیں؟',
                     ),
-                    style: const TextStyle(color: Color(0xFFB9D9C7), height: 1.4),
+                    style: const TextStyle(
+                      color: Color(0xFFB9D9C7),
+                      height: 1.4,
+                    ),
                   ),
                 ],
               ),
@@ -231,7 +267,10 @@ class DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObs
                 child: _ActionCard(
                   icon: Icons.center_focus_strong,
                   title: context.l10n('Scan Crop', 'فصل کی جانچ'),
-                  subtitle: context.l10n('Identify diseases', 'بیماری کی شناخت'),
+                  subtitle: context.l10n(
+                    'Identify diseases',
+                    'بیماری کی شناخت',
+                  ),
                   onTap: () => _switchTab(context, 2),
                 ),
               ),
@@ -279,8 +318,14 @@ class DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObs
             TonalCard(
               color: AppColors.surfaceLow,
               child: Text(
-                context.l10n('No recent activity yet.', 'ابھی کوئی حالیہ سرگرمی نہیں ہے۔'),
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                context.l10n(
+                  'No recent activity yet.',
+                  'ابھی کوئی حالیہ سرگرمی نہیں ہے۔',
+                ),
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                ),
               ),
             )
           else
@@ -296,11 +341,14 @@ class DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObs
           else if (_rates.isEmpty)
             Text(
               context.l10n('No rates available.', 'کوئی نرخ دستیاب نہیں ہیں۔'),
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
             )
           else
             ..._rates.map(
-                  (rate) => Padding(
+              (rate) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: TonalCard(
                   child: Row(
@@ -356,7 +404,6 @@ class DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObs
   static void _switchTab(BuildContext context, int index) {
     FarmerShell.maybeOf(context)?.selectTab(index);
   }
-
 }
 
 class _ActionCard extends StatelessWidget {

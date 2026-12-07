@@ -9,11 +9,13 @@ class ScreenHeader extends StatelessWidget implements PreferredSizeWidget {
     this.leading,
     this.actions = const [],
     this.avatarAsset,
+    this.avatar,
   });
   final String title;
   final Widget? leading;
   final List<Widget> actions;
   final String? avatarAsset;
+  final Widget? avatar;
 
   @override
   Size get preferredSize => const Size.fromHeight(64);
@@ -24,7 +26,9 @@ class ScreenHeader extends StatelessWidget implements PreferredSizeWidget {
     leading: leading,
     title: Row(
       children: [
-        if (avatarAsset != null)
+        if (avatar != null)
+          avatar!
+        else if (avatarAsset != null)
           ClipOval(
             child: Image.asset(
               avatarAsset!,
@@ -38,7 +42,11 @@ class ScreenHeader extends StatelessWidget implements PreferredSizeWidget {
                   color: AppColors.primaryLight,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.person, color: AppColors.primary, size: 20),
+                child: const Icon(
+                  Icons.person,
+                  color: AppColors.primary,
+                  size: 20,
+                ),
               ),
             ),
           )

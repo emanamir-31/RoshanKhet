@@ -6,6 +6,7 @@ import '../../Core/Validation/input_validators.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Widgets/prototype_widgets.dart';
 import '../../Core/Network/ProfileService.dart';
+import '../../Core/Widgets/profile_avatar.dart';
 import '../../Core/Network/ActivityService.dart';
 import '../../Core/Network/MarketplaceService.dart';
 import 'ListingDetailScreen.dart';
@@ -22,6 +23,7 @@ class BuyerHomeScreen extends StatefulWidget {
 
 class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
   String _userName = '';
+  String? _profileImageUrl;
   Map<String, dynamic>? _activity;
   List<dynamic> _listings = [];
   bool _isLoading = true;
@@ -29,7 +31,28 @@ class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
   @override
   void initState() {
     super.initState();
+    ProfileService.changes.addListener(_refreshProfile);
     _loadData();
+  }
+
+  @override
+  void dispose() {
+    ProfileService.changes.removeListener(_refreshProfile);
+    super.dispose();
+  }
+
+  Future<void> _refreshProfile() async {
+    try {
+      final profile = await ProfileService().getMe();
+      if (mounted) {
+        setState(() {
+          _userName = profile['full_name'] ?? '';
+          _profileImageUrl = profile['profile_image'] as String?;
+        });
+      }
+    } catch (_) {
+      // Keep the current header until the next successful refresh.
+    }
   }
 
   Future<void> _loadData() async {
@@ -44,6 +67,8 @@ class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
       if (!mounted) return;
       setState(() {
         _userName = (results[0] as Map<String, dynamic>)['full_name'] ?? '';
+        _profileImageUrl =
+            (results[0] as Map<String, dynamic>)['profile_image'] as String?;
         _activity = results[1] as Map<String, dynamic>;
         _listings = (results[2] as List).take(4).toList();
         _isLoading = false;
@@ -74,12 +99,17 @@ class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
     final items = <Widget>[];
     final isUrdu = context.isUrdu;
     for (final o in orders.take(3)) {
-      final status = AppStrings.orderStatus('${o['status'] ?? ''}', isUrdu: isUrdu);
-      items.add(_Activity(
-        icon: Icons.receipt_long_outlined,
-        title: context.l10n('Order $status', 'آرڈر $status'),
-        detail: context.money(o['total_amount'] ?? ''),
-      ));
+      final status = AppStrings.orderStatus(
+        '${o['status'] ?? ''}',
+        isUrdu: isUrdu,
+      );
+      items.add(
+        _Activity(
+          icon: Icons.receipt_long_outlined,
+          title: context.l10n('Order $status', 'آرڈر $status'),
+          detail: context.money(o['total_amount'] ?? ''),
+        ),
+      );
     }
     final result = <Widget>[];
     for (var i = 0; i < items.length; i++) {
@@ -94,16 +124,16 @@ class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
     return Scaffold(
       appBar: ScreenHeader(
         title: context.l10n('Roshan Khet', 'روشن کھیت'),
-        avatarAsset: 'assets/images/farmer-avatar.jpg',
+        avatar: ProfileAvatar(imageUrl: _profileImageUrl, size: 36),
         actions: [
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 14),
             child: LanguageToggleButton(compact: true),
           ),
           IconButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const ForumsScreen()),
-            ),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const ForumsScreen())),
             icon: const Icon(Icons.forum_outlined),
             tooltip: context.l10n('Community', 'کمیونٹی'),
           ),
@@ -139,13 +169,22 @@ class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
                   children: [
                     Text(
                       context.l10n('Assalam-o-Alaikum,', 'السلام علیکم،'),
-                      style: const TextStyle(color: AppColors.primaryLight, fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                        color: AppColors.primaryLight,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     Text(
                       _isLoading
                           ? context.l10n('Buyer', 'خریدار')
-                          : (_userName.isEmpty ? context.l10n('Buyer', 'خریدار') : _userName),
-                      style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w700),
+                          : (_userName.isEmpty
+                                ? context.l10n('Buyer', 'خریدار')
+                                : _userName),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 28,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -153,7 +192,10 @@ class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
                         'Find fresh produce directly from local farmers.',
                         'مقامی کسانوں سے براہِ راست تازہ اجناس خریدیں۔',
                       ),
-                      style: const TextStyle(color: Color(0xFFB9D9C7), height: 1.4),
+                      style: const TextStyle(
+                        color: Color(0xFFB9D9C7),
+                        height: 1.4,
+                      ),
                     ),
                   ],
                 ),
@@ -205,12 +247,21 @@ class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
               TonalCard(
                 color: AppColors.surfaceLow,
                 child: Text(
-                  context.l10n('No recent orders yet.', 'ابھی کوئی حالیہ آرڈر نہیں ہے۔'),
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                  context.l10n(
+                    'No recent orders yet.',
+                    'ابھی کوئی حالیہ آرڈر نہیں ہے۔',
+                  ),
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                  ),
                 ),
               )
             else
-              TonalCard(color: AppColors.surfaceLow, child: Column(children: _buildActivityItems(context))),
+              TonalCard(
+                color: AppColors.surfaceLow,
+                child: Column(children: _buildActivityItems(context)),
+              ),
             const SizedBox(height: 24),
             SectionTitle(context.l10n('Featured Products', 'نمایاں مصنوعات')),
             const SizedBox(height: 12),
@@ -218,8 +269,14 @@ class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
               const Center(child: CircularProgressIndicator())
             else if (_listings.isEmpty)
               Text(
-                context.l10n('No products available yet.', 'ابھی کوئی مصنوعات دستیاب نہیں ہیں۔'),
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                context.l10n(
+                  'No products available yet.',
+                  'ابھی کوئی مصنوعات دستیاب نہیں ہیں۔',
+                ),
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                ),
               )
             else
               GridView.builder(
@@ -227,13 +284,18 @@ class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: _listings.length,
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 0.78,
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 0.78,
                 ),
                 itemBuilder: (context, i) {
                   final p = _listings[i];
                   return GestureDetector(
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => ListingDetailScreen(product: p)),
+                      MaterialPageRoute(
+                        builder: (_) => ListingDetailScreen(product: p),
+                      ),
                     ),
                     child: Container(
                       decoration: BoxDecoration(
@@ -248,9 +310,17 @@ class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
                             child: Container(
                               decoration: const BoxDecoration(
                                 color: AppColors.primaryLight,
-                                borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+                                borderRadius: BorderRadius.vertical(
+                                  top: Radius.circular(16),
+                                ),
                               ),
-                              child: const Center(child: Icon(Icons.grass, color: AppColors.primary, size: 32)),
+                              child: const Center(
+                                child: Icon(
+                                  Icons.grass,
+                                  color: AppColors.primary,
+                                  size: 32,
+                                ),
+                              ),
                             ),
                           ),
                           Padding(
@@ -258,11 +328,21 @@ class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(p['title'] ?? '', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                Text(
+                                  p['title'] ?? '',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 12,
+                                  ),
+                                ),
                                 const SizedBox(height: 4),
                                 Text(
                                   '${context.money(p['price'])} / ${context.unitLabel(p['quantity_unit'])}',
-                                  style: const TextStyle(fontSize: 12, color: AppColors.accentDark, fontWeight: FontWeight.w600),
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.accentDark,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ],
                             ),
@@ -306,18 +386,32 @@ class _ActionCard extends StatelessWidget {
       children: [
         Icon(icon, color: color, size: 30),
         const SizedBox(height: 8),
-        Text(title, textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color)),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: color,
+          ),
+        ),
         const SizedBox(height: 3),
-        Text(subtitle, textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+        Text(
+          subtitle,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
+        ),
       ],
     ),
   );
 }
 
 class _Activity extends StatelessWidget {
-  const _Activity({required this.icon, required this.title, required this.detail});
+  const _Activity({
+    required this.icon,
+    required this.title,
+    required this.detail,
+  });
   final IconData icon;
   final String title;
   final String detail;
@@ -326,14 +420,23 @@ class _Activity extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      CircleAvatar(backgroundColor: AppColors.primaryLight, child: Icon(icon, color: AppColors.primary)),
+      CircleAvatar(
+        backgroundColor: AppColors.primaryLight,
+        child: Icon(icon, color: AppColors.primary),
+      ),
       const SizedBox(width: 12),
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-            Text(detail, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            Text(
+              detail,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+            ),
           ],
         ),
       ),
