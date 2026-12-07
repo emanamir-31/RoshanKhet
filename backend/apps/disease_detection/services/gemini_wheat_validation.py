@@ -31,8 +31,8 @@ class GeminiWheatRelevanceValidator(WheatRelevanceValidator):
         self.api_key = settings.GEMINI_API_KEY.strip()
         self.model = settings.GEMINI_WHEAT_MODEL.strip()
         self.timeout = float(settings.GEMINI_WHEAT_TIMEOUT_SECONDS)
-        if not self.model or not math.isfinite(self.timeout) or not 0 < self.timeout <= 10:
-            raise ImproperlyConfigured("Set a Gemini wheat model and a timeout greater than 0 and at most 10 seconds.")
+        if not self.model or not math.isfinite(self.timeout) or not 0 < self.timeout <= 30:
+            raise ImproperlyConfigured("Set a Gemini wheat model and a timeout greater than 0 and at most 30 seconds.")
 
     @staticmethod
     def _image_data(image):
@@ -109,7 +109,7 @@ class GeminiWheatRelevanceValidator(WheatRelevanceValidator):
                 is_wheat={"WHEAT": True, "NOT_WHEAT": False, "UNCERTAIN": None}[classification],
                 model_version=f"gemini:{body.get('model', self.model)}",
             )
-        except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError):
+        except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError) as exc:
             # Never log exception text, response content, keys, or image payloads.
-            logger.warning("wheat_validation_unavailable provider=gemini")
+            logger.warning("wheat_validation_unavailable provider=gemini error_type=%s", type(exc).__name__)
             return unknown

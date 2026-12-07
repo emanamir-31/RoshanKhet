@@ -117,6 +117,19 @@ def test_timeout_does_not_leak_secret_or_retry(post, caplog):
     assert "test-secret" not in caplog.text
 
 
+def test_wheat_validation_allows_a_bounded_twenty_second_wait(post, settings):
+    settings.GEMINI_WHEAT_TIMEOUT_SECONDS = 20
+    assert not GeminiWheatRelevanceValidator().validate(image_file()).unavailable
+    assert post.call_args.kwargs["timeout"] == (3, 20)
+
+
+@pytest.mark.parametrize("timeout", [0, -1, 31, float('inf'), float('nan')])
+def test_invalid_wheat_timeouts_are_rejected(post, settings, timeout):
+    settings.GEMINI_WHEAT_TIMEOUT_SECONDS = timeout
+    with pytest.raises(ImproperlyConfigured):
+        GeminiWheatRelevanceValidator()
+
+
 def test_missing_key_and_low_information_images_do_not_call_gemini(post, settings):
     settings.GEMINI_API_KEY = ""
     assert GeminiWheatRelevanceValidator().validate(image_file()).unavailable

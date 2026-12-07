@@ -63,7 +63,11 @@ class DiseaseService {
     }
     late final Response<dynamic> response;
     try {
-      response = await _dio.post('disease-detection/analyze/', data: form);
+      response = await _dio.post(
+        'disease-detection/analyze/',
+        data: form,
+        options: Options(receiveTimeout: const Duration(seconds: 45)),
+      );
     } on DioException catch (error) {
       // Invalid images are a normal analysis result, not a transport failure.
       if (error.response?.statusCode == 422 && error.response?.data is Map) {
