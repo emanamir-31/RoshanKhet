@@ -8,5 +8,5 @@ class FarmViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         qs=Farm.objects.select_related("owner")
         if getattr(self,"swagger_fake_view",False): return qs.none()
-        return qs if self.request.user.role=="ADMIN" else qs.filter(owner=self.request.user)
+        return qs if self.request.user.role in ("ADMIN", "SUPER_ADMIN") else qs.filter(owner=self.request.user)
     def perform_create(self,s): s.save(owner=self.request.user)

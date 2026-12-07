@@ -75,10 +75,10 @@ const DiseaseDetection = () => {
           </div>
           <div>
             <div style={{ fontWeight: 700, color: '#1C2A24' }}>
-              {row.predicted_disease || row.prediction_label || 'Healthy / Clean'}
+              {row.predicted_disease || row.prediction_label || 'Not classified'}
             </div>
             <div style={{ fontSize: '0.78rem', color: '#65756E' }}>
-              Crop: {row.crop_detected || 'Wheat'}
+              Crop: {row.crop_detected || 'Not verified'}
             </div>
           </div>
         </div>
@@ -92,21 +92,26 @@ const DiseaseDetection = () => {
     {
       title: 'Severity Risk',
       key: 'severity',
-      render: (val) => <StatusBadge status={val || 'LOW'} />,
+      render: (val) => <StatusBadge status={val || 'UNKNOWN'} customLabel={val ? undefined : 'Not assessed'} />,
     },
     {
       title: 'Validation',
-      key: 'is_valid_image',
-      render: (val, row) => (
+      key: 'image_valid',
+      render: (val, row) => {
+        const uncertain = row.inference_status === 'UNCLASSIFIED';
+        const status = val === false ? 'REJECTED' : uncertain || val !== true ? 'UNVERIFIED' : 'APPROVED';
+        const label = val === false ? 'Invalid image' : uncertain ? 'Uncertain' : val === true ? 'Valid Image' : 'Unknown';
+        return (
         <div>
-          <StatusBadge status={val ? 'APPROVED' : 'REJECTED'} customLabel={val ? 'Valid Image' : 'Invalid'} />
-          {!val && row.rejection_reason && (
+          <StatusBadge status={status} customLabel={label} />
+          {row.rejection_reason && (
             <div style={{ fontSize: '0.72rem', color: '#C5221F', marginTop: '0.2rem' }}>
               {row.rejection_reason}
             </div>
           )}
         </div>
-      ),
+      );
+      },
     },
     {
       title: 'Model & Source',

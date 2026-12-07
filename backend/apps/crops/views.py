@@ -9,4 +9,4 @@ class CropViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         qs=Crop.objects.select_related("farm","farm__owner")
         if getattr(self,"swagger_fake_view",False): return qs.none()
-        return qs if self.request.user.role=="ADMIN" else qs.filter(farm__owner=self.request.user)
+        return qs if self.request.user.role in ("ADMIN", "SUPER_ADMIN") else qs.filter(farm__owner=self.request.user)

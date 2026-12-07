@@ -16,7 +16,7 @@ class OwnedScanMixin:
     def get_queryset(self):
         qs=DiseaseScan.objects.select_related("farmer","crop","crop__farm","disease","disease__recommendation")
         if getattr(self,"swagger_fake_view",False): return qs.none()
-        return qs if self.request.user.role=="ADMIN" else qs.filter(farmer=self.request.user)
+        return qs if self.request.user.role in ("ADMIN", "SUPER_ADMIN") else qs.filter(farmer=self.request.user)
 
 class AnalyzeView(generics.CreateAPIView):
     throttle_scope="disease_analysis"
