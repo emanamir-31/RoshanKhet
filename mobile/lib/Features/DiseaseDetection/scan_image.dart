@@ -22,6 +22,19 @@ class ScanImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final uri = Uri.tryParse(imagePath);
+    if (bytes == null &&
+        uri != null &&
+        (uri.scheme == 'https' || uri.scheme == 'http')) {
+      return Image.network(
+        imagePath,
+        height: height,
+        width: width,
+        fit: fit,
+        webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+        errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
+      );
+    }
     Widget render(Uint8List data) => Image.memory(
       data,
       height: height,

@@ -66,7 +66,10 @@ class DiseaseService {
       response = await _dio.post(
         'disease-detection/analyze/',
         data: form,
-        options: Options(receiveTimeout: const Duration(seconds: 45)),
+        options: Options(
+          sendTimeout: const Duration(seconds: 45),
+          receiveTimeout: const Duration(seconds: 60),
+        ),
       );
     } on DioException catch (error) {
       // Invalid images are a normal analysis result, not a transport failure.
@@ -103,12 +106,28 @@ class DiseaseService {
   }
 
   Future<List<Map<String, dynamic>>> getHistory() async {
-    final response = await _dio.get('disease-detection/history/');
-    final rows = response.data is List
-        ? response.data
-        : response.data['results'];
-    return (rows as List)
-        .map((item) => Map<String, dynamic>.from(item as Map))
-        .toList();
+    final history = <Map<String, dynamic>>[];
+    var page = 1;
+    while (true) {
+      final response = await _dio.get(
+        'disease-detection/history/',
+        queryParameters: {'page': page, 'page_size': 100},
+      );
+      final data = response.data;
+      final rows = data is List
+          ? data
+          : data is Map
+          ? data['results']
+          : null;
+      if (rows is! List) {
+        throw const FormatException('Scan history is not a list.');
+      }
+      history.addAll(
+        rows.map((item) => Map<String, dynamic>.from(item as Map)),
+      );
+      if (data is List || data['next'] == null) break;
+      page++;
+    }
+    return history;
   }
 }

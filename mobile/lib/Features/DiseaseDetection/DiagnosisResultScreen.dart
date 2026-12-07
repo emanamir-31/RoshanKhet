@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'scan_image.dart';
+import 'DiagnosisHistoryScreen.dart';
 
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Localization/app_language.dart';
@@ -82,7 +83,7 @@ class DiagnosisResultScreen extends StatelessWidget {
                   bytes: imageBytes,
                   height: 200,
                   width: double.infinity,
-                  fit: BoxFit.cover,
+                  fit: BoxFit.contain,
                 ),
               ),
               const SizedBox(height: 20),
@@ -92,16 +93,34 @@ class DiagnosisResultScreen extends StatelessWidget {
                   children: [
                     Text(
                       invalidImage
-                          ? context.l10n('Invalid or Non-Wheat Image', 'غلط یا غیر گندم کی تصویر')
+                          ? context.l10n(
+                              'Invalid or Non-Wheat Image',
+                              'غلط یا غیر گندم کی تصویر',
+                            )
                           : verificationUnavailable
-                          ? context.l10n('Wheat verification unavailable', 'گندم کی تصدیق دستیاب نہیں')
+                          ? context.l10n(
+                              'Wheat verification unavailable',
+                              'گندم کی تصدیق دستیاب نہیں',
+                            )
                           : verificationUncertain
-                          ? context.l10n('Wheat could not be verified', 'گندم کی تصدیق نہیں ہو سکی')
+                          ? context.l10n(
+                              'Wheat could not be verified',
+                              'گندم کی تصدیق نہیں ہو سکی',
+                            )
                           : uncertain
-                          ? context.l10n('Unable to Identify Disease', 'بیماری کی شناخت نہیں ہو سکی')
+                          ? context.l10n(
+                              'Unable to Identify Disease',
+                              'بیماری کی شناخت نہیں ہو سکی',
+                            )
                           : (diagnosisName == null
-                              ? context.l10n('Diagnosis unavailable', 'تشخیص دستیاب نہیں')
-                              : AppStrings.diseaseName(diagnosisName, isUrdu: isUrdu)),
+                                ? context.l10n(
+                                    'Diagnosis unavailable',
+                                    'تشخیص دستیاب نہیں',
+                                  )
+                                : AppStrings.diseaseName(
+                                    diagnosisName,
+                                    isUrdu: isUrdu,
+                                  )),
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -139,7 +158,9 @@ class DiagnosisResultScreen extends StatelessWidget {
                             'Take another clear photo of the affected wheat area.',
                             'گندم کے متاثرہ حصے کی ایک اور صاف تصویر لیں۔',
                           ),
-                          style: const TextStyle(color: AppColors.textSecondary),
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ),
                     if (diagnosed &&
@@ -191,7 +212,8 @@ class DiagnosisResultScreen extends StatelessWidget {
                               value['confidence']?.toString() ?? '',
                             ) ??
                             0;
-                        final rawName = (value['name'] ?? value['class'])?.toString();
+                        final rawName = (value['name'] ?? value['class'])
+                            ?.toString();
                         return Text(
                           '${AppStrings.diseaseName(rawName, isUrdu: isUrdu)}: ${(score * 100).toStringAsFixed(1)}%',
                         );
@@ -202,11 +224,46 @@ class DiagnosisResultScreen extends StatelessWidget {
               ],
               if (diagnosed && recommendation.isNotEmpty) ...[
                 const SizedBox(height: 14),
-                _section(context, context.l10n('Management', 'بندوبست / انتظام'), recommendation['management']),
-                _section(context, context.l10n('Prevention', 'بچاؤ / احتیاط'), recommendation['prevention']),
-                _section(context, context.l10n('Treatment guidance', 'علاج کی رہنمائی'), recommendation['treatment']),
+                _section(
+                  context,
+                  context.l10n('Management', 'بندوبست / انتظام'),
+                  recommendation['management'],
+                ),
+                _section(
+                  context,
+                  context.l10n('Prevention', 'بچاؤ / احتیاط'),
+                  recommendation['prevention'],
+                ),
+                _section(
+                  context,
+                  context.l10n('Treatment guidance', 'علاج کی رہنمائی'),
+                  recommendation['treatment'],
+                ),
               ],
               const SizedBox(height: 18),
+              if (scan['public_id'] != null) ...[
+                SelectableText(
+                  context.l10n(
+                    'Saved to scan history · ID: ${scan['public_id']}',
+                    'اسکین کی تاریخ میں محفوظ · شناخت: ${scan['public_id']}',
+                  ),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                TextButton.icon(
+                  icon: const Icon(Icons.history),
+                  label: Text(
+                    context.l10n('View scan history', 'اسکین کی تاریخ دیکھیں'),
+                  ),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const DiagnosisHistoryScreen(),
+                    ),
+                  ),
+                ),
+              ],
               AppButton(
                 label: diagnosed || verificationUnavailable
                     ? context.l10n('Done', 'مکمل')
@@ -228,7 +285,13 @@ class DiagnosisResultScreen extends StatelessWidget {
         children: [
           Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 6),
-          Text(body?.toString() ?? context.l10n('No guidance available.', 'کوئی رہنمائی دستیاب نہیں ہے۔')),
+          Text(
+            body?.toString() ??
+                context.l10n(
+                  'No guidance available.',
+                  'کوئی رہنمائی دستیاب نہیں ہے۔',
+                ),
+          ),
         ],
       ),
     ),

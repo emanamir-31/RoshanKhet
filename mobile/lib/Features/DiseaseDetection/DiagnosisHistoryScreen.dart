@@ -9,9 +9,12 @@ import '../../Core/Widgets/AppCard.dart';
 import '../../Core/Widgets/AppEmptyState.dart';
 import '../../Core/Widgets/AppErrorState.dart';
 import '../../Core/Widgets/AppLoader.dart';
+import 'scan_image.dart';
+import 'DiagnosisResultScreen.dart';
 
 class DiagnosisHistoryScreen extends StatefulWidget {
-  const DiagnosisHistoryScreen({super.key});
+  const DiagnosisHistoryScreen({super.key, this.service});
+  final DiseaseService? service;
 
   @override
   State<DiagnosisHistoryScreen> createState() => _DiagnosisHistoryScreenState();
@@ -34,7 +37,7 @@ class _DiagnosisHistoryScreenState extends State<DiagnosisHistoryScreen> {
       _error = null;
     });
     try {
-      final history = await DiseaseService().getHistory();
+      final history = await (widget.service ?? DiseaseService()).getHistory();
       if (!mounted) return;
       setState(() {
         _history = history;
@@ -65,8 +68,14 @@ class _DiagnosisHistoryScreenState extends State<DiagnosisHistoryScreen> {
           : _history.isEmpty
           ? AppEmptyState(
               icon: Icons.history_outlined,
-              title: context.l10n('No diagnosis history', 'تشخیص کی کوئی تاریخ نہیں'),
-              message: context.l10n('Completed analyses will appear here.', 'مکمل ہونے والے تجزیے یہاں ظاہر ہوں گے۔'),
+              title: context.l10n(
+                'No diagnosis history',
+                'تشخیص کی کوئی تاریخ نہیں',
+              ),
+              message: context.l10n(
+                'Completed analyses will appear here.',
+                'مکمل ہونے والے تجزیے یہاں ظاہر ہوں گے۔',
+              ),
             )
           : RefreshIndicator(
               onRefresh: _load,
@@ -80,30 +89,80 @@ class _DiagnosisHistoryScreenState extends State<DiagnosisHistoryScreen> {
                   final confidence = double.tryParse(
                     item['confidence']?.toString() ?? '',
                   );
-                  final classified = item['inference_status'] == 'CLASSIFIED';
+                  final classified =
+                      item['inference_status'] == 'CLASSIFIED' &&
+                      item['image_valid'] == true;
                   final statusStr = item['inference_status']?.toString() ?? '';
                   return AppCard(
                     child: ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: const CircleAvatar(
-                        backgroundColor: AppColors.primaryLight,
-                        child: Icon(Icons.eco_outlined, color: AppColors.primary),
+                      leading: item['image'] is String
+                          ? ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: ScanImage(
+                                imagePath: item['image'],
+                                height: 48,
+                                width: 48,
+                              ),
+                            )
+                          : const CircleAvatar(
+                              backgroundColor: AppColors.primaryLight,
+                              child: Icon(
+                                Icons.eco_outlined,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => DiagnosisResultScreen(
+                            imagePath: item['image']?.toString() ?? '',
+                            result: {
+                              'accepted': classified,
+                              'status': item['image_valid'] == false
+                                  ? 'invalid_image'
+                                  : classified
+                                  ? 'diagnosed'
+                                  : 'uncertain',
+                              'code': item['rejection_code'],
+                              'message': item['rejection_reason'],
+                              'scan': item,
+                              if (classified)
+                                'diagnosis': {
+                                  'class': item['predicted_disease'],
+                                  'confidence': item['confidence'],
+                                },
+                            },
+                          ),
+                        ),
                       ),
                       title: Text(
                         classified
                             ? (item['predicted_disease'] == null
-                                ? context.l10n('Diagnosis', 'تشخیص')
-                                : AppStrings.diseaseName(item['predicted_disease'].toString(), isUrdu: isUrdu))
+                                  ? context.l10n('Diagnosis', 'تشخیص')
+                                  : AppStrings.diseaseName(
+                                      item['predicted_disease'].toString(),
+                                      isUrdu: isUrdu,
+                                    ))
                             : (item['image_valid'] == false
-                                  ? context.l10n('Rejected image', 'مسترد شدہ تصویر')
-                                  : context.l10n('Uncertain result', 'غیر یقینی نتیجہ')),
+                                  ? context.l10n(
+                                      'Rejected image',
+                                      'مسترد شدہ تصویر',
+                                    )
+                                  : context.l10n(
+                                      'Uncertain result',
+                                      'غیر یقینی نتیجہ',
+                                    )),
                       ),
                       subtitle: Text(
                         [
                           if (classified && confidence != null)
                             '${(confidence * 100).toStringAsFixed(1)}%',
                           if (statusStr.isNotEmpty)
-                            AppStrings.inferenceStatus(statusStr, isUrdu: isUrdu),
+                            AppStrings.inferenceStatus(
+                              statusStr,
+                              isUrdu: isUrdu,
+                            ),
                           item['created_at']?.toString() ?? '',
                         ].where((value) => value.isNotEmpty).join(' · '),
                       ),

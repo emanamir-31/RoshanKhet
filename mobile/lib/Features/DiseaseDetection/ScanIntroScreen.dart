@@ -7,13 +7,32 @@ import 'ImagePreviewScreen.dart';
 import 'package:image_picker/image_picker.dart';
 import 'DiagnosisHistoryScreen.dart';
 
-class ScanIntroScreen extends StatelessWidget {
-  const ScanIntroScreen({super.key});
+class ScanIntroScreen extends StatefulWidget {
+  const ScanIntroScreen({super.key, this.pickPhoto});
+  final Future<XFile?> Function(ImageSource)? pickPhoto;
+
+  @override
+  State<ScanIntroScreen> createState() => _ScanIntroScreenState();
+}
+
+class _ScanIntroScreenState extends State<ScanIntroScreen> {
+  bool _picking = false;
 
   Future<void> _pickImage(BuildContext context, ImageSource source) async {
+    if (_picking) return;
+    setState(() => _picking = true);
     try {
       final picker = ImagePicker();
-      final picked = await picker.pickImage(source: source, imageQuality: 85);
+      final picked = widget.pickPhoto != null
+          ? await widget.pickPhoto!(source)
+          : await picker.pickImage(
+              source: source,
+              preferredCameraDevice: CameraDevice.rear,
+              maxWidth: 1600,
+              maxHeight: 1600,
+              imageQuality: 90,
+              requestFullMetadata: false,
+            );
       if (picked == null) return;
       final bytes = await picked.readAsBytes();
       if (context.mounted) {
@@ -43,6 +62,8 @@ class ScanIntroScreen extends StatelessWidget {
           ),
         );
       }
+    } finally {
+      if (mounted) setState(() => _picking = false);
     }
   }
 
@@ -93,7 +114,10 @@ class ScanIntroScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  context.l10n('Scan Your Wheat Plant', 'اپنے گندم کے پودے کی جانچ کریں'),
+                  context.l10n(
+                    'Scan Your Wheat Plant',
+                    'اپنے گندم کے پودے کی جانچ کریں',
+                  ),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 20,
@@ -126,7 +150,10 @@ class ScanIntroScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        context.l10n('Photo Guidelines', 'تصویر لینے کی ہدایات'),
+                        context.l10n(
+                          'Photo Guidelines',
+                          'تصویر لینے کی ہدایات',
+                        ),
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
@@ -134,13 +161,28 @@ class ScanIntroScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 10),
-                      _GuidelineRow(text: context.l10n('Use daylight for best results', 'بہترین نتائج کے لیے دن کی روشنی استعمال کریں')),
-                      _GuidelineRow(text: context.l10n('Keep the leaf in focus', 'پتے کو فوکس میں رکھیں')),
-                      _GuidelineRow(text: context.l10n('Avoid blurry photos', 'دھندلی تصاویر سے گریز کریں')),
                       _GuidelineRow(
                         text: context.l10n(
-                          'Fill most of the frame with the leaf',
-                          'فریم کا زیادہ تر حصہ پتے سے بھریں',
+                          'Use daylight for best results',
+                          'بہترین نتائج کے لیے دن کی روشنی استعمال کریں',
+                        ),
+                      ),
+                      _GuidelineRow(
+                        text: context.l10n(
+                          'Keep the leaf in focus',
+                          'پتے کو فوکس میں رکھیں',
+                        ),
+                      ),
+                      _GuidelineRow(
+                        text: context.l10n(
+                          'Avoid blurry photos',
+                          'دھندلی تصاویر سے گریز کریں',
+                        ),
+                      ),
+                      _GuidelineRow(
+                        text: context.l10n(
+                          'Include the affected leaf, stem and wheat head when possible',
+                          'ممکن ہو تو متاثرہ پتا، تنا اور گندم کی بالی شامل کریں',
                         ),
                       ),
                     ],
@@ -150,13 +192,21 @@ class ScanIntroScreen extends StatelessWidget {
 
                 AppButton(
                   label: context.l10n('Take Photo', 'تصویر لیں'),
-                  onPressed: () => _pickImage(context, ImageSource.camera),
+                  isLoading: _picking,
+                  onPressed: _picking
+                      ? null
+                      : () => _pickImage(context, ImageSource.camera),
                 ),
                 const SizedBox(height: 12),
                 AppButton(
-                  label: context.l10n('Upload from Gallery', 'گیلری سے اپ لوڈ کریں'),
+                  label: context.l10n(
+                    'Upload from Gallery',
+                    'گیلری سے اپ لوڈ کریں',
+                  ),
                   isOutlined: true,
-                  onPressed: () => _pickImage(context, ImageSource.gallery),
+                  onPressed: _picking
+                      ? null
+                      : () => _pickImage(context, ImageSource.gallery),
                 ),
               ],
             ),

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Stethoscope, CheckCircle, AlertCircle, Plus, Eye, Image as ImageIcon } from 'lucide-react';
 import DataTable from '../components/DataTable';
 import StatusBadge from '../components/StatusBadge';
@@ -14,20 +14,31 @@ const DiseaseDetection = () => {
   const [loading, setLoading] = useState(true);
   const [selectedScan, setSelectedScan] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const scanRequest = useRef(0);
 
-  const fetchScans = async () => {
-    setLoading(true);
+  const fetchScans = useCallback(async (quiet = false) => {
+    const request = ++scanRequest.current;
+    if (!quiet) setLoading(true);
     setLoadError('');
     try {
-      const data = await diseaseApi.getScans();
-      setScans(Array.isArray(data) ? data : data.results || []);
+      const rows = [];
+      let page = 1;
+      while (true) {
+        const data = await diseaseApi.getScans({page, page_size: 100});
+        if (request !== scanRequest.current) return;
+        rows.push(...(Array.isArray(data) ? data : data.results || []));
+        if (Array.isArray(data) || !data.next) break;
+        page += 1;
+      }
+      setScans([...new Map(rows.map(row => [row.public_id, row])).values()]);
     } catch (err) {
+      if (request !== scanRequest.current) return;
       console.error('Error fetching disease scans:', err);
       setLoadError('Unable to load records. Use Refresh to retry.');
     } finally {
-      setLoading(false);
+      if (request === scanRequest.current) setLoading(false);
     }
-  };
+  }, []);
 
   const fetchDiseases = async () => {
     setLoading(true);
@@ -44,9 +55,22 @@ const DiseaseDetection = () => {
   };
 
   useEffect(() => {
-    if (activeTab === 'scans') fetchScans();
-    else fetchDiseases();
-  }, [activeTab]);
+    if (activeTab !== 'scans') {
+      fetchDiseases();
+      return;
+    }
+    fetchScans();
+    const refreshVisible = () => {
+      if (document.visibilityState !== 'hidden') fetchScans(true);
+    };
+    const timer = window.setInterval(refreshVisible, 30000);
+    window.addEventListener('focus', refreshVisible);
+    return () => {
+      scanRequest.current += 1;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', refreshVisible);
+    };
+  }, [activeTab, fetchScans]);
 
   const scanColumns = [
     {
@@ -244,7 +268,7 @@ const DiseaseDetection = () => {
           columns={scanColumns}
           data={scans}
           loading={loading}
-          onRefresh={fetchScans}
+          onRefresh={() => fetchScans()}
           searchPlaceholder="Search scans by disease, crop..."
           filters={[
             {
