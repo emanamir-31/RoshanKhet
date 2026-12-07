@@ -26,6 +26,11 @@ DAILY = {"latitude": 33.68, "longitude": 73.05, "timezone": "Asia/Karachi", "dai
     "weather_code": [95], "wind_speed_10m_max": [45.0]}}
 
 
+@pytest.fixture(autouse=True)
+def disable_external_fallback(settings):
+    settings.WEATHER_FALLBACK_PROVIDER = ""
+
+
 @pytest.fixture
 def user(db):
     return User.objects.create_user(email="weather@example.com", full_name="Weather User", latitude=33.6844, longitude=73.0479)

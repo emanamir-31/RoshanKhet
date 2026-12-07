@@ -1,13 +1,47 @@
 from django.conf import settings
 from django.core.cache import cache
 
-from .providers import MockWeatherProvider, OpenMeteoWeatherProvider, WeatherConfigurationError
+from .providers import MockWeatherProvider, OpenMeteoWeatherProvider, WeatherConfigurationError, WeatherProviderError
+from .met_norway import MetNorwayWeatherProvider
+
+
+class WeatherWithFallback:
+    source = "open_meteo_with_met_norway"
+
+    def __init__(self):
+        self.primary = OpenMeteoWeatherProvider()
+        self.fallback = MetNorwayWeatherProvider()
+
+    def _fetch(self, method, *args):
+        if not cache.get("weather:open-meteo:cooldown"):
+            try:
+                return getattr(self.primary, method)(*args)
+            except WeatherProviderError as exc:
+                cause = exc.__cause__
+                seconds = 600 if getattr(cause, "code", None) == 429 else 60
+                if getattr(cause, "code", None) == 429:
+                    try:
+                        seconds = max(seconds, int(cause.headers.get("Retry-After", 0)))
+                    except (TypeError, ValueError, AttributeError):
+                        pass
+                cache.set("weather:open-meteo:cooldown", True, seconds)
+        return getattr(self.fallback, method)(*args)
+
+    def current(self, latitude, longitude):
+        return self._fetch("current", latitude, longitude)
+
+    def forecast(self, latitude, longitude, days):
+        return self._fetch("forecast", latitude, longitude, days)
 
 
 def get_weather_provider():
     name = settings.WEATHER_PROVIDER.lower().strip()
     if name == "open_meteo":
+        if getattr(settings, "WEATHER_FALLBACK_PROVIDER", "") == "met_norway":
+            return WeatherWithFallback()
         return OpenMeteoWeatherProvider()
+    if name == "met_norway":
+        return MetNorwayWeatherProvider()
     if name == "mock" and settings.ALLOW_MOCK_PROVIDERS:
         return MockWeatherProvider()
     raise WeatherConfigurationError()

@@ -180,10 +180,7 @@ class WeatherCard extends StatelessWidget {
                   style: const TextStyle(fontSize: 11),
                 ),
               Text(
-                context.l10n(
-                  '${weather['attribution'] ?? 'Weather data: Open-Meteo'}',
-                  'موسمی ڈیٹا: Open-Meteo',
-                ),
+                '${weather['attribution'] ?? 'Weather data'}',
                 style: const TextStyle(fontSize: 11),
               ),
             ],

@@ -55,7 +55,9 @@ jobs:
           from django.core.management import call_command
           from apps.market_prices.services.historical import get_sync_state
 
-          call_command('sync_mandi_prices', skip_checks=True)
+          # Refresh late/revised reports without repeating the full historical
+          # import daily. Existing retention still keeps 60 days of observations.
+          call_command('sync_mandi_prices', days=7, skip_checks=True)
           if get_sync_state().last_error:
               raise SystemExit('AMIS refresh reported source errors. Review the sync logs and retained prices.')
           PY

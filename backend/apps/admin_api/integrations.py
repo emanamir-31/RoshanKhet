@@ -10,6 +10,20 @@ import requests
 from common.permissions import IsSuperAdmin
 
 
+def gemini_error_reason(message):
+    """Return fixed diagnostic labels, never upstream text or credentials."""
+    message = str(message).lower()
+    for words, reason in [
+        (("location", "not supported"), "unsupported_location"),
+        (("free tier",), "free_tier_unavailable"),
+        (("billing",), "billing_prerequisite"),
+        (("disabled",), "project_or_api_disabled"),
+    ]:
+        if all(word in message for word in words):
+            return reason
+    return "unspecified_prerequisite"
+
+
 class IntegrationStatus(APIView):
     permission_classes = [IsSuperAdmin]
 
@@ -19,6 +33,7 @@ class IntegrationStatus(APIView):
             "gemini_model": settings.GEMINI_WHEAT_MODEL,
             "gemini_key_present": bool(settings.GEMINI_API_KEY.strip()),
             "weather_provider": settings.WEATHER_PROVIDER,
+            "weather_fallback": settings.WEATHER_FALLBACK_PROVIDER,
             "weather_host": urlsplit(settings.OPEN_METEO_BASE_URL).hostname,
             "storage_backend": settings.STORAGES["default"]["BACKEND"],
             "storage_signature": settings.STORAGES["default"].get("OPTIONS", {}).get("signature_version"),
@@ -38,6 +53,7 @@ class IntegrationStatus(APIView):
                 body = r.json()
                 result["gemini"] = {"http_status": r.status_code,
                     "error_status": body.get("error", {}).get("status"),
+                    "error_reason": gemini_error_reason(body.get("error", {}).get("message", "")) if r.status_code != 200 else None,
                     "configured_model_listed": any(m.get("name") == "models/"+settings.GEMINI_WHEAT_MODEL
                         for m in body.get("models", []))}
             except (requests.RequestException, ValueError, TypeError):
