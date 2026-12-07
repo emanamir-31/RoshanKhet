@@ -48,8 +48,11 @@ if STORAGE_BACKEND == "storages.backends.s3.S3Storage":
         "bucket_name": env("S3_BUCKET_NAME"),
         "access_key": env("S3_ACCESS_KEY_ID", default=None) or None,
         "secret_key": env("S3_SECRET_ACCESS_KEY", default=None) or None,
-        "endpoint_url": env("S3_ENDPOINT_URL", default=None) or None,
-        "region_name": env("S3_REGION_NAME", default=None) or None,
+        "endpoint_url": env("S3_ENDPOINT_URL", default="") or env("AWS_ENDPOINT_URL_S3", default="") or None,
+        "region_name": env("S3_REGION_NAME", default="") or env("AWS_REGION", default="") or None,
+        # Custom S3 endpoints must also sign browser downloads with SigV4.
+        # Botocore can otherwise downgrade presigned GETs to legacy SigV2.
+        "signature_version": "s3v4",
         "addressing_style": env("S3_ADDRESSING_STYLE", default="path"),
         "default_acl": None,
         "querystring_auth": True,

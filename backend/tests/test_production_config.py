@@ -55,3 +55,14 @@ def test_durable_storage_uses_private_signed_urls_and_unique_filenames():
     assert options['querystring_auth'] is True and options['default_acl'] is None
     assert options['file_overwrite'] is False
     assert options['addressing_style'] == 'path'
+    assert options['signature_version'] == 's3v4'
+
+
+def test_neon_sdk_environment_names_configure_storage_endpoint_and_region():
+    result = production_config(STORAGE_BACKEND='storages.backends.s3.S3Storage', S3_BUCKET_NAME='test-media',
+        S3_ENDPOINT_URL='', S3_REGION_NAME='', AWS_ENDPOINT_URL_S3='https://objects.example.com', AWS_REGION='us-east-2')
+    assert result.returncode == 0, result.stderr
+    options = json.loads(result.stdout)['storage']['OPTIONS']
+    assert options['signature_version'] == 's3v4'
+    assert options['endpoint_url'] == 'https://objects.example.com'
+    assert options['region_name'] == 'us-east-2'

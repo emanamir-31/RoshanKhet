@@ -1,7 +1,9 @@
 from django.urls import path
 from . import views
+from .integrations import IntegrationStatus
 
 urlpatterns = [
+    path("integrations/", IntegrationStatus.as_view()),
     path("users/", views.Users.as_view()),
     path("users/create-admin/", views.CreateAdminView.as_view()),
     path("users/<uuid:public_id>/", views.UserDetail.as_view()),
