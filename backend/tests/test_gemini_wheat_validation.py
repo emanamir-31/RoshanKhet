@@ -37,6 +37,9 @@ def completion(classification):
 
 @pytest.fixture
 def post(settings, monkeypatch):
+    decisions = {}
+    monkeypatch.setattr('apps.disease_detection.services.gemini_wheat_validation._read_decision', decisions.get)
+    monkeypatch.setattr('apps.disease_detection.services.gemini_wheat_validation._remember_decision', lambda key, result: decisions.setdefault(key, result))
     settings.WHEAT_VALIDATION_PROVIDER = "gemini"
     settings.GEMINI_API_KEY = "test-secret-key-do-not-log"
     settings.GEMINI_WHEAT_MODEL = "gemini-3.5-flash-lite"
@@ -58,6 +61,37 @@ def test_strict_vision_labels_never_invent_crop_confidence(post, label, expected
     assert result.confidence is None
     assert not result.unavailable
     assert result.model_version == "gemini:test-vision-model"
+
+
+@pytest.mark.parametrize('label,expected', [('WHEAT', True), ('NOT_WHEAT', False), ('UNCERTAIN', None)])
+def test_same_normalized_photo_reuses_automatic_decision_across_sources(post, label, expected):
+    post.return_value.json.return_value = completion(label)
+    first = GeminiWheatRelevanceValidator().validate(image_file())
+    post.return_value.json.return_value = completion('NOT_WHEAT' if label == 'WHEAT' else 'WHEAT')
+    second_image = image_file()
+    second_image.name = 'different-gallery-filename.jpg'
+    second_image.seek(13)
+    second = GeminiWheatRelevanceValidator().validate(second_image)
+    assert first.is_wheat is expected and second.is_wheat is expected
+    assert second_image.tell() == 13
+    assert post.call_count == 1
+
+
+def test_provider_outage_is_not_remembered_as_a_negative_crop_decision(post):
+    post.return_value.status_code = 503
+    assert GeminiWheatRelevanceValidator().validate(image_file()).unavailable
+    post.return_value.status_code = 200
+    assert GeminiWheatRelevanceValidator().validate(image_file()).is_wheat is True
+    assert post.call_count == 2
+
+
+def test_policy_changes_invalidate_previous_automatic_decision(post, monkeypatch):
+    from apps.disease_detection.services import gemini_wheat_validation as module
+    assert GeminiWheatRelevanceValidator().validate(image_file()).is_wheat is True
+    monkeypatch.setattr(module, 'INSTRUCTIONS', module.INSTRUCTIONS + '\nUpdated crop policy.')
+    post.return_value.json.return_value = completion('UNCERTAIN')
+    assert GeminiWheatRelevanceValidator().validate(image_file()).is_wheat is None
+    assert post.call_count == 2
 
 
 @pytest.mark.parametrize("decision", [
@@ -86,6 +120,7 @@ def test_request_sends_only_reencoded_pixels_and_restores_image_position(post):
     assert payload["store"] is False
     assert payload["response_format"]["mime_type"] == "application/json"
     assert payload["generation_config"]["thinking_level"] == "low"
+    assert payload['generation_config']['temperature'] == 0
     assert kwargs["headers"]["x-goog-api-key"] == "test-secret-key-do-not-log"
     assert kwargs["headers"]["Api-Revision"] == "2026-05-20"
     assert "Authorization" not in kwargs["headers"]

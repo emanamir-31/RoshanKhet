@@ -1,6 +1,7 @@
 """Server-only wheat relevance check using Gemini's Interactions API."""
 
 import base64
+import hashlib
 from io import BytesIO
 import json
 import logging
@@ -12,8 +13,35 @@ from PIL import Image, ImageOps
 import requests
 
 from .quality_validation import WheatRelevanceResult, WheatRelevanceValidator
+from ..models import WheatVerification
 
 logger = logging.getLogger(__name__)
+
+
+def _read_decision(fingerprint):
+    saved = WheatVerification.objects.filter(fingerprint=fingerprint).first()
+    if saved is None:
+        return None
+    return WheatRelevanceResult(
+        is_wheat={'WHEAT': True, 'NOT_WHEAT': False, 'UNCERTAIN': None}[saved.classification],
+        model_version=saved.model_version,
+    )
+
+
+def _remember_decision(fingerprint, result):
+    # The primary key makes concurrent camera/gallery requests converge on the
+    # first completed automatic decision, including across worker restarts.
+    saved, _ = WheatVerification.objects.get_or_create(
+        fingerprint=fingerprint,
+        defaults={
+            'classification': {True: 'WHEAT', False: 'NOT_WHEAT', None: 'UNCERTAIN'}[result.is_wheat],
+            'model_version': result.model_version,
+        },
+    )
+    return WheatRelevanceResult(
+        is_wheat={'WHEAT': True, 'NOT_WHEAT': False, 'UNCERTAIN': None}[saved.classification],
+        model_version=saved.model_version,
+    )
 
 INSTRUCTIONS = """Classify the visible subject as WHEAT, NOT_WHEAT, or UNCERTAIN.
 WHEAT requires clearly identifiable wheat plants or wheat plant parts, healthy
@@ -66,13 +94,22 @@ class GeminiWheatRelevanceValidator(WheatRelevanceValidator):
         unknown = WheatRelevanceResult(is_wheat=None, model_version=f"gemini:{self.model}", unavailable=True)
         if not self.api_key:
             return unknown
+        image_data = self._image_data(image)
+        fingerprint = hashlib.sha256(json.dumps({
+            'policy': 'wheat-relevance-v2', 'model': self.model,
+            'instructions': INSTRUCTIONS, 'temperature': 0,
+            'image': image_data,
+        }, sort_keys=True).encode('utf-8')).hexdigest()
+        existing = _read_decision(fingerprint)
+        if existing is not None:
+            return existing
         payload = {
             "model": self.model,
             "store": False,
             "system_instruction": INSTRUCTIONS,
             "input": [
                 {"type": "text", "text": "Identify whether this photograph clearly contains wheat."},
-                {"type": "image", "data": self._image_data(image), "mime_type": "image/jpeg"},
+                {"type": "image", "data": image_data, "mime_type": "image/jpeg"},
             ],
             "response_format": {
                 "type": "text",
@@ -87,7 +124,7 @@ class GeminiWheatRelevanceValidator(WheatRelevanceValidator):
                     "additionalProperties": False,
                 },
             },
-            "generation_config": {"thinking_level": "low", "max_output_tokens": 2048},
+            "generation_config": {"thinking_level": "low", "max_output_tokens": 2048, "temperature": 0},
         }
         try:
             # A fixed HTTPS destination and no redirects keep the key server-side.
@@ -123,10 +160,13 @@ class GeminiWheatRelevanceValidator(WheatRelevanceValidator):
                 return unknown
             # No invented confidence score: a language model label is not a
             # calibrated crop-recognition probability.
-            return WheatRelevanceResult(
+            result = WheatRelevanceResult(
                 is_wheat={"WHEAT": True, "NOT_WHEAT": False, "UNCERTAIN": None}[classification],
                 model_version=f"gemini:{body.get('model', self.model)}",
             )
+            # Provider outages, malformed output and missing keys are never
+            # memoized as a crop decision. A saved UNCERTAIN still blocks ML.
+            return _remember_decision(fingerprint, result)
         except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError) as exc:
             # Never log exception text, response content, keys, or image payloads.
             logger.warning("wheat_validation_unavailable provider=gemini error_type=%s", type(exc).__name__)
