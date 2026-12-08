@@ -160,7 +160,7 @@ void main() {
 
     AppLanguageController.instance.setLanguage('ur');
     expect(InputValidators.requiredText(''), 'یہ خانہ لازمی ہے');
-    expect(InputValidators.email('bad'), 'درست ای میل ایڈریس درج کریں');
+    expect(InputValidators.email('bad'), 'براہ کرم جی میل ایڈریس درج کریں (example@gmail.com)');
     expect(
       InputValidators.firebaseError('wrong-password'),
       'ای میل یا پاس ورڈ غلط ہے۔',

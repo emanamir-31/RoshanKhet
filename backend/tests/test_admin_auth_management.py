@@ -112,16 +112,16 @@ def test_super_admin_can_create_admin_with_atomic_rollback():
          patch("firebase_admin.auth.get_user_by_email", side_effect=auth.UserNotFoundError("Not found")), \
          patch("firebase_admin.auth.create_user", return_value=mock_created_fb):
         res = client.post("/api/admin/users/create-admin/", {
-            "email": "newadmin@roshankhet.com",
+            "email": "newadmin@gmail.com",
             "password": "SecurePassword123",
             "full_name": "New Admin User",
             "city": "Lahore"
         })
         assert res.status_code == 201
-        assert res.data["email"] == "newadmin@roshankhet.com"
+        assert res.data["email"] == "newadmin@gmail.com"
         assert res.data["role"] == "ADMIN"
 
-    new_user = User.objects.get(email="newadmin@roshankhet.com")
+    new_user = User.objects.get(email="newadmin@gmail.com")
     assert new_user.firebase_uid == "new-admin-fb-uid"
     assert new_user.role == User.Role.ADMIN
 
@@ -222,27 +222,27 @@ def test_create_admin_rejects_invalid_fields_before_firebase_calls():
 
     for payload in (
         {"email": "not-an-email", "password": "123456", "full_name": "Admin"},
-        {"email": "admin@example.com", "password": "12345", "full_name": "Admin"},
-        {"email": "admin@example.com", "password": "123456", "full_name": "   "},
-        {"email": "admin@example.com", "password": "123456", "full_name": "x" * 151},
-        {"email": "admin@example.com", "password": "123456", "full_name": "Admin", "phone": "abc"},
+        {"email": "admin@gmail.com", "password": "12345", "full_name": "Admin"},
+        {"email": "admin@gmail.com", "password": "123456", "full_name": "   "},
+        {"email": "admin@gmail.com", "password": "123456", "full_name": "x" * 151},
+        {"email": "admin@gmail.com", "password": "123456", "full_name": "Admin", "phone": "abc"},
     ):
         serializer = AdminCreateSerializer(data=payload)
         assert not serializer.is_valid()
 
     accepted = AdminCreateSerializer(
         data={
-            "email": " Admin@Example.com ",
+            "email": " Admin1@Gmail.com ",
             "password": " 123456 ",
             "full_name": "  Zoë Khan  ",
             "phone": "0300 1234567",
         }
     )
     assert accepted.is_valid(), accepted.errors
-    assert accepted.validated_data["email"] == "admin@example.com"
+    assert accepted.validated_data["email"] == "admin1@gmail.com"
     assert accepted.validated_data["password"] == " 123456 "
     assert accepted.validated_data["full_name"] == "Zoë Khan"
-    assert accepted.validated_data["phone"] == "+923001234567"
+    assert accepted.validated_data["phone"] == "03001234567"
 
 
 def test_broadcast_rejects_unknown_notification_type_and_audience():

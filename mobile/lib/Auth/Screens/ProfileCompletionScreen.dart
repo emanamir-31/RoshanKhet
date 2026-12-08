@@ -151,6 +151,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
               if (widget.fullName == null || InputValidators.fullName(widget.fullName) != null) ...[
                 TextFormField(
                   controller: _name, enabled: !_isSaving && !_profileSaved, maxLength: 50,
+                  inputFormatters: [InputValidators.fullNameInputFormatter],
                   textInputAction: TextInputAction.next,
                   textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(labelText: context.l10n('Full Name', 'پورا نام')),
@@ -160,7 +161,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
               ],
               if (widget.phone == null || InputValidators.phone(widget.phone) != null) ...[
                 TextFormField(
-                  controller: _phone, enabled: !_isSaving && !_profileSaved, maxLength: 13,
+                  controller: _phone, enabled: !_isSaving && !_profileSaved, maxLength: 25,
                   keyboardType: TextInputType.phone, textInputAction: TextInputAction.next,
                   decoration: InputDecoration(labelText: context.l10n('Phone Number', 'فون نمبر'), hintText: '03XXXXXXXXX'),
                   validator: InputValidators.phone,

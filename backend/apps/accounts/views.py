@@ -8,6 +8,7 @@ from common.authentication import extract_bearer_token, verify_firebase_token
 
 from .models import User
 from .serializers import OnboardSerializer, UserSerializer
+from common.profile_validation import validate_gmail_email, phone_lookup_values
 
 
 class AccountConflict(APIException):
@@ -28,11 +29,12 @@ class OnboardView(views.APIView):
         email = (claims.get("email") or "").strip().lower()
         if not email:
             raise AuthenticationFailed("The Firebase account does not contain an email address.", code="firebase_email_required")
+        email = validate_gmail_email(email)
 
         serializer = OnboardSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         profile = serializer.validated_data
-        if User.objects.filter(phone=profile["phone"]).exclude(firebase_uid=firebase_uid).exists():
+        if User.objects.filter(phone__in=phone_lookup_values(profile["phone"])).exclude(firebase_uid=firebase_uid).exists():
             return response.Response({"phone": ["This phone number is already in use."]}, status=status.HTTP_400_BAD_REQUEST)
         created = False
         try:

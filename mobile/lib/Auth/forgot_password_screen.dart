@@ -122,7 +122,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     controller: _controller,
                     textInputAction: TextInputAction.done,
                     keyboardType: TextInputType.emailAddress,
-                    maxLength: 254,
+                    maxLength: 41,
                     decoration: InputDecoration(
                       labelText: context.l10n('Email', 'ای میل'),
                       prefixIcon: const Icon(Icons.person_outline),

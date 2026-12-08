@@ -46,7 +46,7 @@ def test_order_reservation_snapshots_visibility_and_sold_state():
     assert place(buyer,pending).status_code==400 and place(buyer,active,"0").status_code==400 and place(buyer,active,"3").status_code==400
     invalid_phone=auth(buyer).post("/api/orders/",{"listing":str(active.public_id),"quantity":"1","contact_phone":"123"}); assert invalid_phone.status_code==400
     result=auth(buyer).post("/api/orders/",{"listing":str(active.public_id),"quantity":"2","buyer":str(stranger.public_id),"seller":str(stranger.public_id),"unit_price":"1","total_amount":"1","contact_phone":"0300 1234567"}); assert result.status_code==201
-    order=Order.objects.get(public_id=result.data["public_id"]); active.refresh_from_db(); assert order.buyer==buyer and order.seller==farmer and order.unit_price==Decimal("125") and order.total_amount==Decimal("250") and order.contact_phone=="+923001234567" and active.quantity==0 and active.status=="SOLD"
+    order=Order.objects.get(public_id=result.data["public_id"]); active.refresh_from_db(); assert order.buyer==buyer and order.seller==farmer and order.unit_price==Decimal("125") and order.total_amount==Decimal("250") and order.contact_phone=="03001234567" and active.quantity==0 and active.status=="SOLD"
     active.price=999; active.save(); order.refresh_from_db(); assert order.unit_price==125
     assert auth(stranger).get(f"/api/orders/{order.public_id}/").status_code==404 and auth(expert).get("/api/orders/").status_code==403
 

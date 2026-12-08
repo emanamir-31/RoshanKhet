@@ -188,6 +188,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         controller: _nameController,
                         textInputAction: TextInputAction.next,
                         maxLength: 50,
+                        inputFormatters: [InputValidators.fullNameInputFormatter],
                         decoration: InputDecoration(
                           hintText: context.l10n('Enter your full name', 'اپنا پورا نام درج کریں'),
                           prefixIcon: const Icon(Icons.person_outline),
@@ -218,7 +219,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       TextFormField(
                         controller: _emailController,
                         textInputAction: TextInputAction.next,
-                        maxLength: 254,
+                        maxLength: 41,
                         keyboardType: TextInputType.emailAddress,
                         decoration: const InputDecoration(
                           hintText: 'example@gmail.com',

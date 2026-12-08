@@ -171,12 +171,13 @@ void main() {
       for (final value in ['x', 'x@', '@x.com', 'x y@test.com']) {
         expect(InputValidators.email(value), isNotNull);
       }
-      expect(InputValidators.email(' farmer@example.com '), isNull);
+      expect(InputValidators.email(' Farmer1@GMAIL.COM '), isNull);
+      expect(InputValidators.email(' farmer@example.com '), isNotNull);
       expect(InputValidators.email('x' * 250 + '@a.com'), isNotNull);
       for (final value in ['abc', '123', '-123456789', '+${'1' * 16}']) {
         expect(InputValidators.phone(value), isNotNull);
       }
-      expect(InputValidators.phone('+92 300 1234567'), isNotNull);
+      expect(InputValidators.phone('+92 300 1234567'), isNull);
       for (final value in ['0312345678', '+92 312345678', '+92 4001234567']) {
         expect(
           InputValidators.phone(value, pakistaniMobileOnly: true),
@@ -189,11 +190,15 @@ void main() {
       );
       expect(
         InputValidators.phone('+92 300 1234567', pakistaniMobileOnly: true),
-        isNotNull,
+        isNull,
       );
       expect(
         InputValidators.normalizePakistaniMobile('03001234567'),
-        '+923001234567',
+        '03001234567',
+      );
+      expect(
+        InputValidators.normalizePakistaniMobile('+92 300 1234567'),
+        '03001234567',
       );
       for (final value in [
         '-1',
@@ -229,8 +234,8 @@ void main() {
     await tester.pumpAndSettle();
     await tap(tester, 'Create Account');
     expect(find.text('This field is required'), findsOneWidget);
-    expect(find.text('Enter a Pakistani mobile: 03XXXXXXXXX or +923XXXXXXXXX'), findsOneWidget);
-    expect(find.text('Enter a valid email address'), findsOneWidget);
+    expect(find.text('Enter a valid Pakistani mobile number (11 digits starting with 03).'), findsOneWidget);
+    expect(find.text('Please enter a Gmail address (example@gmail.com).'), findsOneWidget);
     expect(find.text('Use 8+ characters with uppercase, lowercase and a digit; no spaces'), findsOneWidget);
     expect(find.text('Passwords must match'), findsOneWidget);
   });
@@ -251,13 +256,13 @@ void main() {
       await tester.enterText(find.byType(TextFormField), 'bad');
       await tap(tester, 'Send Reset Email');
       expect(calls, isEmpty);
-      await tester.enterText(find.byType(TextFormField), ' user@example.com ');
+      await tester.enterText(find.byType(TextFormField), ' user123@gmail.com ');
       await tap(tester, 'Send Reset Email');
       expect(
         tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed,
         isNull,
       );
-      expect(calls, ['user@example.com']);
+      expect(calls, ['user123@gmail.com']);
       pending.completeError(Exception('offline'));
       await tester.pumpAndSettle();
       expect(

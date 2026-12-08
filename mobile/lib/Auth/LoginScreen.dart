@@ -174,6 +174,18 @@ class _LoginScreenState extends State<LoginScreen> {
         setState(() => _isLoading = false);
         return;
       }
+      if (InputValidators.email(user.email) != null) {
+        await AuthService().logout();
+        if (!mounted) return;
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n(
+            'Please use a Gmail account to sign in.',
+            'براہ کرم سائن ان کے لیے جی میل اکاؤنٹ استعمال کریں۔',
+          ))),
+        );
+        return;
+      }
 
       try {
         final profile = await ProfileService().getMe();
@@ -420,9 +432,9 @@ class _LoginCard extends StatelessWidget {
                   controller: emailController,
                   textInputAction: TextInputAction.next,
                   keyboardType: TextInputType.emailAddress,
-                  maxLength: 254,
+                  maxLength: 41,
                   decoration: const InputDecoration(
-                    hintText: 'farmer@example.com',
+                    hintText: 'example@gmail.com',
                     prefixIcon: Icon(Icons.person_outline),
                   ),
                   validator: InputValidators.email,

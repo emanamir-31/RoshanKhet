@@ -18,7 +18,7 @@ def use_mocked_admin_verifier(settings):
     settings.FIREBASE_PUBLIC_CERT_VERIFICATION = False
 
 
-def claims(uid="firebase-uid", email="farmer@example.com", verified=True):
+def claims(uid="firebase-uid", email="farmer@gmail.com", verified=True):
     return {"uid": uid, "email": email, "email_verified": verified, "phone_number": "+923001234567"}
 
 
@@ -43,11 +43,11 @@ def test_onboard_and_authenticate_with_valid_firebase_token(verify, app):
     result = client.post("/api/accounts/onboard/", onboard_payload(), format="json")
     assert result.status_code == 201
     user = User.objects.get(firebase_uid="firebase-uid")
-    assert user.email == "farmer@example.com" and not user.has_usable_password()
+    assert user.email == "farmer@gmail.com" and not user.has_usable_password()
     assert client.get("/api/accounts/me/").status_code == 200
 
 
-@pytest.mark.parametrize("phone", ["03001234567", "+923001234567"])
+@pytest.mark.parametrize("phone", ["03001234567", "+923001234567", "0300 123 4567"])
 def test_onboard_normalizes_pakistani_mobile(phone):
     from unittest.mock import patch
 
@@ -60,7 +60,7 @@ def test_onboard_normalizes_pakistani_mobile(phone):
             format="json",
         )
     assert result.status_code == 201
-    assert User.objects.get(firebase_uid="firebase-uid").phone == "+923001234567"
+    assert User.objects.get(firebase_uid="firebase-uid").phone == "03001234567"
 
 
 @pytest.mark.parametrize(
@@ -68,7 +68,7 @@ def test_onboard_normalizes_pakistani_mobile(phone):
     [
         {"full_name": "   "},
         {"full_name": "Farmer", "phone": "0300123456"},
-        {"full_name": "Farmer", "phone": "0300 1234567"},
+        {"full_name": "Farmer", "phone": "0300+1234567"},
         {"full_name": "Farmer", "phone": "+92 400 1234567"},
     ],
 )
@@ -78,6 +78,15 @@ def test_onboard_rejects_blank_name_and_malformed_pakistani_mobile(payload):
     ):
         result = bearer().post("/api/accounts/onboard/", onboard_payload(**payload), format="json")
     assert result.status_code == 400
+
+
+def test_onboarding_rejects_non_gmail_firebase_identity():
+    with patch("common.authentication._firebase_app", return_value=object()), patch(
+        "common.authentication.auth.verify_id_token", return_value=claims(email="farmer@example.com")
+    ):
+        result = bearer().post("/api/accounts/onboard/", onboard_payload(), format="json")
+    assert result.status_code == 400
+    assert "Gmail" in str(result.data)
 
 
 @patch("common.authentication._firebase_app", return_value=object())
@@ -156,7 +165,7 @@ def test_unknown_user_must_onboard_and_suspended_user_is_rejected(verify, app):
 def test_onboarding_blocks_role_escalation_and_identity_conflicts(verify, app):
     verify.return_value = claims()
     assert bearer().post("/api/accounts/onboard/", onboard_payload(full_name="Hacker", role="ADMIN")).status_code == 400
-    User.objects.create_user(email="farmer@example.com", firebase_uid="different-uid", full_name="Existing")
+    User.objects.create_user(email="farmer@gmail.com", firebase_uid="different-uid", full_name="Existing")
     assert bearer().post("/api/accounts/onboard/", onboard_payload(full_name="Hacker")).status_code == 409
 
 

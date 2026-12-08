@@ -200,8 +200,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               }),
                         child: Text(
                           context.l10n(
-                            'Undo photo selection',
-                            'تصویر کا انتخاب واپس کریں',
+                            'Cancel photo change',
+                            'تصویر کی تبدیلی منسوخ کریں',
                           ),
                         ),
                       ),
@@ -259,8 +259,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           TextFormField(
             controller: controller,
             maxLength: controller == _nameController
-                ? 150
+                ? 50
                 : (controller == _phoneController ? 30 : 100),
+            inputFormatters: controller == _nameController
+                ? [InputValidators.fullNameInputFormatter]
+                : const [],
             keyboardType: controller == _phoneController
                 ? TextInputType.phone
                 : TextInputType.text,

@@ -4,18 +4,36 @@ from .pakistan_locations import PAKISTAN_LOCATIONS
 
 
 def validate_name(value):
-    text = value.strip()
-    letters = "".join(char for char in text.lower() if char.isalpha())
-    if not 3 <= len(text) <= 50 or not all(char.isalpha() or char in " .'-" for char in text) or len(set(letters)) < 2:
-        raise serializers.ValidationError("Enter a full name of 3-50 characters using letters, spaces, dots, apostrophes or hyphens.")
+    text = str(value or "").strip()
+    words = text.split(" ")
+    if not 2 <= len(text) <= 50 or not words or any(not word or not word.isalpha() for word in words):
+        raise serializers.ValidationError("Name can only contain letters and single spaces (2-50 characters).")
     return text
 
 
 def validate_mobile(value):
     text = str(value or "").strip()
-    if not re.fullmatch(r"(?:03[0-9]{9}|\+923[0-9]{9})", text):
-        raise serializers.ValidationError("Enter a Pakistani mobile: 03XXXXXXXXX or +923XXXXXXXXX.")
-    return "+92" + text[1:] if text.startswith("03") else text
+    compact = re.sub(r"[\s()-]", "", text)
+    if not re.fullmatch(r"\+?[0-9]+", compact) or not re.fullmatch(r"(?:03[0-9]{9}|\+923[0-9]{9})", compact):
+        raise serializers.ValidationError("Enter a valid Pakistani mobile number (11 digits starting with 03).")
+    return "0" + compact[3:] if compact.startswith("+92") else compact
+
+
+def phone_lookup_values(canonical_phone):
+    if not canonical_phone:
+        return ()
+    return (canonical_phone, "+92" + canonical_phone[1:])
+
+
+def validate_gmail_email(value):
+    text = str(value or "").strip().lower()
+    parts = text.split("@")
+    if len(parts) != 2 or parts[1] != "gmail.com":
+        raise serializers.ValidationError("Please enter a Gmail address (example@gmail.com).")
+    local = parts[0]
+    if not 6 <= len(local) <= 30 or not re.fullmatch(r"[a-z0-9.]+", local) or local.startswith(".") or local.endswith(".") or ".." in local:
+        raise serializers.ValidationError("Please enter a Gmail address (example@gmail.com).")
+    return text
 
 
 def validate_city(value):

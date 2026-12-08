@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import '../Localization/app_language.dart';
 import '../data/pakistan_locations.dart';
 
@@ -6,6 +7,9 @@ class InputValidators {
   static bool get _ur => AppLanguageController.instance.isUrdu;
 
   static String normalizeEmail(String value) => value.trim().toLowerCase();
+
+  static final TextInputFormatter fullNameInputFormatter =
+      FilteringTextInputFormatter.allow(RegExp(r'[\p{L} ]', unicode: true));
 
   static String? requiredText(String? value, {int max = 100, int min = 1}) {
     final text = value?.trim() ?? '';
@@ -25,25 +29,17 @@ class InputValidators {
           : null;
 
   static String? email(String? value) {
-    final invalid = _ur ? 'درست ای میل ایڈریس درج کریں' : 'Enter a valid email address';
+    final invalid = _ur
+        ? 'براہ کرم جی میل ایڈریس درج کریں (example@gmail.com)'
+        : 'Please enter a Gmail address (example@gmail.com).';
     final text = normalizeEmail(value ?? '');
-    if (text.length > 254 || text.contains('..')) return invalid;
     final parts = text.split('@');
-    if (parts.length != 2) return invalid;
+    if (parts.length != 2 || parts[1] != 'gmail.com') return invalid;
     final local = parts[0];
-    final labels = parts[1].split('.');
-    if (local.length < 3 || local.length > 64 ||
-        local.startsWith('.') || local.endsWith('.') ||
-        !RegExp(r'^[a-z0-9._%+\-]+$').hasMatch(local) ||
-        labels.length < 2 ||
-        !RegExp(r'^[a-z]{2,10}$').hasMatch(labels.last)) {
+    if (local.length < 6 || local.length > 30 ||
+        !RegExp(r'^[a-z0-9.]+$').hasMatch(local) ||
+        local.startsWith('.') || local.endsWith('.') || local.contains('..')) {
       return invalid;
-    }
-    for (final label in labels.take(labels.length - 1)) {
-      if (label.length < 2 || label.length > 63 ||
-          !RegExp(r'^[a-z0-9](?:[a-z0-9-]*[a-z0-9])$').hasMatch(label)) {
-        return invalid;
-      }
     }
     return null;
   }
@@ -73,9 +69,11 @@ class InputValidators {
 
   static String? fullName(String? value) {
     final text = value?.trim() ?? '';
-    return requiredText(text, min: 3, max: 50) ??
-        (!RegExp(r"^[\p{L} .'-]+$", unicode: true).hasMatch(text) || _repeated(text)
-            ? (_ur ? 'حروف پر مشتمل درست پورا نام درج کریں' : 'Enter a valid full name using letters')
+    return requiredText(text, min: 2, max: 50) ??
+        (!RegExp(r'^\p{L}+(?: \p{L}+)*$', unicode: true).hasMatch(text)
+            ? (_ur
+                ? 'نام میں صرف حروف اور ایک ایک خالی جگہ استعمال کریں'
+                : 'Name can only contain letters and spaces.')
             : null);
   }
 
@@ -109,17 +107,21 @@ class InputValidators {
   }) {
     final text = value?.trim() ?? '';
     if (text.isEmpty && !required) return null;
-    return RegExp(r'^(?:03[0-9]{9}|\+923[0-9]{9})$').hasMatch(text)
+    final compact = text.replaceAll(RegExp(r'[\s\-()]'), '');
+    final allowedCharacters = RegExp(r'^\+?[0-9]+$').hasMatch(compact);
+    final validPakistaniMobile =
+        RegExp(r'^(?:03[0-9]{9}|\+923[0-9]{9})$').hasMatch(compact);
+    return allowedCharacters && validPakistaniMobile
         ? null
         : (_ur
-            ? 'پاکستانی موبائل نمبر درج کریں: 03XXXXXXXXX یا +923XXXXXXXXX'
-            : 'Enter a Pakistani mobile: 03XXXXXXXXX or +923XXXXXXXXX');
+            ? 'پاکستانی موبائل نمبر درج کریں: 11 ہندسے، 03 سے شروع ہو، یا +923XXXXXXXXX'
+            : 'Enter a valid Pakistani mobile number (11 digits starting with 03).');
   }
 
   static String? normalizePakistaniMobile(String? value) {
     if (phone(value) != null) return null;
-    final text = value!.trim();
-    return text.startsWith('03') ? '+92${text.substring(1)}' : text;
+    final compact = value!.trim().replaceAll(RegExp(r'[\s\-()]'), '');
+    return compact.startsWith('+92') ? '0${compact.substring(3)}' : compact;
   }
 
   static String? decimal(String? value, {

@@ -3,15 +3,18 @@ import 'package:roshan_khet/Core/utils/validators.dart';
 import 'package:roshan_khet/Core/data/pakistan_locations.dart';
 
 void main() {
-  test('email policy and canonicalization', () {
-    for (final value in ['e@g.com', 'abc@x.c', 'a@b', 'abc@x.com',
-      'abc..def@gmail.com', '.abc@gmail.com', 'abc.@gmail.com',
-      'abc@-gmail.com', 'abc@gmail-.com', 'abc@gm ail.com',
-      'abc@gmail.123', 'abc@gmail.abcdefghijk', 'ab c@gmail.com']) {
+  test('Gmail policy and canonicalization', () {
+    for (final value in [
+      'e@g.com', 'abc@x.c', 'a@b', 'abc@yahoo.com', 'abc@mail.gmail.com',
+      'abc@gmail.co', 'abc@gmail.com.fake', 'abc..def@gmail.com',
+      '.abcde@gmail.com', 'abcde.@gmail.com', 'abcde@gmail.com',
+      '${List.filled(31, 'a').join()}@gmail.com', 'abcde@gmail.123', 'ab c@gmail.com',
+    ]) {
       expect(InputValidators.email(value), isNotNull, reason: value);
     }
     expect(InputValidators.email('ali.khan@gmail.com'), isNull);
     expect(InputValidators.email(' ALI.KHAN@GMAIL.COM '), isNull);
+    expect(InputValidators.email('abc123@gmail.com'), isNull);
     expect(InputValidators.normalizeEmail(' ALI.KHAN@GMAIL.COM '), 'ali.khan@gmail.com');
   });
 
@@ -25,22 +28,28 @@ void main() {
     expect(InputValidators.confirmPassword('Strong124', 'Strong123'), isNotNull);
   });
 
-  test('full name boundaries and character rules', () {
-    for (final value in ['', 'Al', 'Ali123', 'aaaa', 'a a a', 'ععع', '...' , 'A' * 51]) {
+  test('full names allow only letters and single spaces', () {
+    for (final value in ['', '1', 'Ali123', 'Ali  Khan', 'Ali-Khan',
+      "O'Neil", 'Dr. Ali', '😀😀', List.filled(51, 'A').join()]) {
       expect(InputValidators.fullName(value), isNotNull, reason: value);
     }
-    for (final value in [' Ali Khan ', "O'Neil Khan", 'Ali-Khan', 'Dr. Ali', 'علی خان']) {
+    for (final value in ['Ali Khan', ' Zoë Khan ', 'علی خان', 'Al']) {
       expect(InputValidators.fullName(value), isNull, reason: value);
     }
   });
 
-  test('Pakistani phones normalize consistently', () {
-    for (final value in ['03001234567', '+923001234567']) {
-      expect(InputValidators.phone(value), isNull);
-      expect(InputValidators.normalizePakistaniMobile(value), '+923001234567');
+  test('Pakistani phones normalize to local 11-digit format', () {
+    for (final value in [
+      '03001234567', '+923001234567', '0300 123 4567',
+      '0300-123-4567', '(0300)1234567', '+92 (300) 123-4567',
+    ]) {
+      expect(InputValidators.phone(value), isNull, reason: value);
+      expect(InputValidators.normalizePakistaniMobile(value), '03001234567');
     }
-    for (final value in ['12345', '0300123456', '04001234567',
-      '+924001234567', '+9230012345678', '0300 1234567', '0300123456a']) {
+    for (final value in [
+      '12345', '0300123456', '04001234567', '+924001234567',
+      '+9230012345678', '0300+1234567', '0300123456a',
+    ]) {
       expect(InputValidators.phone(value), isNotNull, reason: value);
       expect(InputValidators.normalizePakistaniMobile(value), isNull);
     }

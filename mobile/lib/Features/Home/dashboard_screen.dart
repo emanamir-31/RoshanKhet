@@ -11,7 +11,6 @@ import '../../Core/Routing/RouteNames.dart';
 import '../../Core/Widgets/prototype_widgets.dart';
 import '../../Core/Network/MandiService.dart';
 import '../../Core/Network/ActivityService.dart';
-import '../Orders/OrdersListScreen.dart';
 import '../../Core/Network/ProfileService.dart';
 import '../../Core/Widgets/profile_avatar.dart';
 import '../Notifications/NotificationListScreen.dart';
@@ -296,12 +295,10 @@ class DashboardScreenState extends State<DashboardScreen>
               const SizedBox(width: 10),
               Expanded(
                 child: _ActionCard(
-                  icon: Icons.receipt_long_outlined,
-                  title: context.l10n('My Orders', 'میرے آرڈرز'),
-                  subtitle: context.l10n('Order Summary', 'آرڈرز کا خلاصہ'),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const OrderListScreen()),
-                  ),
+                  icon: Icons.inventory_2_outlined,
+                  title: context.l10n('Inventory', 'اسٹاک / انوینٹری'),
+                  subtitle: context.l10n('Manage farm stock', 'فارم کا اسٹاک سنبھالیں'),
+                  onTap: () => Navigator.of(context).pushNamed(RouteNames.inventory),
                 ),
               ),
             ],

@@ -9,22 +9,12 @@ def validate_coordinates(latitude, longitude):
     if errors: raise serializers.ValidationError(errors)
 
 
-def normalize_phone(value, *, pakistani_mobile_only=False):
-    """Normalize supported phone punctuation and canonicalize PK mobile input."""
+def normalize_phone(value, *, pakistani_mobile_only=True):
+    """Validate and normalize Pakistani mobile input to local 03XXXXXXXXX form."""
     if value is None or not str(value).strip():
         return None
-    phone = str(value).strip()
-    compact = re.sub(r"[\s()-]", "", phone)
-    if pakistani_mobile_only:
-        if not re.fullmatch(r"(?:03\d{9}|\+923\d{9})", compact):
-            raise serializers.ValidationError("Enter a valid Pakistani mobile number.")
-        return "+92" + compact[1:] if compact.startswith("03") else compact
-    if not re.fullmatch(r"\+?[0-9]{7,15}", compact):
-        raise serializers.ValidationError("Enter a valid phone number (7-15 digits).")
-    if compact.startswith("03") and len(compact) == 11:
-        return "+92" + compact[1:]
-    return compact
-
+    from common.profile_validation import validate_mobile
+    return validate_mobile(value)
 
 def normalize_required_text(value, *, field, max_length):
     text = value.strip()
