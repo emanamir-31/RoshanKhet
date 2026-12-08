@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:dio/dio.dart';
 import 'package:roshan_khet/Core/Network/DiseaseService.dart';
+import 'package:roshan_khet/Core/Network/disease_image_preparation.dart';
 import 'package:roshan_khet/Features/DiseaseDetection/DiagnosisHistoryScreen.dart';
 import 'package:roshan_khet/Features/DiseaseDetection/ScanIntroScreen.dart';
 import 'package:roshan_khet/Features/DiseaseDetection/ImagePreviewScreen.dart';
@@ -110,6 +111,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: ScanIntroScreen(
+            preparePhoto: (bytes) async => prepareDiseaseImage(bytes),
             pickPhoto: (source) {
               expect(source, ImageSource.camera);
               calls++;
@@ -130,8 +132,9 @@ void main() {
         find.byType(ImagePreviewScreen),
       );
       expect(preview.captureSource, 'CAMERA');
-      expect(preview.imageBytes, orderedEquals(bytes));
-      expect(preview.imageName, 'camera.jpg');
+      final prepared = prepareDiseaseImage(bytes);
+      expect(preview.imageBytes, orderedEquals(prepared.bytes));
+      expect(preview.imageName, prepared.name);
       expect(
         tester.widget<ScanImage>(find.byType(ScanImage)).fit,
         BoxFit.contain,

@@ -7,6 +7,7 @@ import '../../Core/Constants/AppColors.dart';
 import '../../Core/Localization/app_language.dart';
 import '../../Core/Widgets/AppButton.dart';
 import 'AnalyzingScreen.dart';
+import '../../Core/Network/DiseaseService.dart';
 
 class ImagePreviewScreen extends StatelessWidget {
   const ImagePreviewScreen({
@@ -15,11 +16,13 @@ class ImagePreviewScreen extends StatelessWidget {
     this.imageBytes,
     this.imageName,
     required this.captureSource,
+    this.service,
   });
   final String imagePath;
   final Uint8List? imageBytes;
   final String? imageName;
   final String captureSource;
+  final DiseaseService? service;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -88,6 +91,7 @@ class ImagePreviewScreen extends StatelessWidget {
                           imageBytes: imageBytes,
                           imageName: imageName,
                           captureSource: captureSource,
+                          service: service,
                         ),
                       ),
                     ),

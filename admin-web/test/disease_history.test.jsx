@@ -45,3 +45,10 @@ it('refreshes on returning to admin so a new mobile scan appears', async () => {
   fireEvent.focus(window);
   expect(await screen.findByText('Brown Rust')).toBeInTheDocument();
 });
+
+it.each([['ANALYSIS_PROCESSING', 'Analysis pending'], ['ANALYSIS_FAILED', 'Analysis failed']])('keeps retained %s uploads visible without calling them non-wheat', async (code, label) => {
+  mocks.diseaseApi.getScans.mockResolvedValue({results: [{public_id: 'retained', image_valid: false, inference_status: 'UNCLASSIFIED', rejection_code: code, rejection_reason: 'Photo saved.'}]});
+  render(<DiseaseDetection />);
+  expect(await screen.findByText(label)).toBeInTheDocument();
+  expect(screen.queryByText('Invalid image')).not.toBeInTheDocument();
+});

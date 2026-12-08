@@ -93,6 +93,9 @@ class _DiagnosisHistoryScreenState extends State<DiagnosisHistoryScreen> {
                       item['inference_status'] == 'CLASSIFIED' &&
                       item['image_valid'] == true;
                   final statusStr = item['inference_status']?.toString() ?? '';
+                  final pending =
+                      item['rejection_code'] == 'ANALYSIS_PROCESSING';
+                  final failed = item['rejection_code'] == 'ANALYSIS_FAILED';
                   return AppCard(
                     child: ListTile(
                       contentPadding: EdgeInsets.zero,
@@ -137,7 +140,14 @@ class _DiagnosisHistoryScreenState extends State<DiagnosisHistoryScreen> {
                         ),
                       ),
                       title: Text(
-                        classified
+                        pending
+                            ? context.l10n('Analysis pending', 'تجزیہ باقی ہے')
+                            : failed
+                            ? context.l10n(
+                                'Analysis failed — photo saved',
+                                'تجزیہ ناکام — تصویر محفوظ ہے',
+                              )
+                            : classified
                             ? (item['predicted_disease'] == null
                                   ? context.l10n('Diagnosis', 'تشخیص')
                                   : AppStrings.diseaseName(

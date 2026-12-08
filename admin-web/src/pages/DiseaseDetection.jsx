@@ -122,6 +122,10 @@ const DiseaseDetection = () => {
       title: 'Validation',
       key: 'image_valid',
       render: (val, row) => {
+        if (['ANALYSIS_PROCESSING', 'ANALYSIS_FAILED'].includes(row.rejection_code)) {
+          return <div><StatusBadge status="UNVERIFIED" customLabel={row.rejection_code === 'ANALYSIS_PROCESSING' ? 'Analysis pending' : 'Analysis failed'} />
+            <div style={{fontSize: '0.72rem', marginTop: '0.2rem'}}>{row.rejection_reason}</div></div>;
+        }
         const uncertain = row.inference_status === 'UNCLASSIFIED';
         const status = val === false ? 'REJECTED' : uncertain || val !== true ? 'UNVERIFIED' : 'APPROVED';
         const label = val === false ? 'Invalid image' : uncertain ? 'Uncertain' : val === true ? 'Valid Image' : 'Unknown';
@@ -142,7 +146,7 @@ const DiseaseDetection = () => {
       key: 'model_version',
       render: (val, row) => (
         <div style={{ fontSize: '0.8rem', color: '#65756E' }}>
-          <div>Model: {val || 'v1.0'}</div>
+          <div>Model: {val || 'Not loaded'}</div>
           <div>Source: {row.capture_source || 'Camera'}</div>
         </div>
       ),

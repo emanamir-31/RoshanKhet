@@ -38,6 +38,9 @@ class DiagnosisResultScreen extends StatelessWidget {
     // Uppercase legacy values remain readable for old cached/API fixtures, but
     // a disease name is sourced only from the accepted diagnosis object.
     final invalidImage = status == 'invalid_image';
+    final processing = scan['rejection_code'] == 'ANALYSIS_PROCESSING';
+    final processingFailed =
+        scan['rejection_code'] == 'ANALYSIS_FAILED' || status == 'error';
     final verificationUnavailable =
         result['code'] == 'WHEAT_VALIDATION_UNAVAILABLE';
     final verificationUncertain =
@@ -92,7 +95,17 @@ class DiagnosisResultScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      invalidImage
+                      processing
+                          ? context.l10n(
+                              'Photo saved — analysis pending',
+                              'تصویر محفوظ — تجزیہ باقی ہے',
+                            )
+                          : processingFailed
+                          ? context.l10n(
+                              'Photo saved — analysis failed',
+                              'تصویر محفوظ — تجزیہ ناکام ہوا',
+                            )
+                          : invalidImage
                           ? context.l10n(
                               'Invalid or Non-Wheat Image',
                               'غلط یا غیر گندم کی تصویر',
@@ -150,7 +163,10 @@ class DiagnosisResultScreen extends StatelessWidget {
                                       ))),
                       style: const TextStyle(color: AppColors.textSecondary),
                     ),
-                    if (uncertain && !verificationUnavailable)
+                    if (uncertain &&
+                        !verificationUnavailable &&
+                        !processing &&
+                        !processingFailed)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(

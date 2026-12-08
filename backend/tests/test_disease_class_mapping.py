@@ -97,9 +97,10 @@ def test_missing_reference_returns_safe_message_and_logs_detail(tmp_path, settin
         accepted=True, predicted_disease_code="LEAF_RUST", predicted_disease_name="Brown Rust", confidence=.95
     ))
     assert response.status_code == 503
-    assert response.data == {
-        "status": "ERROR",
-        "code": "disease_configuration_error",
-        "message": "We couldn't identify this result correctly. Please try again.",
-    }
+    assert response.data['status'] == 'ERROR'
+    assert response.data['code'] == 'disease_configuration_error'
+    assert response.data['scan']['public_id']
+    assert response.data['scan']['rejection_code'] == 'ANALYSIS_FAILED'
+    assert response.data['scan']['predicted_disease'] is None
+    assert 'Photo saved' in response.data['message']
     assert "LEAF_RUST" in caplog.text

@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import '../../Core/Network/disease_image_preparation.dart';
+import '../../Core/Network/DiseaseService.dart';
+import '../../Core/Network/scan_capture_recovery.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../Core/Constants/AppColors.dart';
 import '../../Core/Localization/app_language.dart';
 import '../../Core/Localization/language_toggle_button.dart';
@@ -8,8 +13,17 @@ import 'package:image_picker/image_picker.dart';
 import 'DiagnosisHistoryScreen.dart';
 
 class ScanIntroScreen extends StatefulWidget {
-  const ScanIntroScreen({super.key, this.pickPhoto});
+  const ScanIntroScreen({
+    super.key,
+    this.pickPhoto,
+    this.preparePhoto,
+    this.service,
+    this.recoverPhoto,
+  });
   final Future<XFile?> Function(ImageSource)? pickPhoto;
+  final Future<PreparedDiseaseImage> Function(Uint8List)? preparePhoto;
+  final DiseaseService? service;
+  final Future<({XFile photo, ImageSource source})?> Function()? recoverPhoto;
 
   @override
   State<ScanIntroScreen> createState() => _ScanIntroScreenState();
@@ -17,52 +31,119 @@ class ScanIntroScreen extends StatefulWidget {
 
 class _ScanIntroScreenState extends State<ScanIntroScreen> {
   bool _picking = false;
+  bool get _nativeAndroid =>
+      !kIsWeb &&
+      defaultTargetPlatform == TargetPlatform.android &&
+      widget.pickPhoto == null;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_nativeAndroid || widget.recoverPhoto != null) {
+      _picking = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _recoverCapture());
+    }
+  }
+
+  Future<void> _recoverCapture() async {
+    if (!mounted) return;
+    try {
+      ({XFile photo, ImageSource source})? recovered;
+      if (widget.recoverPhoto != null) {
+        recovered = await widget.recoverPhoto!();
+      } else {
+        final uid = FirebaseAuth.instance.currentUser?.uid;
+        final source = uid == null ? null : await pendingScanCapture(uid);
+        if (source == null) return;
+        final lost = await ImagePicker().retrieveLostData();
+        if (lost.exception != null) throw lost.exception!;
+        if (lost.files?.isNotEmpty == true) {
+          recovered = (
+            photo: lost.files!.first,
+            source: source == 'CAMERA'
+                ? ImageSource.camera
+                : ImageSource.gallery,
+          );
+        }
+      }
+      if (recovered != null && mounted) {
+        await _openPreview(recovered.photo, recovered.source);
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'The interrupted camera photo could not be recovered. Please take another photo.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (_nativeAndroid) await clearScanCapture();
+      if (mounted) setState(() => _picking = false);
+    }
+  }
+
+  Future<void> _openPreview(XFile picked, ImageSource source) async {
+    final original = await picked.readAsBytes();
+    final prepared = widget.preparePhoto != null
+        ? await widget.preparePhoto!(original)
+        : await compute(prepareDiseaseImage, original);
+    if (!mounted) return;
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ImagePreviewScreen(
+          imagePath: picked.path,
+          imageBytes: prepared.bytes,
+          imageName: prepared.name,
+          service: widget.service,
+          captureSource: source == ImageSource.camera ? 'CAMERA' : 'GALLERY',
+        ),
+      ),
+    );
+  }
 
   Future<void> _pickImage(BuildContext context, ImageSource source) async {
     if (_picking) return;
     setState(() => _picking = true);
     try {
       final picker = ImagePicker();
+      if (_nativeAndroid) {
+        final uid = FirebaseAuth.instance.currentUser?.uid;
+        if (uid != null) {
+          await rememberScanCapture(
+            source == ImageSource.camera ? 'CAMERA' : 'GALLERY',
+            uid,
+          );
+        }
+      }
       final picked = widget.pickPhoto != null
           ? await widget.pickPhoto!(source)
           : await picker.pickImage(
               source: source,
               preferredCameraDevice: CameraDevice.rear,
-              maxWidth: 1600,
-              maxHeight: 1600,
-              imageQuality: 90,
               requestFullMetadata: false,
             );
       if (picked == null) return;
-      final bytes = await picked.readAsBytes();
-      if (context.mounted) {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => ImagePreviewScreen(
-              imagePath: picked.path,
-              imageBytes: bytes,
-              imageName: picked.name,
-              captureSource: source == ImageSource.camera
-                  ? 'CAMERA'
-                  : 'GALLERY',
-            ),
-          ),
-        );
-      }
-    } catch (_) {
+      await _openPreview(picked, source);
+    } catch (error) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              context.l10n(
-                'Could not open camera or gallery. Check permissions and retry.',
-                'کیمرہ یا گیلری نہیں کھل سکی۔ اجازتیں چیک کریں اور دوبارہ کوشش کریں۔',
-              ),
+              error is FormatException
+                  ? error.message
+                  : context.l10n(
+                      'Could not open camera or gallery. Check permissions and retry.',
+                      'کیمرہ یا گیلری نہیں کھل سکی۔ اجازتیں چیک کریں اور دوبارہ کوشش کریں۔',
+                    ),
             ),
           ),
         );
       }
     } finally {
+      if (_nativeAndroid) await clearScanCapture();
       if (mounted) setState(() => _picking = false);
     }
   }

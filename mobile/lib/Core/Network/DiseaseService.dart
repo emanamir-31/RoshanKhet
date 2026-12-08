@@ -15,8 +15,12 @@ class DiseaseImageException implements Exception {
 }
 
 class DiseaseService {
-  DiseaseService({Dio? dio}) : _dio = dio ?? ApiClient().dio;
+  DiseaseService({Dio? dio, Future<void> Function()? ensureReady})
+    : _dio = dio ?? ApiClient().dio,
+      _ensureReady =
+          ensureReady ?? (dio == null ? ApiClient().ensureServerReady : null);
   final Dio _dio;
+  final Future<void> Function()? _ensureReady;
 
   Future<Map<String, dynamic>> analyze({
     required String imagePath,
@@ -24,6 +28,7 @@ class DiseaseService {
     String? cropId,
     Uint8List? imageBytes,
     String? imageName,
+    void Function(String stage)? onStage,
   }) async {
     final file = XFile(imagePath);
     final filename = (imageName ?? file.name)
@@ -62,10 +67,24 @@ class DiseaseService {
       );
     }
     late final Response<dynamic> response;
+    if (_ensureReady != null) {
+      onStage?.call('connecting');
+      try {
+        await _ensureReady();
+      } catch (_) {
+        throw const DiseaseImageException(
+          'The server is not ready yet. Your photo has not been uploaded. Please retry.',
+        );
+      }
+    }
+    onStage?.call('uploading');
     try {
       response = await _dio.post(
         'disease-detection/analyze/',
         data: form,
+        onSendProgress: (sent, total) {
+          if (total > 0 && sent >= total) onStage?.call('processing');
+        },
         options: Options(
           sendTimeout: const Duration(seconds: 45),
           receiveTimeout: const Duration(seconds: 60),
@@ -73,7 +92,11 @@ class DiseaseService {
       );
     } on DioException catch (error) {
       // Invalid images are a normal analysis result, not a transport failure.
-      if (error.response?.statusCode == 422 && error.response?.data is Map) {
+      final errorData = error.response?.data;
+      if ((error.response?.statusCode == 422 && errorData is Map) ||
+          (error.response?.statusCode == 503 &&
+              errorData is Map &&
+              errorData['scan'] is Map)) {
         response = error.response!;
       } else {
         rethrow;
@@ -90,12 +113,20 @@ class DiseaseService {
       );
     }
     final result = Map<String, dynamic>.from(response.data as Map);
+    final receivedHash = result['upload_sha256'];
+    if (receivedHash != null &&
+        receivedHash != sha256.convert(bytes).toString()) {
+      throw const FormatException(
+        'The server result does not match the uploaded photo.',
+      );
+    }
     if (result['scan'] is! Map || result['status'] is! String) {
       throw const FormatException(
         'Disease API response is missing status or scan.',
       );
     }
     final scan = Map<String, dynamic>.from(result['scan'] as Map);
+    if (scan['public_id'] != null) onStage?.call('saved');
     final confidence = scan['confidence'];
     if (confidence != null &&
         confidence is! num &&

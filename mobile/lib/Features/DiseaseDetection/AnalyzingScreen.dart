@@ -30,6 +30,7 @@ class AnalyzingScreen extends StatefulWidget {
 class _AnalyzingScreenState extends State<AnalyzingScreen> {
   bool _loading = true;
   String? _error;
+  String _stage = 'uploading';
 
   bool get _ur => AppLanguageController.instance.isUrdu;
 
@@ -50,14 +51,18 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
       }
     }
     return fallback ??
-        (_ur ? 'تجزیہ ناکام ہو گیا۔ براہ کرم دوبارہ کوشش کریں۔' : 'Analysis failed. Please try again.');
+        (_ur
+            ? 'تجزیہ ناکام ہو گیا۔ براہ کرم دوبارہ کوشش کریں۔'
+            : 'Analysis failed. Please try again.');
   }
 
   String _messageForDioError(DioException error) {
     final status = error.response?.statusCode;
     final data = error.response?.data;
     if (status == 401) {
-      return _ur ? 'آپ کا سیشن ختم ہو گیا ہے۔ براہ کرم دوبارہ سائن ان کریں۔' : 'Your session has expired. Please sign in again.';
+      return _ur
+          ? 'آپ کا سیشن ختم ہو گیا ہے۔ براہ کرم دوبارہ سائن ان کریں۔'
+          : 'Your session has expired. Please sign in again.';
     }
     if (status == 400) return InputValidators.apiError(error);
     if (status == 422) {
@@ -81,7 +86,7 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
         error.type == DioExceptionType.receiveTimeout) {
       return _ur
           ? 'روشن کھیت سرور دستیاب نہیں ہے۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔'
-          : 'RoshanKhet server is unavailable. Check your connection and try again.';
+          : 'The upload or analysis request could not complete. Check scan history before retrying; the server may have saved your photo.';
     }
     if (status != null && status >= 500) {
       return _ur
@@ -106,6 +111,7 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
     setState(() {
       _loading = true;
       _error = null;
+      _stage = 'uploading';
     });
     try {
       final result = await (widget.service ?? DiseaseService()).analyze(
@@ -113,6 +119,9 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
         imageBytes: widget.imageBytes,
         imageName: widget.imageName,
         captureSource: widget.captureSource,
+        onStage: (stage) {
+          if (mounted && stage != _stage) setState(() => _stage = stage);
+        },
       );
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
@@ -180,7 +189,20 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
               ),
               const SizedBox(height: 24),
               Text(
-                context.l10n('Analyzing wheat image...', 'گندم کی تصویر کا تجزیہ ہو رہا ہے...'),
+                _stage == 'connecting'
+                    ? context.l10n(
+                        'Connecting to server...',
+                        'سرور سے رابطہ ہو رہا ہے...',
+                      )
+                    : _stage == 'uploading'
+                    ? context.l10n(
+                        'Uploading photo...',
+                        'تصویر اپ لوڈ ہو رہی ہے...',
+                      )
+                    : context.l10n(
+                        'Verifying wheat and analyzing...',
+                        'گندم کی تصدیق اور تجزیہ جاری ہے...',
+                      ),
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 16,
@@ -191,7 +213,8 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
               const Icon(Icons.error_outline, color: Colors.white, size: 56),
               const SizedBox(height: 16),
               Text(
-                _error ?? context.l10n('Analysis failed.', 'تجزیہ ناکام ہو گیا۔'),
+                _error ??
+                    context.l10n('Analysis failed.', 'تجزیہ ناکام ہو گیا۔'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white),
               ),
