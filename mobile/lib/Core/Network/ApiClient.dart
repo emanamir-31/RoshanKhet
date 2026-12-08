@@ -46,8 +46,9 @@ class ApiClient {
                 );
                 return;
               }
-              if (token != null)
+              if (token != null) {
                 options.headers['Authorization'] = 'Bearer $token';
+              }
             } catch (error) {
               handler.reject(
                 DioException(requestOptions: options, error: error),
