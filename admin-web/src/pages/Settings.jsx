@@ -10,7 +10,7 @@ const Settings = ({ user, onUpdateUser }) => {
   const [error, setError] = useState('');
   const [fullName, setFullName] = useState(user?.full_name || 'Admin User');
   const [email] = useState(user?.email || 'admin@roshankhet.com');
-  const [dbProvider] = useState('PostgreSQL (127.0.0.1:5432 / roshan_khet)');
+  const [dbProvider] = useState('Managed by the configured backend');
 
   // Password change state
   const [currentPassword, setCurrentPassword] = useState('');

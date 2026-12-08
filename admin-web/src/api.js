@@ -1,12 +1,6 @@
 import axios from 'axios';
 import { auth, signOut } from './firebase';
-
-const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim();
-const API_BASE = configuredApiBase || (
-  typeof window !== 'undefined' && window.location.hostname === 'localhost'
-    ? 'http://localhost:8000/api'
-    : '/api'
-);
+import { API_BASE } from './api_config';
 
 
 const api = axios.create({

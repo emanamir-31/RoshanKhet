@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { apiHostLabel } from '../api_config';
 import {
   LayoutDashboard,
   Users,
@@ -17,7 +18,7 @@ import {
   Menu,
   X,
   Tractor,
-  CheckCircle2,
+  Server,
   Sliders,
 } from 'lucide-react';
 
@@ -335,7 +336,7 @@ const MainLayout = ({ activeTab, setActiveTab, user, onLogout, children }) => {
                 border: '1px solid #CEEAD6',
               }}
             >
-              <CheckCircle2 size={14} /> Backend Connected (127.0.0.1:8000)
+              <Server size={14} /> API: {apiHostLabel()}
             </div>
 
             {/* Profile Avatar */}
